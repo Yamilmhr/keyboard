@@ -1321,5 +1321,25 @@ New dictionary:
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
+    <string name="ai_grammar">Grammar</string>
+    <string name="ai_tone">Tone</string>
+    <string name="ai_translate">Translate</string>
+    <string name="ai_assist">AI Assist</string>
+    <string name="settings_screen_ai">AI &amp; Translation</string>
+    <string name="ai_custom_prompt_hint">Tap here to type custom prompt…</string>
+    <string name="ai_typing_prompt_active">Typing prompt (press Enter to run)…</string>
+    <string name="ai_run">Run</string>
+    <string name="ai_clear">Clear</string>
+    <string name="ai_replace">Replace</string>
+    <string name="ai_insert">Insert</string>
+    <string name="ai_copy">Copy</string>
+    <string name="ai_retry">Retry</string>
+    <string name="ai_use_cloud_fallback">Use AI</string>
+    <string name="ai_translate_fallback_title">Auto-fallback to AI for Translate</string>
+    <string name="ai_translate_fallback_summary">Try offline translator plugin first; if unavailable, fall back to configured AI.</string>
+    <string name="spoken_description_ai_grammar">Grammar fix</string>
+    <string name="spoken_description_ai_tone">Tone adjustment</string>
+    <string name="spoken_description_ai_translate">Translate text</string>
+    <string name="spoken_description_ai_assist">AI writing assist</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

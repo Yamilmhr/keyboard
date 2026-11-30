@@ -137,6 +137,7 @@ public class LatinIME extends InputMethodService implements
     private GestureConsumer mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;
 
     private final ClipboardHistoryManager mClipboardHistoryManager = new ClipboardHistoryManager(this);
+    private helium314.keyboard.latin.ai.AiSessionManager mAiSessionManager;
 
     public static final class UIHandler extends LeakGuardHandlerWrapper<LatinIME> {
         private static final int MSG_UPDATE_SHIFT_STATE = 0;
@@ -498,6 +499,7 @@ public class LatinIME extends InputMethodService implements
 
         loadSettings();
         mClipboardHistoryManager.onCreate();
+        mAiSessionManager = new helium314.keyboard.latin.ai.AiSessionManager(this, () -> mInputLogic.mConnection, () -> { mInputLogic.onAiTextReplaced(); return kotlin.Unit.INSTANCE; });
         mHandler.onCreate();
         mReceiver.register(this);
 
@@ -612,8 +614,17 @@ public class LatinIME extends InputMethodService implements
         return mDictionaryFacilitator.localesAndConfidences();
     }
 
+    public void openAiPanel(@NonNull final helium314.keyboard.latin.ai.model.AiActionMode mode) {
+        if (mAiSessionManager != null) mAiSessionManager.toggleOrOpen(mode);
+    }
+
+    public boolean interceptAiPromptEvent(@NonNull final Event event) {
+        return mAiSessionManager != null && mAiSessionManager.interceptKeyEvent(event);
+    }
+
     @Override
     public void onDestroy() {
+        if (mAiSessionManager != null) { mAiSessionManager.destroy(); mAiSessionManager = null; }
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -949,6 +960,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void cleanupInternalStateForFinishInput() {
+        if (mAiSessionManager != null) mAiSessionManager.dismiss();
         // Remove pending messages related to update suggestions
         mHandler.cancelUpdateSuggestionStrip();
         // Should do the following in onFinishInputInternal but until JB MR2 it's not called :(

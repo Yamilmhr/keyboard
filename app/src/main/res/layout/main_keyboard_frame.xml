@@ -16,6 +16,12 @@
         android:id="@+id/strip_container"
         layout="@layout/strip_container" />
 
+    <ViewStub
+        android:id="@+id/ai_inline_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout="@layout/ai_inline_panel" />
+
     <helium314.keyboard.latin.KeyboardWrapperView
         android:id="@+id/keyboard_view_wrapper"
         android:layout_width="match_parent"

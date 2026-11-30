@@ -258,7 +258,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      *
      * @return true if successful
      */
-    private boolean reloadTextCache() {
+    public boolean reloadTextCache() {
         mCommittedTextBeforeComposingText.setLength(0);
         // Clearing composing text was not in original AOSP and OpenBoard, but why? should actually
         // be necessary when reloading text. Only when called by setSelection, mComposingText isn't
@@ -602,6 +602,11 @@ public final class RichInputConnection implements PrivateCommandPerformer {
             mLastSlowInputConnectionTime -= SLOW_INPUTCONNECTION_PERSIST_MS / 2;
             Log.d(TAG, "InputConnection: much faster now, reducing persist time");
         }
+    }
+
+    public void performDeleteSurroundingText(final int beforeLength, final int afterLength) {
+        if (DEBUG_BATCH_NESTING) checkBatchEdit();
+        if (isConnected()) mIC.deleteSurroundingText(beforeLength, afterLength);
     }
 
     public void deleteTextBeforeCursor(final int beforeLength) {

@@ -27,6 +27,7 @@ import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
 import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
+import helium314.keyboard.latin.ai.ui.AiInlinePanelView
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
@@ -83,6 +84,15 @@ class KeyboardSwitcher private constructor() {
         return view
     }
     private var emojiPalettes: EmojiPalettesView? = null
+    private var aiInlinePanel: AiInlinePanelView? = null
+    val aiInlinePanelViewOrNull: AiInlinePanelView? get() = aiInlinePanel
+    fun ensureAiInlinePanelView(): AiInlinePanelView? {
+        aiInlinePanel?.let { return it }
+        val binding = inputView ?: return null
+        val view = binding.mainKeyboardFrame.aiInlinePanel.inflate() as AiInlinePanelView
+        aiInlinePanel = view
+        return view
+    }
 
     // created on init, i.e. only available when set as active input method
     private lateinit var latinIME: LatinIME
@@ -141,6 +151,7 @@ class KeyboardSwitcher private constructor() {
         this.inputView = inputView
         emojiPalettes = null
         clipboardHistory = null
+        aiInlinePanel = null
         inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)

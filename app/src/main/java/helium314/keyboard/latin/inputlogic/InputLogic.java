@@ -477,6 +477,10 @@ public final class InputLogic {
      */
     public InputTransaction onCodeInput(SettingsValues settingsValues, @NonNull Event event,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
+        if (mLatinIME.interceptAiPromptEvent(event)) {
+            return new InputTransaction(settingsValues, event, SystemClock.uptimeMillis(),
+                    mSpaceState, getActualCapsMode(settingsValues, keyboardCapsMode));
+        }
         mJustRevertedACommit = false;
 
         if (GestureDataGatheringKt.useBackgroundGathering && mConnection.hasSelection())
@@ -754,6 +758,18 @@ public final class InputLogic {
                 break;
             case KeyCode.CLIPBOARD_PASTE:
                 paste(mLatinIME.getCurrentInputEditorInfo().packageName);
+                break;
+            case KeyCode.AI_GRAMMAR:
+                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.GRAMMAR);
+                break;
+            case KeyCode.AI_TONE:
+                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TONE);
+                break;
+            case KeyCode.AI_TRANSLATE:
+                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TRANSLATE);
+                break;
+            case KeyCode.AI_ASSIST:
+                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.ASSIST);
                 break;
             case KeyCode.SHIFT_ENTER:
                 // todo: try using sendDownUpKeyEventWithMetaState() and remove the key code maybe
@@ -2768,6 +2784,12 @@ public final class InputLogic {
         } else {
             closeEmojiDictionary();
         }
+    }
+
+    public void onAiTextReplaced() {
+        mWordComposer.reset();
+        mConnection.reloadTextCache();
+        mLatinIME.mHandler.postUpdateSuggestionStrip(InputStyle.NONE);
     }
 
     private void closeEmojiDictionary() {
