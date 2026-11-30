@@ -402,7 +402,14 @@ public final class RichInputConnection implements PrivateCommandPerformer {
 
     @Nullable
     public CharSequence getSelectedText(final int flags) {
-        return isConnected() ?  mIC.getSelectedText(flags) : null;
+        mIC = mParent.getCurrentInputConnection();
+        return isConnected() ? mIC.getSelectedText(flags) : null;
+    }
+
+    @Nullable
+    public ExtractedText getExtractedText(final ExtractedTextRequest request, final int flags) {
+        mIC = mParent.getCurrentInputConnection();
+        return isConnected() ? mIC.getExtractedText(request, flags) : null;
     }
 
     public boolean canDeleteCharacters() {

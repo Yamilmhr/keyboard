@@ -27,6 +27,7 @@ object RichInputConnectionTextHelper {
         if (extracted?.text != null && extracted.selectionStart >= 0) {
             val full = extracted.text.toString()
             if (full.isBlank()) return null
+            val offset = extracted.startOffset.coerceAtLeast(0)
             val cursor = extracted.selectionStart.coerceIn(0, full.length)
             val (rawStart, rawEnd) = findBounds(full, cursor)
             val slice = full.substring(rawStart, rawEnd)
@@ -34,7 +35,7 @@ object RichInputConnectionTextHelper {
             val exactStart = rawStart + slice.takeWhile { it.isWhitespace() }.length
             val exactEnd = rawEnd - slice.takeLastWhile { it.isWhitespace() }.length
             return EditorTextSnapshot(
-                full.substring(exactStart, exactEnd), false, exactStart, exactEnd,
+                full.substring(exactStart, exactEnd), false, offset + exactStart, offset + exactEnd,
                 (cursor - exactStart).coerceAtLeast(0), (exactEnd - cursor).coerceAtLeast(0)
             )
         }
@@ -83,7 +84,7 @@ object RichInputConnectionTextHelper {
             if (snapshot.isSelection) {
                 val extracted = connection.getExtractedText(ExtractedTextRequest(), 0)
                 if (extracted != null && extracted.selectionEnd >= 0) {
-                    val end = maxOf(extracted.selectionStart, extracted.selectionEnd)
+                    val end = extracted.startOffset.coerceAtLeast(0) + maxOf(extracted.selectionStart, extracted.selectionEnd)
                     connection.setSelection(end, end)
                     connection.commitText(" $insertion", 1)
                 } else {
