@@ -143,7 +143,7 @@ val defaultToolbarPref by lazy {
 }
 
 val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + (it == AI_TRANSLATE || it == AI_GRAMMAR)
+    it.name + Separators.KV + (it == AI_TRANSLATE || it == AI_GRAMMAR || it == AI_ASSIST)
 }
 
 val defaultClipboardToolbarPref by lazy {

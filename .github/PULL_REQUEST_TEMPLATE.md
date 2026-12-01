@@ -1,3 +1,11 @@
-Please make sure you are at least reasonably close to the contribution guidelines, especially regarding LLM use: https://github.com/HeliBorg/HeliBoard/blob/main/CONTRIBUTING.md#guidelines
-Due to maintainer availability, your PR may take quite some time to be addressed. This especially applies to large PRs.
-<!-- (please remove the text above before submitting the PR) -->
+## Summary
+<!-- Briefly describe what this PR changes and why. -->
+
+## Related Issue
+<!-- Closes #... (if applicable) -->
+
+## Checklist
+- [ ] Scoped to a single feature, fix, or improvement
+- [ ] Tested `:app` and/or `:translator-plugin` builds cleanly (`./gradlew :app:assembleDebugNoMinify :translator-plugin:assembleDebug`)
+- [ ] Verified keyboard theme compatibility (`ColorType`) and Incognito mode behavior (if touching AI/network logic)
+- [ ] Contributions are compatible with GPL-3.0

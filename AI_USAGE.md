@@ -1,14 +1,23 @@
-# AI / LLM Usage
+# AI Usage Policy
 
-AI / LLM usage for code and communication is not completely prohibited, but please don't.
-There are 2 main reasons:
-* **Time**: Generating large volumes of content with LLMs is simple, but reading and trying to understand it takes time.
-Generated text usually is needlessly verbose, and no one can tell which parts you actually care about and what was generated in addition.
-* **Respect**: When someone volunteers to work on your request, they want to deal with an actual human who reacts to feedback.
+This document covers both **in-app AI features** and **AI-assisted development** for `Yamilmhr/keyboard`.
 
-Effectively LLMs increase the maintainer workload when there already is too much to do, and it's no fun at all to deal with. _No fun_ may sound irrelevant, but in fact can be very destructive for a hobby project such as HeliBoard.
+---
 
-1. Communication must happen between humans. You may use AI for translations or similar, but not for generating comments.
-2. Contributions must be made with human interaction, i.e. AI generated PRs and issues are prohibited.
-3. Understand your contributions. AI assistance is acceptable and must be disclosed, but you still should be able to understand and explain the code yourself.
-4. Your contributions need to be compatible with the [project's license](LICENSE). This effectively means an LLM can only be trained on code compatible with GPL3.
+## 1. In-App AI & Privacy Principles
+
+* **User-Controlled (BYOK):** Cloud AI features (`Gemini`, `Groq`, custom OpenAI-compatible endpoints) require the user's own API key or local endpoint (`Ollama`). Keys are encrypted locally with Android `EncryptedSharedPreferences`.
+* **Offline-First Translation:** When the companion `:translator-plugin` app is installed and language packs are downloaded, translation runs locally on-device with ML Kit without sending text over the network.
+* **Incognito Enforcement:** When Incognito mode is enabled on the keyboard, remote cloud AI requests are blocked automatically; only local `127.0.0.1` / `localhost` endpoints and offline translation remain available.
+* **No Telemetry:** The app never logs typed text, prompts, or API credentials to any analytics or telemetry service.
+
+---
+
+## 2. AI-Assisted Contributions
+
+Using AI coding assistants during development is permitted, provided contributors follow these standards:
+
+1. **Full Understanding:** You must understand, review, and be able to explain every line you submit.
+2. **Tested Changes:** Verify that both `:app` and `:translator-plugin` compile cleanly and that UI/keyboard behavior has been tested on a real device or emulator.
+3. **Concise & Focused PRs:** Avoid bloated, multi-topic diffs or verbose auto-generated PR descriptions. Keep code simple and idiomatic.
+4. **GPL-3.0 Compliance:** Ensure any submitted code is compatible with this repository's [GNU General Public License v3.0](LICENSE).

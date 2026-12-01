@@ -5,17 +5,30 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="8dp"
-    android:paddingEnd="8dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp"
+    android:paddingBottom="8dp"
     android:visibility="gone">
+
+    <View
+        android:id="@+id/ai_top_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="8dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp">
+
+        <ImageView
+            android:id="@+id/ai_header_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="@string/ai_assist"
+            android:src="@drawable/ic_ai_assist" />
 
         <TextView
             android:id="@+id/ai_panel_title"
@@ -24,7 +37,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -32,26 +45,31 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:alpha="0.8"
-            android:textSize="11sp" />
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/ai_btn_settings"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/settings_screen_ai"
-            android:padding="5dp"
+            android:padding="6dp"
             android:scaleType="centerInside"
             android:src="@drawable/sym_keyboard_settings_lxx" />
 
         <ImageButton
             android:id="@+id/ai_btn_close"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@android:string/cancel"
-            android:padding="5dp"
+            android:padding="6dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_close" />
     </LinearLayout>
@@ -60,7 +78,10 @@
         android:id="@+id/ai_mode_tabs_scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
+        android:clipToPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:scrollbars="none">
         <LinearLayout
             android:id="@+id/ai_mode_tabs_container"
@@ -73,7 +94,10 @@
         android:id="@+id/ai_presets_scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
+        android:clipToPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:scrollbars="none">
         <LinearLayout
             android:id="@+id/ai_presets_container"
@@ -86,10 +110,15 @@
         android:id="@+id/ai_custom_prompt_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="4dp"
+        android:paddingStart="10dp"
+        android:paddingTop="5dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="5dp"
         android:visibility="gone">
 
         <TextView
@@ -99,20 +128,20 @@
             android:layout_weight="1"
             android:ellipsize="start"
             android:maxLines="2"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             android:textSize="13sp" />
 
         <Button
             android:id="@+id/ai_btn_clear_prompt"
-            style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="6dp"
             android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
+            android:minHeight="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:stateListAnimator="@null"
             android:text="@string/ai_clear"
             android:textAllCaps="false"
             android:textSize="11sp"
@@ -120,24 +149,32 @@
 
         <Button
             android:id="@+id/ai_btn_run_prompt"
-            style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="6dp"
             android:minWidth="0dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:minHeight="0dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:stateListAnimator="@null"
             android:text="@string/ai_run"
             android:textAllCaps="false"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/ai_result_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="12dp"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:id="@+id/ai_loading_row"
@@ -147,15 +184,16 @@
             android:orientation="horizontal"
             android:visibility="gone">
             <ProgressBar
+                android:id="@+id/ai_loading_progress"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="10dp"
                 android:indeterminate="true" />
             <TextView
                 android:id="@+id/ai_loading_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <helium314.keyboard.latin.ai.ui.MaxHeightScrollView
@@ -167,88 +205,111 @@
                 android:id="@+id/ai_preview_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="13sp" />
+                android:lineSpacingMultiplier="1.2"
+                android:textSize="14sp" />
         </helium314.keyboard.latin.ai.ui.MaxHeightScrollView>
 
         <TextView
             android:id="@+id/ai_error_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.15"
             android:textSize="12sp"
             android:visibility="gone" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/ai_actions_row"
+    <HorizontalScrollView
+        android:id="@+id/ai_actions_scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="end|center_vertical"
-        android:orientation="horizontal">
+        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:scrollbars="none">
 
-        <Button
-            android:id="@+id/ai_btn_fallback_ai"
-            style="?android:attr/borderlessButtonStyle"
+        <LinearLayout
+            android:id="@+id/ai_actions_row"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:text="@string/ai_use_cloud_fallback"
-            android:textAllCaps="false"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:layout_height="wrap_content"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/ai_btn_retry"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:text="@string/ai_retry"
-            android:textAllCaps="false"
-            android:textSize="12sp" />
+            <Button
+                android:id="@+id/ai_btn_fallback_ai"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:stateListAnimator="@null"
+                android:text="@string/ai_use_cloud_fallback"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
-        <Button
-            android:id="@+id/ai_btn_copy"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:text="@string/ai_copy"
-            android:textAllCaps="false"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            <Button
+                android:id="@+id/ai_btn_retry"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:stateListAnimator="@null"
+                android:text="@string/ai_retry"
+                android:textAllCaps="false"
+                android:textSize="12sp" />
 
-        <Button
-            android:id="@+id/ai_btn_insert"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minWidth="0dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:text="@string/ai_insert"
-            android:textAllCaps="false"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            <Button
+                android:id="@+id/ai_btn_copy"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:stateListAnimator="@null"
+                android:text="@string/ai_copy"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
-        <Button
-            android:id="@+id/ai_btn_apply"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minWidth="0dp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:text="@string/ai_replace"
-            android:textAllCaps="false"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
-    </LinearLayout>
+            <Button
+                android:id="@+id/ai_btn_insert"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:stateListAnimator="@null"
+                android:text="@string/ai_insert"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/ai_btn_apply"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:stateListAnimator="@null"
+                android:text="@string/ai_replace"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+    </HorizontalScrollView>
 </helium314.keyboard.latin.ai.ui.AiInlinePanelView>
