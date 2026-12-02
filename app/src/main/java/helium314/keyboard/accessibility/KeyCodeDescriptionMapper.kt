@@ -41,6 +41,7 @@ internal class KeyCodeDescriptionMapper private constructor() {
         put(KeyCode.AI_TONE, R.string.spoken_description_ai_tone)
         put(KeyCode.AI_TRANSLATE, R.string.spoken_description_ai_translate)
         put(KeyCode.AI_ASSIST, R.string.spoken_description_ai_assist)
+        put(KeyCode.AI_SNIPPETS, R.string.spoken_description_ai_snippets)
         // Because the upper-case and lower-case mappings of the following letters is depending on
         // the locale, the upper case descriptions should be defined here. The lower case
         // descriptions are handled in {@link #getSpokenLetterDescriptionId(Context,int)}.

@@ -5,6 +5,13 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -202,17 +209,19 @@ private fun AddColorRow(onDismissRequest: () -> Unit, userColors: Collection<Str
 private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected: Boolean, isUser: Boolean, targetScreen: String, prefKey: String) {
     val ctx = LocalContext.current
     val prefs = ctx.prefs()
+    val isNight = prefKey == Settings.PREF_THEME_COLORS_NIGHT
+    val previewPalette = KeyboardTheme.getPreviewColors(item, ctx, isNight)
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clickable {
                 onDismissRequest()
-                prefs.edit {putString(prefKey, item)}
+                prefs.edit { putString(prefKey, item) }
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
             }
-            .padding(start = 6.dp)
-            .heightIn(min = 40.dp)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .heightIn(min = 44.dp)
     ) {
         RadioButton(
             selected = isSelected,
@@ -227,6 +236,24 @@ private fun ColorItemRow(onDismissRequest: () -> Unit, item: String, isSelected:
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
+        if (previewPalette != null) {
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = androidx.compose.ui.graphics.Color(previewPalette.background),
+                border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color.Gray.copy(alpha = 0.35f)),
+                modifier = Modifier.padding(end = 4.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.size(10.dp).background(androidx.compose.ui.graphics.Color(previewPalette.keyBg), CircleShape))
+                    Box(modifier = Modifier.size(10.dp).background(androidx.compose.ui.graphics.Color(previewPalette.accent), CircleShape))
+                    Box(modifier = Modifier.size(10.dp).background(androidx.compose.ui.graphics.Color(previewPalette.text), CircleShape))
+                }
+            }
+        }
         if (isUser) {
             var showDialog by remember { mutableStateOf(false) }
             DeleteButton { showDialog = true }

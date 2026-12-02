@@ -1328,18 +1328,61 @@ New dictionary:
     <string name="settings_screen_ai">AI &amp; Translation</string>
     <string name="ai_custom_prompt_hint">Tap here to type custom prompt…</string>
     <string name="ai_typing_prompt_active">Typing prompt (press Enter to run)…</string>
+    <string name="ai_generate_prompt_hint">Empty field: tap here to write a generation prompt…</string>
+    <string name="ai_typing_generate_prompt_active">Typing prompt to generate text (press Enter)…</string>
     <string name="ai_run">Run</string>
     <string name="ai_clear">Clear</string>
     <string name="ai_replace">Replace</string>
     <string name="ai_insert">Insert</string>
+    <string name="ai_append">Append</string>
     <string name="ai_copy">Copy</string>
     <string name="ai_retry">Retry</string>
     <string name="ai_use_cloud_fallback">Use AI</string>
+    <string name="ai_plain_text_on">Plain ✓</string>
+    <string name="ai_markdown_raw">Raw MD</string>
+    <string name="ai_no_changes">No changes needed</string>
+    <string name="ai_generated_label">Generated</string>
+    <string name="ai_continuation_label">Continuation</string>
+    <string name="ai_explanation_label">Explanation</string>
+    <string name="ai_undo_chip">↩ Undo AI</string>
+    <string name="ai_chip_formal">Formal</string>
+    <string name="ai_chip_explain">Explain</string>
+    <plurals name="ai_changes_count">
+        <item quantity="one">%d change</item>
+        <item quantity="other">%d changes</item>
+    </plurals>
     <string name="ai_translate_fallback_title">Auto-fallback to AI for Translate</string>
     <string name="ai_translate_fallback_summary">Try offline translator plugin first; if unavailable, fall back to configured AI.</string>
     <string name="spoken_description_ai_grammar">Grammar fix</string>
     <string name="spoken_description_ai_tone">Tone adjustment</string>
     <string name="spoken_description_ai_translate">Translate text</string>
     <string name="spoken_description_ai_assist">AI writing assist</string>
+    <!-- Modern Curated Themes -->
+    <string name="theme_name_catppuccin_mocha">Catppuccin Mocha</string>
+    <string name="theme_name_catppuccin_latte">Catppuccin Latte</string>
+    <string name="theme_name_tokyo_night">Tokyo Night</string>
+    <string name="theme_name_nord">Nord</string>
+    <string name="theme_name_dracula">Dracula</string>
+    <string name="theme_name_solarized_dark">Solarized Dark</string>
+    <string name="theme_name_solarized_light">Solarized Light</string>
+    <string name="theme_name_soft_light">Soft Light</string>
+    <string name="theme_name_soft_dark">Soft Dark</string>
+
+    <!-- Whisper Voice Dictation & Snippets -->
+    <string name="pref_whisper_voice_title">Whisper Voice Dictation</string>
+    <string name="pref_whisper_voice_summary">Ultra-fast voice-to-text powered by Groq Whisper (multi-language &amp; Persian)</string>
+    <string name="pref_voice_lang_title">Voice Language</string>
+    <string name="pref_snippets_title">Quick Snippets</string>
+    <string name="pref_snippets_summary">Text expansion shortcuts and dynamic templates</string>
+    <string name="pref_snippets_auto_expand">Auto-expand shortcuts</string>
+    <string name="pref_snippets_auto_expand_summary">Automatically expand shortcuts when space or punctuation is typed</string>
+    <string name="snippets">Snippets</string>
+    <string name="toolbar_snippets">Snippets</string>
+    <string name="spoken_description_ai_snippets">Quick Snippets</string>
+    <string name="snippet_shortcut">Shortcut</string>
+    <string name="snippet_expansion">Expanded Text</string>
+    <string name="snippet_label">Label</string>
+    <string name="snippet_add">Add Snippet</string>
+    <string name="snippet_placeholders_hint">Available tags: {date}, {time}, {shamsi}, {clipboard}</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

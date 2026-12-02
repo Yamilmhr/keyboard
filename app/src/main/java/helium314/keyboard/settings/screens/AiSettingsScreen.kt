@@ -29,6 +29,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -63,6 +64,8 @@ import helium314.keyboard.latin.ai.network.AiTextClient
 import helium314.keyboard.latin.ai.security.AiProviderConfig
 import helium314.keyboard.latin.ai.security.AiProviderType
 import helium314.keyboard.latin.ai.security.ByokKeyStore
+import helium314.keyboard.latin.ai.snippets.SnippetManager
+import helium314.keyboard.latin.ai.snippets.TextSnippet
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.Setting
@@ -84,8 +87,10 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val keyStore = remember { ByokKeyStore(context) }
     val prefs = remember { context.prefs() }
+    val snippetManager = remember { SnippetManager(context) }
 
     var pluginInstalled by remember { mutableStateOf(isTranslatorPluginInstalled(context)) }
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -102,6 +107,15 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     var model by remember(activeProvider) { mutableStateOf(keyStore.getConfig(activeProvider).model) }
     var showApiKey by remember { mutableStateOf(false) }
     var translateFallback by remember { mutableStateOf(prefs.getBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, false)) }
+    var whisperVoiceEnabled by remember { mutableStateOf(prefs.getBoolean(AiSessionManager.PREF_WHISPER_VOICE, true)) }
+    var voiceLanguage by remember { mutableStateOf(prefs.getString(AiSessionManager.PREF_VOICE_LANGUAGE, "auto") ?: "auto") }
+    var snippetsAutoExpand by remember { mutableStateOf(prefs.getBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, true)) }
+    var snippetsList by remember { mutableStateOf(snippetManager.getAllSnippets()) }
+
+    var newSnippetShortcut by remember { mutableStateOf("") }
+    var newSnippetExpansion by remember { mutableStateOf("") }
+    var newSnippetLabel by remember { mutableStateOf("") }
+    var showAddSnippet by remember { mutableStateOf(false) }
 
     var isTesting by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
@@ -115,6 +129,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Whisper Voice Dictation Card
             ElevatedCard(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -123,64 +138,225 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Icon(
-                                painter = painterResource(R.drawable.ic_ai_translate),
+                                painter = painterResource(R.drawable.ic_ai_assist),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
                             )
-                            Text("Offline Translator Plugin", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Column {
+                                Text(
+                                    stringResource(R.string.pref_whisper_voice_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    stringResource(R.string.pref_whisper_voice_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = if (pluginInstalled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
+                        Switch(
+                            checked = whisperVoiceEnabled,
+                            onCheckedChange = {
+                                whisperVoiceEnabled = it
+                                prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, it) }
+                            }
+                        )
+                    }
+
+                    if (whisperVoiceEnabled) {
+                        Text(
+                            stringResource(R.string.pref_voice_lang_title),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = if (pluginInstalled) "Installed" else "Missing",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (pluginInstalled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
+                            listOf("auto" to "Auto", "fa" to "فارسی", "en" to "English", "ar" to "العربية").forEach { (code, name) ->
+                                FilterChip(
+                                    selected = voiceLanguage == code,
+                                    onClick = {
+                                        voiceLanguage = code
+                                        prefs.edit { putString(AiSessionManager.PREF_VOICE_LANGUAGE, code) }
+                                    },
+                                    label = { Text(name) }
+                                )
+                            }
                         }
+                    }
+                }
+            }
+
+            // Quick Snippets Card
+            ElevatedCard(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_snippets),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Column {
+                                Text(
+                                    stringResource(R.string.pref_snippets_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    stringResource(R.string.pref_snippets_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = snippetsAutoExpand,
+                            onCheckedChange = {
+                                snippetsAutoExpand = it
+                                prefs.edit { putBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, it) }
+                            }
+                        )
                     }
 
                     Text(
-                        text = if (pluginInstalled)
-                            "Offline translation plugin is ready. Open it once to download Persian & English packs."
-                        else
-                            "Install HeliBoard-Translator-Plugin-debug.apk for private on-device translation without internet.",
+                        stringResource(R.string.snippet_placeholders_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.primary
                     )
 
-                    OutlinedButton(
-                        onClick = {
-                            val launch = context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)
-                            if (launch != null) {
-                                context.startActivity(launch)
-                            } else {
-                                statusIsError = true
-                                statusMessage = "Offline Translator Plugin APK is not installed on this device."
+                    snippetsList.forEach { s ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "${s.label} (${s.shortcut})",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    s.expansion,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(if (pluginInstalled) "Open Translator & Manage Offline Packs" else "Check Translator Plugin")
+                            TextButton(onClick = {
+                                snippetManager.deleteSnippet(s.id)
+                                snippetsList = snippetManager.getAllSnippets()
+                            }) {
+                                Text("Delete", color = MaterialTheme.colorScheme.error)
+                            }
+                        }
                     }
 
-                    HorizontalDivider()
+                    if (showAddSnippet) {
+                        HorizontalDivider()
+                        OutlinedTextField(
+                            value = newSnippetShortcut,
+                            onValueChange = { newSnippetShortcut = it },
+                            label = { Text("Shortcut (e.g. ;mail)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = newSnippetExpansion,
+                            onValueChange = { newSnippetExpansion = it },
+                            label = { Text("Expansion ({date}, {time}, {shamsi}, {clipboard})") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = newSnippetLabel,
+                            onValueChange = { newSnippetLabel = it },
+                            label = { Text("Label (optional)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                if (newSnippetShortcut.isNotBlank() && newSnippetExpansion.isNotBlank()) {
+                                    snippetManager.addSnippet(newSnippetShortcut, newSnippetExpansion, newSnippetLabel)
+                                    snippetsList = snippetManager.getAllSnippets()
+                                    newSnippetShortcut = ""
+                                    newSnippetExpansion = ""
+                                    newSnippetLabel = ""
+                                    showAddSnippet = false
+                                }
+                            }) {
+                                Text("Add")
+                            }
+                            TextButton(onClick = { showAddSnippet = false }) {
+                                Text("Cancel")
+                            }
+                        }
+                    } else {
+                        OutlinedButton(onClick = { showAddSnippet = true }) {
+                            Text(stringResource(R.string.snippet_add))
+                        }
+                    }
+                }
+            }
 
+            // Translator Plugin Status Card
+            ElevatedCard(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_translate),
+                            contentDescription = null,
+                            tint = if (pluginInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Column {
+                            Text("Offline Translator Plugin", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                if (pluginInstalled) "Installed and active (on-device ML Kit models)."
+                                else "Not installed. Install the companion plugin APK for fully offline translation.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    HorizontalDivider()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(stringResource(R.string.ai_translate_fallback_title), style = MaterialTheme.typography.bodyLarge)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.ai_translate_fallback_title), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(
                                 stringResource(R.string.ai_translate_fallback_summary),
                                 style = MaterialTheme.typography.bodySmall,
@@ -198,6 +374,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 }
             }
 
+            // AI Provider (BYOK) Card
             ElevatedCard(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),

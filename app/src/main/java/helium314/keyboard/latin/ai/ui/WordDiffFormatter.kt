@@ -8,34 +8,148 @@ import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
+import android.text.style.UnderlineSpan
+
+data class WordDiffResult(
+    val formatted: CharSequence,
+    val changeCount: Int,
+    val hasChanges: Boolean
+)
 
 object WordDiffFormatter {
     private val DEL_COLOR = Color.parseColor("#E57373")
     private val ADD_COLOR = Color.parseColor("#66BB6A")
 
-    fun format(original: String, corrected: String): CharSequence {
-        if (original == corrected) return corrected
-        val oldTokens = original.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val newTokens = corrected.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (oldTokens.size > 120 || newTokens.size > 120) return corrected
-        val m = oldTokens.size; val n = newTokens.size
-        val dp = Array(m + 1) { IntArray(n + 1) }
-        for (i in m - 1 downTo 0) for (j in n - 1 downTo 0) {
-            dp[i][j] = if (oldTokens[i] == newTokens[j]) 1 + dp[i + 1][j + 1] else maxOf(dp[i + 1][j], dp[i][j + 1])
+    fun format(original: String, corrected: String): CharSequence =
+        formatDetailed(original, corrected).formatted
+
+    fun formatDetailed(original: String, corrected: String): WordDiffResult {
+        if (original == corrected) return WordDiffResult(corrected, 0, hasChanges = false)
+        val trimmedOrig = original.trim()
+        val trimmedNew = corrected.trim()
+        val oldTokens = trimmedOrig.split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val newTokens = trimmedNew.split(Regex("\\s+")).filter { it.isNotEmpty() }
+
+        // Character-level fallback for space-less scripts or single-word typo edits
+        if (oldTokens.size <= 1 && newTokens.size <= 1 && trimmedOrig.length <= 160 && trimmedNew.length <= 160) {
+            return formatCharDiff(trimmedOrig, trimmedNew)
         }
-        val sb = SpannableStringBuilder(); var i = 0; var j = 0
+        if (oldTokens.size > 140 || newTokens.size > 140) {
+            return WordDiffResult(corrected, 1, hasChanges = true)
+        }
+
+        val m = oldTokens.size
+        val n = newTokens.size
+        val dp = Array(m + 1) { IntArray(n + 1) }
+        for (i in m - 1 downTo 0) {
+            for (j in n - 1 downTo 0) {
+                dp[i][j] = if (oldTokens[i] == newTokens[j]) 1 + dp[i + 1][j + 1]
+                else maxOf(dp[i + 1][j], dp[i][j + 1])
+            }
+        }
+
+        val sb = SpannableStringBuilder()
+        var i = 0
+        var j = 0
+        var changes = 0
+
         fun add(tok: String, spans: List<Any> = emptyList()) {
             if (sb.isNotEmpty()) sb.append(' ')
-            val s = sb.length; sb.append(tok); val e = sb.length
+            val s = sb.length
+            sb.append(tok)
+            val e = sb.length
             spans.forEach { sb.setSpan(it, s, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         }
-        while (i < m && j < n) when {
-            oldTokens[i] == newTokens[j] -> { add(newTokens[j]); i++; j++ }
-            dp[i + 1][j] >= dp[i][j + 1] -> add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
-            else -> add(newTokens[j++], listOf(StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR)))
+
+        while (i < m && j < n) {
+            when {
+                oldTokens[i] == newTokens[j] -> {
+                    add(newTokens[j])
+                    i++; j++
+                }
+                dp[i + 1][j] >= dp[i][j + 1] -> {
+                    changes++
+                    add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
+                }
+                else -> {
+                    changes++
+                    add(
+                        newTokens[j++],
+                        listOf(UnderlineSpan(), StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR))
+                    )
+                }
+            }
         }
-        while (i < m) add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
-        while (j < n) add(newTokens[j++], listOf(StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR)))
-        return sb
+        while (i < m) {
+            changes++
+            add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
+        }
+        while (j < n) {
+            changes++
+            add(
+                newTokens[j++],
+                listOf(UnderlineSpan(), StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR))
+            )
+        }
+        return WordDiffResult(sb, changes, hasChanges = changes > 0)
+    }
+
+    private fun formatCharDiff(orig: String, corr: String): WordDiffResult {
+        val m = orig.length
+        val n = corr.length
+        val dp = Array(m + 1) { IntArray(n + 1) }
+        for (i in m - 1 downTo 0) {
+            for (j in n - 1 downTo 0) {
+                dp[i][j] = if (orig[i] == corr[j]) 1 + dp[i + 1][j + 1]
+                else maxOf(dp[i + 1][j], dp[i][j + 1])
+            }
+        }
+        val sb = SpannableStringBuilder()
+        var i = 0
+        var j = 0
+        var changes = 0
+        while (i < m && j < n) {
+            if (orig[i] == corr[j]) {
+                sb.append(corr[j])
+                i++; j++
+            } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+                val start = sb.length
+                while (i < m && (j >= n || (orig[i] != corr[j] && dp[i + 1][j] >= dp[i][j + 1]))) {
+                    sb.append(orig[i++])
+                }
+                val end = sb.length
+                sb.setSpan(StrikethroughSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(DEL_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                changes++
+            } else {
+                val start = sb.length
+                while (j < n && (i >= m || (orig[i] != corr[j] && dp[i][j + 1] > dp[i + 1][j]))) {
+                    sb.append(corr[j++])
+                }
+                val end = sb.length
+                sb.setSpan(UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(ADD_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                changes++
+            }
+        }
+        if (i < m) {
+            val start = sb.length
+            sb.append(orig.substring(i))
+            val end = sb.length
+            sb.setSpan(StrikethroughSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(DEL_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            changes++
+        }
+        if (j < n) {
+            val start = sb.length
+            sb.append(corr.substring(j))
+            val end = sb.length
+            sb.setSpan(UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(ADD_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            changes++
+        }
+        return WordDiffResult(sb, changes, hasChanges = changes > 0)
     }
 }

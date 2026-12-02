@@ -481,6 +481,7 @@ public final class InputLogic {
             return new InputTransaction(settingsValues, event, SystemClock.uptimeMillis(),
                     mSpaceState, getActualCapsMode(settingsValues, keyboardCapsMode));
         }
+        mLatinIME.clearAiUndoOnTyping(event);
         mJustRevertedACommit = false;
 
         if (GestureDataGatheringKt.useBackgroundGathering && mConnection.hasSelection())
@@ -520,7 +521,11 @@ public final class InputLogic {
             }
             currentEvent = currentEvent.getNextEvent();
         }
-        if (!inputTransaction.didAutoCorrect() && processedEvent.getKeyCode() != KeyCode.SHIFT
+        if (inputTransaction.didAutoCorrect()) {
+            if (mLatinIME != null && mLastComposedWord.canRevertCommit()) {
+                mLatinIME.onAutoCorrectionOccurred(mLastComposedWord.mTypedWord.toString());
+            }
+        } else if (processedEvent.getKeyCode() != KeyCode.SHIFT
                 && processedEvent.getKeyCode() != KeyCode.CAPS_LOCK
                 && processedEvent.getKeyCode() != KeyCode.SYMBOL_ALPHA
                 && processedEvent.getKeyCode() != KeyCode.ALPHA
@@ -528,6 +533,24 @@ public final class InputLogic {
             mLastComposedWord.deactivate();
         mConnection.endBatchEdit();
         return inputTransaction;
+    }
+
+    public boolean revertAutoCorrection() {
+        if (!mLastComposedWord.canRevertCommit() || mWordComposer.isComposingWord()) return false;
+        final SettingsValues sv = Settings.getValues();
+        final Event dummyEvent = Event.createSoftwareKeypressEvent(
+                Event.NOT_A_CODE_POINT, KeyCode.NOT_SPECIFIED, 0, 0, 0, false);
+        final InputTransaction inputTransaction = new InputTransaction(
+                sv, dummyEvent, SystemClock.uptimeMillis(), mSpaceState, CapsMode.OFF);
+        final String lastComposedWord = mLastComposedWord.mTypedWord.toString();
+        mConnection.beginBatchEdit();
+        revertCommit(inputTransaction);
+        StatsUtils.onRevertAutoCorrect();
+        StatsUtils.onWordCommitUserTyped(lastComposedWord, mWordComposer.isBatchMode());
+        restartSuggestionsAfterDelete(inputTransaction);
+        mConnection.endBatchEdit();
+        mLatinIME.mHandler.postUpdateSuggestionStrip(InputStyle.NONE);
+        return true;
     }
 
     public void onStartBatchInput(SettingsValues settingsValues, KeyboardSwitcher keyboardSwitcher, LatinIME.UIHandler handler) {
@@ -770,6 +793,9 @@ public final class InputLogic {
                 break;
             case KeyCode.AI_ASSIST:
                 mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.ASSIST);
+                break;
+            case KeyCode.AI_SNIPPETS:
+                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.SNIPPETS);
                 break;
             case KeyCode.SHIFT_ENTER:
                 // todo: try using sendDownUpKeyEventWithMetaState() and remove the key code maybe
@@ -1168,6 +1194,7 @@ public final class InputLogic {
                 commitTyped(settingsValues, StringUtils.newSingleCodePointString(codePoint));
             }
         }
+        helium314.keyboard.latin.ai.snippets.SnippetManager.tryExpand(mConnection, mLatinIME);
 
         final boolean swapWeakSpace = tryStripSpaceAndReturnWhetherShouldSwapInstead(event, inputTransaction);
 

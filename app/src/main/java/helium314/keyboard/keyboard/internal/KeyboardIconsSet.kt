@@ -161,6 +161,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.AI_TONE -> R.drawable.ic_ai_tone
                     ToolbarKey.AI_TRANSLATE -> R.drawable.ic_ai_translate
                     ToolbarKey.AI_ASSIST -> R.drawable.ic_ai_assist
+                    ToolbarKey.SNIPPETS -> R.drawable.ic_snippets
                 })
             }
         } }
@@ -229,6 +230,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.AI_TONE -> R.drawable.ic_ai_tone
                     ToolbarKey.AI_TRANSLATE -> R.drawable.ic_ai_translate
                     ToolbarKey.AI_ASSIST -> R.drawable.ic_ai_assist
+                    ToolbarKey.SNIPPETS -> R.drawable.ic_snippets
                 })
             }
         } }
@@ -297,6 +299,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.AI_TONE -> R.drawable.ic_ai_tone
                     ToolbarKey.AI_TRANSLATE -> R.drawable.ic_ai_translate
                     ToolbarKey.AI_ASSIST -> R.drawable.ic_ai_assist
+                    ToolbarKey.SNIPPETS -> R.drawable.ic_snippets
                 })
             }
         } }

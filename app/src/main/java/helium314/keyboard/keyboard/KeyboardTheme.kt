@@ -55,6 +55,15 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_DARKER = "darker"
         const val THEME_BLACK = "black"
         const val THEME_DYNAMIC = "dynamic"
+        const val THEME_CATPPUCCIN_MOCHA = "catppuccin_mocha"
+        const val THEME_CATPPUCCIN_LATTE = "catppuccin_latte"
+        const val THEME_TOKYO_NIGHT = "tokyo_night"
+        const val THEME_NORD = "nord"
+        const val THEME_DRACULA = "dracula"
+        const val THEME_SOLARIZED_DARK = "solarized_dark"
+        const val THEME_SOLARIZED_LIGHT = "solarized_light"
+        const val THEME_SOFT_LIGHT = "soft_light"
+        const val THEME_SOFT_DARK = "soft_dark"
         const val THEME_BLUE_GRAY = "blue_gray"
         const val THEME_BROWN = "brown"
         const val THEME_CHOCOLATE = "chocolate"
@@ -66,8 +75,14 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
-            if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
+            if (!isNight) THEME_CATPPUCCIN_LATTE else THEME_CATPPUCCIN_MOCHA,
+            THEME_TOKYO_NIGHT,
+            THEME_NORD,
+            THEME_DRACULA,
+            if (!isNight) THEME_SOFT_LIGHT else THEME_SOFT_DARK,
+            if (!isNight) THEME_SOLARIZED_LIGHT else THEME_SOLARIZED_DARK,
+            if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == STYLE_HOLO) THEME_HOLO_WHITE else null,
             THEME_DARKER,
             THEME_BLACK,
@@ -336,6 +351,114 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     Color.WHITE,
                     keyboardBackground = backgroundImage
                 )
+                THEME_CATPPUCCIN_MOCHA -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFFCBA6F7.toInt(),
+                    0xFF1E1E2E.toInt(),
+                    0xFF313244.toInt(),
+                    0xFF181825.toInt(),
+                    0xFF313244.toInt(),
+                    0xFFCDD6F4.toInt(),
+                    0xFFA6ADC8.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_CATPPUCCIN_LATTE -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFF8839EF.toInt(),
+                    0xFFEFF1F5.toInt(),
+                    0xFFFFFFFF.toInt(),
+                    0xFFDCE0E8.toInt(),
+                    0xFFFFFFFF.toInt(),
+                    0xFF4C4F69.toInt(),
+                    0xFF6C6F85.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_TOKYO_NIGHT -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFF7AA2F7.toInt(),
+                    0xFF1A1B26.toInt(),
+                    0xFF292E42.toInt(),
+                    0xFF1F2335.toInt(),
+                    0xFF292E42.toInt(),
+                    0xFFC0CAF5.toInt(),
+                    0xFF565F89.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_NORD -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFF88C0D0.toInt(),
+                    0xFF2E3440.toInt(),
+                    0xFF3B4252.toInt(),
+                    0xFF434C5E.toInt(),
+                    0xFF3B4252.toInt(),
+                    0xFFECEFF4.toInt(),
+                    0xFFD8DEE9.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_DRACULA -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFFBD93F9.toInt(),
+                    0xFF282A36.toInt(),
+                    0xFF44475A.toInt(),
+                    0xFF21222C.toInt(),
+                    0xFF44475A.toInt(),
+                    0xFFF8F8F2.toInt(),
+                    0xFF6272A4.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_SOLARIZED_DARK -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFF268BD2.toInt(),
+                    0xFF002B36.toInt(),
+                    0xFF073642.toInt(),
+                    0xFF001E26.toInt(),
+                    0xFF073642.toInt(),
+                    0xFF93A1A1.toInt(),
+                    0xFF586E75.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_SOLARIZED_LIGHT -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFF268BD2.toInt(),
+                    0xFFFDF6E3.toInt(),
+                    0xFFEEE8D5.toInt(),
+                    0xFFE0D7C3.toInt(),
+                    0xFFEEE8D5.toInt(),
+                    0xFF657B83.toInt(),
+                    0xFF93A1A1.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_SOFT_LIGHT -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFF6B7FF0.toInt(),
+                    0xFFE6EAF1.toInt(),
+                    0xFFFFFFFF.toInt(),
+                    0xFFD9DFEC.toInt(),
+                    0xFFFFFFFF.toInt(),
+                    0xFF202228.toInt(),
+                    0xFF5D6273.toInt(),
+                    keyboardBackground = backgroundImage
+                )
+                THEME_SOFT_DARK -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    0xFF7C8EFF.toInt(),
+                    0xFF202228.toInt(),
+                    0xFF2B2E37.toInt(),
+                    0xFF1A1B20.toInt(),
+                    0xFF2B2E37.toInt(),
+                    0xFFE6EAF1.toInt(),
+                    0xFF8E95A8.toInt(),
+                    keyboardBackground = backgroundImage
+                )
                 else -> { // user-defined theme
                     val colorSettings = readUserColors(prefs, themeName)
                     val colors = readUserColorTheme(themeStyle, hasBorders, colorSettings, context, isNight, backgroundImage)
@@ -522,6 +645,36 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 )
                 else -> return ContextCompat.getColor(Settings.getDayNightContext(context, isNight), R.color.keyboard_background)
             }
+        }
+
+        data class ThemePreviewPalette(val background: Int, val keyBg: Int, val accent: Int, val text: Int)
+
+        @JvmStatic
+        fun getPreviewColors(themeName: String, context: Context, isNight: Boolean): ThemePreviewPalette? = when (themeName) {
+            THEME_CATPPUCCIN_MOCHA -> ThemePreviewPalette(0xFF1E1E2E.toInt(), 0xFF313244.toInt(), 0xFFCBA6F7.toInt(), 0xFFCDD6F4.toInt())
+            THEME_CATPPUCCIN_LATTE -> ThemePreviewPalette(0xFFEFF1F5.toInt(), 0xFFFFFFFF.toInt(), 0xFF8839EF.toInt(), 0xFF4C4F69.toInt())
+            THEME_TOKYO_NIGHT -> ThemePreviewPalette(0xFF1A1B26.toInt(), 0xFF292E42.toInt(), 0xFF7AA2F7.toInt(), 0xFFC0CAF5.toInt())
+            THEME_NORD -> ThemePreviewPalette(0xFF2E3440.toInt(), 0xFF3B4252.toInt(), 0xFF88C0D0.toInt(), 0xFFECEFF4.toInt())
+            THEME_DRACULA -> ThemePreviewPalette(0xFF282A36.toInt(), 0xFF44475A.toInt(), 0xFFBD93F9.toInt(), 0xFFF8F8F2.toInt())
+            THEME_SOLARIZED_DARK -> ThemePreviewPalette(0xFF002B36.toInt(), 0xFF073642.toInt(), 0xFF268BD2.toInt(), 0xFF93A1A1.toInt())
+            THEME_SOLARIZED_LIGHT -> ThemePreviewPalette(0xFFFDF6E3.toInt(), 0xFFEEE8D5.toInt(), 0xFF268BD2.toInt(), 0xFF657B83.toInt())
+            THEME_SOFT_LIGHT -> ThemePreviewPalette(0xFFE6EAF1.toInt(), 0xFFFFFFFF.toInt(), 0xFF6B7FF0.toInt(), 0xFF202228.toInt())
+            THEME_SOFT_DARK -> ThemePreviewPalette(0xFF202228.toInt(), 0xFF2B2E37.toInt(), 0xFF7C8EFF.toInt(), 0xFFE6EAF1.toInt())
+            THEME_DARK -> ThemePreviewPalette(0xFF263238.toInt(), 0xFF37474F.toInt(), 0xFF009688.toInt(), 0xFFFFFFFF.toInt())
+            THEME_LIGHT -> ThemePreviewPalette(0xFFECEFF1.toInt(), 0xFFFFFFFF.toInt(), 0xFF009688.toInt(), 0xFF000000.toInt())
+            THEME_DARKER -> ThemePreviewPalette(0xFF1B2428.toInt(), 0xFF263238.toInt(), 0xFF009688.toInt(), 0xFFFFFFFF.toInt())
+            THEME_BLACK -> ThemePreviewPalette(0xFF000000.toInt(), 0xFF121212.toInt(), 0xFF009688.toInt(), 0xFFFFFFFF.toInt())
+            THEME_BLUE_GRAY -> ThemePreviewPalette(0xFFECEFF1.toInt(), 0xFFFFFFFF.toInt(), 0xFF78909C.toInt(), 0xFF000000.toInt())
+            THEME_BROWN -> ThemePreviewPalette(0xFFEFEBE9.toInt(), 0xFFFFFFFF.toInt(), 0xFF8D6E63.toInt(), 0xFF000000.toInt())
+            THEME_CHOCOLATE -> ThemePreviewPalette(0xFF8C705E.toInt(), 0xFFC1A392.toInt(), 0xFF5080FF.toInt(), 0xFFFFFFFF.toInt())
+            THEME_CLOUDY -> ThemePreviewPalette(0xFF516171.toInt(), 0xFF75808E.toInt(), 0xFFFF7181.toInt(), 0xFFFFFFFF.toInt())
+            THEME_FOREST -> ThemePreviewPalette(0xFFB57D58.toInt(), 0xFFE4D4BF.toInt(), 0xFF4B6E4B.toInt(), 0xFF003200.toInt())
+            THEME_INDIGO -> ThemePreviewPalette(0xFFE8EAF6.toInt(), 0xFFFFFFFF.toInt(), 0xFF5C6BC0.toInt(), 0xFF000000.toInt())
+            THEME_OCEAN -> ThemePreviewPalette(0xFF596D9B.toInt(), 0xFF849DD4.toInt(), 0xFFFF7C00.toInt(), 0xFFFFFFFF.toInt())
+            THEME_PINK -> ThemePreviewPalette(0xFFFCE4EC.toInt(), 0xFFFFFFFF.toInt(), 0xFFEC407A.toInt(), 0xFF000000.toInt())
+            THEME_SAND -> ThemePreviewPalette(0xFFF2E8DA.toInt(), 0xFFFFFFFF.toInt(), 0xFF6E9BFF.toInt(), 0xFF000000.toInt())
+            THEME_VIOLETTE -> ThemePreviewPalette(0xFF7070AE.toInt(), 0xFF9696D8.toInt(), 0xFFFF60FF.toInt(), 0xFFFFFFFF.toInt())
+            else -> null
         }
     }
 }

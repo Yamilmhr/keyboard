@@ -499,7 +499,7 @@ public class LatinIME extends InputMethodService implements
 
         loadSettings();
         mClipboardHistoryManager.onCreate();
-        mAiSessionManager = new helium314.keyboard.latin.ai.AiSessionManager(this, () -> mInputLogic.mConnection, () -> { mInputLogic.onAiTextReplaced(); return kotlin.Unit.INSTANCE; });
+        mAiSessionManager = new helium314.keyboard.latin.ai.AiSessionManager(this, () -> mInputLogic.mConnection, () -> { mInputLogic.onAiTextReplaced(); return kotlin.Unit.INSTANCE; }, () -> { setNeutralSuggestionStrip(); return kotlin.Unit.INSTANCE; }, () -> mInputLogic.revertAutoCorrection());
         mHandler.onCreate();
         mReceiver.register(this);
 
@@ -614,12 +614,26 @@ public class LatinIME extends InputMethodService implements
         return mDictionaryFacilitator.localesAndConfidences();
     }
 
+    public void onAutoCorrectionOccurred(@NonNull final String originalWord) {
+        if (mAiSessionManager != null) {
+            mAiSessionManager.showAutocorrectUndoChip(originalWord);
+        }
+    }
+
+    public boolean revertLastAutoCorrection() {
+        return mInputLogic != null && mInputLogic.revertAutoCorrection();
+    }
+
     public void openAiPanel(@NonNull final helium314.keyboard.latin.ai.model.AiActionMode mode) {
         if (mAiSessionManager != null) mAiSessionManager.toggleOrOpen(mode);
     }
 
     public boolean interceptAiPromptEvent(@NonNull final Event event) {
         return mAiSessionManager != null && mAiSessionManager.interceptKeyEvent(event);
+    }
+
+    public void clearAiUndoOnTyping(@NonNull final Event event) {
+        if (mAiSessionManager != null) mAiSessionManager.clearPendingUndoOnTyping(event);
     }
 
     @Override
@@ -987,6 +1001,9 @@ public class LatinIME extends InputMethodService implements
         // view is not displayed we have no means of showing suggestions anyway, and if it is then
         // we want to show suggestions anyway.
         SettingsValues settingsValues = mSettings.getCurrent();
+        if (isInputViewShown() && mAiSessionManager != null) {
+            mAiSessionManager.onEditorSelectionChanged(newSelStart, newSelEnd, settingsValues);
+        }
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
@@ -1256,7 +1273,12 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
+            if (mAiSessionManager != null && mAiSessionManager.isWhisperVoiceEnabled()) {
+                mAiSessionManager.toggleOrOpen(helium314.keyboard.latin.ai.model.AiActionMode.VOICE);
+                return;
+            }
             mRichImm.switchToShortcutIme(this);
+            return;
         }
         InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
@@ -1398,9 +1420,23 @@ public class LatinIME extends InputMethodService implements
     // is enabled) or punctuation suggestions (if it's disabled) will be set.
     // Then, the toolbar will be shown automatically if the relevant setting is enabled
     // and there is a selection of text or it's the start of a line.
+    public boolean tryShowExternalAiStrip() {
+        if (!hasSuggestionStripView() || !onEvaluateInputViewShown() || mAiSessionManager == null) return false;
+        View aiView = mAiSessionManager.getExternalStripView(mSettings.getCurrent(), mRichImm.getCurrentSubtype().isRtlSubtype());
+        if (aiView != null) {
+            mSuggestionStripView.setExternalSuggestionView(aiView, false);
+            mSuggestionStripView.setToolbarVisibility(false);
+            return true;
+        }
+        return false;
+    }
+
     @Override
     public void setNeutralSuggestionStrip() {
         final SettingsValues currentSettings = mSettings.getCurrent();
+        if (tryShowExternalAiStrip()) {
+            return;
+        }
         if (tryShowClipboardSuggestion()) {
             // clipboard suggestion has been set
             if (hasSuggestionStripView() && currentSettings.mAutoHideToolbar)

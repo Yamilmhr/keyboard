@@ -24,6 +24,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.ai.model.AiActionMode
+import helium314.keyboard.latin.ai.model.AiAssistOutputType
+import helium314.keyboard.latin.ai.model.AiPromptPreset
 import helium314.keyboard.latin.ai.model.DefaultAiPresets
 import helium314.keyboard.latin.ai.model.TonePreset
 import helium314.keyboard.latin.common.ColorType
@@ -32,7 +34,7 @@ import helium314.keyboard.latin.settings.Settings
 class MaxHeightScrollView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : ScrollView(context, attrs, defStyleAttr) {
-    private val maxHeightPx = (resources.displayMetrics.density * 108f).toInt()
+    private val maxHeightPx = (resources.displayMetrics.density * 114f).toInt()
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxHeightPx, MeasureSpec.AT_MOST))
     }
@@ -47,15 +49,19 @@ class AiInlinePanelView @JvmOverloads constructor(
         fun onSelectTone(tone: TonePreset)
         fun onSelectTranslateTarget(langCode: String, langName: String)
         fun onSwapTranslateDirection()
-        fun onRunAssistPreset(instruction: String)
+        fun onRunAssistPreset(preset: AiPromptPreset)
         fun onTogglePromptInput(active: Boolean)
         fun onClearPromptInput()
         fun onRunTypedPrompt()
+        fun onToggleMarkdownStrip()
         fun onRetry(forceAiTranslation: Boolean)
         fun onApplyPreview()
         fun onInsertPreview()
         fun onOpenSettings()
         fun onClose()
+        fun onSelectSnippet(snippet: helium314.keyboard.latin.ai.snippets.TextSnippet)
+        fun onSelectVoiceLanguage(langCode: String)
+        fun onStopVoiceRecording()
     }
 
     private lateinit var topDivider: View
@@ -73,6 +79,9 @@ class AiInlinePanelView @JvmOverloads constructor(
     private lateinit var loadingRow: View
     private lateinit var loadingProgress: ProgressBar
     private lateinit var loadingText: TextView
+    private lateinit var metaRow: View
+    private lateinit var diffSummary: TextView
+    private lateinit var btnMarkdownToggle: TextView
     private lateinit var previewScroll: ScrollView
     private lateinit var previewText: TextView
     private lateinit var errorText: TextView
@@ -91,7 +100,11 @@ class AiInlinePanelView @JvmOverloads constructor(
     private var selectedAssistId: String = DefaultAiPresets.assistPresets.first().id
     private var promptCaptureActive: Boolean = false
     private var promptText: String = ""
+    private var isEmptyFieldHint: Boolean = false
     private var latestCleanResult: String = ""
+    private var wasStreaming: Boolean = false
+    private var isRecordingVoice: Boolean = false
+    private var selectedVoiceLang: String = "auto"
 
     private fun dp(value: Float): Float = resources.displayMetrics.density * value
     private fun dpInt(value: Float): Int = dp(value).toInt()
@@ -121,6 +134,9 @@ class AiInlinePanelView @JvmOverloads constructor(
         loadingRow = findViewById(R.id.ai_loading_row)
         loadingProgress = findViewById(R.id.ai_loading_progress)
         loadingText = findViewById(R.id.ai_loading_text)
+        metaRow = findViewById(R.id.ai_meta_row)
+        diffSummary = findViewById(R.id.ai_diff_summary)
+        btnMarkdownToggle = findViewById(R.id.ai_btn_markdown_toggle)
         previewScroll = findViewById(R.id.ai_preview_scroll)
         previewText = findViewById(R.id.ai_preview_text)
         errorText = findViewById(R.id.ai_error_text)
@@ -133,10 +149,17 @@ class AiInlinePanelView @JvmOverloads constructor(
 
         findViewById<ImageButton>(R.id.ai_btn_close).setOnClickListener { callbacks?.onClose() }
         findViewById<ImageButton>(R.id.ai_btn_settings).setOnClickListener { callbacks?.onOpenSettings() }
-        btnApply.setOnClickListener { callbacks?.onApplyPreview() }
+        btnApply.setOnClickListener {
+            if (isRecordingVoice) {
+                callbacks?.onStopVoiceRecording()
+            } else {
+                callbacks?.onApplyPreview()
+            }
+        }
         btnInsert.setOnClickListener { callbacks?.onInsertPreview() }
         btnRetry.setOnClickListener { callbacks?.onRetry(false) }
         btnFallbackAi.setOnClickListener { callbacks?.onRetry(true) }
+        btnMarkdownToggle.setOnClickListener { callbacks?.onToggleMarkdownStrip() }
         customPromptDisplay.setOnClickListener { callbacks?.onTogglePromptInput(!promptCaptureActive) }
         btnClearPrompt.setOnClickListener { callbacks?.onClearPromptInput() }
         btnRunPrompt.setOnClickListener { callbacks?.onRunTypedPrompt() }
@@ -151,6 +174,16 @@ class AiInlinePanelView @JvmOverloads constructor(
     }
 
     fun setCallbacks(cb: Callbacks) { callbacks = cb }
+
+    fun setSelectedAssistId(presetId: String) {
+        selectedAssistId = presetId
+        if (currentMode == AiActionMode.ASSIST) rebuildPresets(AiActionMode.ASSIST)
+    }
+
+    fun setSelectedTone(tone: TonePreset) {
+        selectedTone = tone
+        if (currentMode == AiActionMode.TONE) rebuildPresets(AiActionMode.TONE)
+    }
 
     fun updateTranslateDirection(sourceCode: String, targetCode: String) {
         selectedSourceCode = sourceCode; selectedLangCode = targetCode
@@ -171,7 +204,13 @@ class AiInlinePanelView @JvmOverloads constructor(
         val strokeCol = if (promptCaptureActive) accent else ColorUtils.setAlphaComponent(textPrimary, 42)
         customPromptRow.background = pillDrawable(colors.get(ColorType.KEY_BACKGROUND), strokeCol, strokePx, 12f)
         if (promptText.isEmpty()) {
-            customPromptDisplay.text = context.getString(if (promptCaptureActive) R.string.ai_typing_prompt_active else R.string.ai_custom_prompt_hint)
+            val hintRes = when {
+                promptCaptureActive && isEmptyFieldHint -> R.string.ai_typing_generate_prompt_active
+                promptCaptureActive -> R.string.ai_typing_prompt_active
+                isEmptyFieldHint -> R.string.ai_generate_prompt_hint
+                else -> R.string.ai_custom_prompt_hint
+            }
+            customPromptDisplay.text = context.getString(hintRes)
             customPromptDisplay.setTextColor(if (promptCaptureActive) accent else ColorUtils.setAlphaComponent(textPrimary, 145))
         } else {
             customPromptDisplay.text = if (promptCaptureActive) "$promptText|" else promptText
@@ -195,17 +234,16 @@ class AiInlinePanelView @JvmOverloads constructor(
         titleText.setTextColor(textPrimary)
         loadingText.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 210))
         loadingProgress.indeterminateTintList = ColorStateList.valueOf(accent)
+        diffSummary.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 170))
         previewText.setTextColor(textPrimary)
         errorText.setTextColor(0xFFE57373.toInt())
 
-        // Filled primary pill for Replace & Run Prompt
         val onAccent = contrastOn(accent)
         btnApply.background = pillDrawable(accent)
         btnApply.setTextColor(onAccent)
         btnRunPrompt.background = pillDrawable(accent)
         btnRunPrompt.setTextColor(onAccent)
 
-        // Outlined pills for secondary actions
         btnInsert.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
         btnInsert.setTextColor(accent)
 
@@ -226,6 +264,33 @@ class AiInlinePanelView @JvmOverloads constructor(
         refreshPromptBarVisuals()
     }
 
+    private fun styleActionButtons(primaryTarget: Button?) {
+        val colors = Settings.getValues().mColors
+        val textPrimary = colors.get(ColorType.KEY_TEXT)
+        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val cardFill = colors.get(ColorType.KEY_BACKGROUND)
+        val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 36)
+        val stroke1dp = dpInt(1f).coerceAtLeast(1)
+        val onAccent = contrastOn(accent)
+
+        listOf(btnApply, btnInsert, btnCopy).forEach { btn ->
+            when (btn) {
+                primaryTarget -> {
+                    btn.background = pillDrawable(accent)
+                    btn.setTextColor(onAccent)
+                }
+                btnInsert -> {
+                    btn.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
+                    btn.setTextColor(accent)
+                }
+                else -> {
+                    btn.background = pillDrawable(cardFill, subtleBorder, stroke1dp)
+                    btn.setTextColor(textPrimary)
+                }
+            }
+        }
+    }
+
     private fun styleEngineBadge(label: String) {
         if (label.isBlank()) {
             engineBadge.isVisible = false
@@ -234,12 +299,28 @@ class AiInlinePanelView @JvmOverloads constructor(
         val colors = Settings.getValues().mColors
         val isDark = ColorUtils.calculateLuminance(colors.get(ColorType.STRIP_BACKGROUND)) < 0.45
         val isOffline = label.contains("Offline", ignoreCase = true)
-        val badgeText = if (isOffline) (if (isDark) 0xFF81C784.toInt() else 0xFF2E7D32.toInt()) else colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val badgeText = if (isOffline) (if (isDark) 0xFF81C784.toInt() else 0xFF2E7D32.toInt())
+        else colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
         val badgeBg = ColorUtils.setAlphaComponent(badgeText, 32)
         engineBadge.isVisible = true
         engineBadge.text = label
         engineBadge.setTextColor(badgeText)
         engineBadge.background = pillDrawable(badgeBg, ColorUtils.setAlphaComponent(badgeText, 80), dpInt(1f).coerceAtLeast(1))
+    }
+
+    private fun styleMarkdownToggle(stripEnabled: Boolean) {
+        val colors = Settings.getValues().mColors
+        val textPrimary = colors.get(ColorType.KEY_TEXT)
+        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        btnMarkdownToggle.text = context.getString(
+            if (stripEnabled) R.string.ai_plain_text_on else R.string.ai_markdown_raw
+        )
+        btnMarkdownToggle.setTextColor(if (stripEnabled) accent else ColorUtils.setAlphaComponent(textPrimary, 190))
+        btnMarkdownToggle.background = pillDrawable(
+            if (stripEnabled) ColorUtils.setAlphaComponent(accent, 28) else Color.TRANSPARENT,
+            if (stripEnabled) ColorUtils.setAlphaComponent(accent, 120) else ColorUtils.setAlphaComponent(textPrimary, 50),
+            dpInt(1f).coerceAtLeast(1)
+        )
     }
 
     fun render(mode: AiActionMode, state: AiPanelUiState) {
@@ -249,8 +330,10 @@ class AiInlinePanelView @JvmOverloads constructor(
             alpha = 1f
             translationY = 0f
             currentMode = null
+            wasStreaming = false
             return
         }
+        val isNowStreaming = state is AiPanelUiState.Streaming
         val wasHidden = !isVisible
         isVisible = true
         if (wasHidden) {
@@ -258,9 +341,10 @@ class AiInlinePanelView @JvmOverloads constructor(
             alpha = 0f
             translationY = dp(16f)
             animate().alpha(1f).translationY(0f).setDuration(180L).setInterpolator(DecelerateInterpolator()).start()
-        } else {
-            TransitionManager.beginDelayedTransition(this, AutoTransition().apply { duration = 140L })
+        } else if (!(wasStreaming && isNowStreaming)) {
+            TransitionManager.beginDelayedTransition(this, AutoTransition().apply { duration = 120L })
         }
+        wasStreaming = isNowStreaming
 
         applyThemeColors()
         if (currentMode != mode) {
@@ -268,28 +352,70 @@ class AiInlinePanelView @JvmOverloads constructor(
             rebuildModeTabs(mode)
             rebuildPresets(mode)
         }
-        titleText.text = context.getString(when (mode) {
-            AiActionMode.GRAMMAR -> R.string.ai_grammar
-            AiActionMode.TONE -> R.string.ai_tone
-            AiActionMode.TRANSLATE -> R.string.ai_translate
-            AiActionMode.ASSIST -> R.string.ai_assist
-        })
+        titleText.text = context.getString(
+            when (mode) {
+                AiActionMode.GRAMMAR -> R.string.ai_grammar
+                AiActionMode.TONE -> R.string.ai_tone
+                AiActionMode.TRANSLATE -> R.string.ai_translate
+                AiActionMode.ASSIST -> R.string.ai_assist
+                AiActionMode.SNIPPETS -> R.string.toolbar_snippets
+                AiActionMode.VOICE -> R.string.pref_whisper_voice_title
+            }
+        )
         customPromptRow.isVisible = (mode == AiActionMode.ASSIST)
 
         when (state) {
+            is AiPanelUiState.VoiceRecording -> {
+                isRecordingVoice = true
+                resultCard.isVisible = true
+                loadingRow.isVisible = true
+                val level = (state.amplitude * 6f).toInt().coerceIn(1, 6)
+                val bars = "▮".repeat(level) + "▯".repeat(6 - level)
+                loadingText.text = "Listening… 00:%02d  $bars".format(state.seconds)
+                metaRow.isVisible = false
+                previewScroll.isVisible = false
+                errorText.isVisible = false
+                actionsScroll.isVisible = true
+                btnApply.isVisible = true
+                btnApply.text = "Done ✓"
+                btnRetry.isVisible = false
+                btnInsert.isVisible = false
+                btnCopy.isVisible = false
+                btnFallbackAi.isVisible = false
+                styleActionButtons(btnApply)
+                styleEngineBadge("Groq Whisper")
+            }
+            is AiPanelUiState.VoiceTranscribing -> {
+                isRecordingVoice = false
+                resultCard.isVisible = true
+                loadingRow.isVisible = true
+                loadingText.text = state.statusLabel
+                metaRow.isVisible = false
+                previewScroll.isVisible = false
+                errorText.isVisible = false
+                actionsScroll.isVisible = false
+                styleEngineBadge("Groq Whisper")
+            }
             is AiPanelUiState.ReadyPrompt -> {
+                isRecordingVoice = false
+                btnApply.text = context.getString(R.string.ai_replace)
+                isEmptyFieldHint = state.isEmptyField
+                refreshPromptBarVisuals()
                 latestCleanResult = ""
                 resultCard.isVisible = false
+                metaRow.isVisible = false
                 actionsScroll.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge("")
             }
             is AiPanelUiState.Loading -> {
+                isEmptyFieldHint = false
                 latestCleanResult = ""
                 resultCard.isVisible = true
                 loadingRow.isVisible = true
                 loadingText.text = state.statusLabel
+                metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
                 actionsScroll.isVisible = false
@@ -297,23 +423,83 @@ class AiInlinePanelView @JvmOverloads constructor(
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge("")
             }
+            is AiPanelUiState.Streaming -> {
+                latestCleanResult = state.partialText
+                resultCard.isVisible = true
+                loadingRow.isVisible = true
+                loadingText.text = state.statusLabel
+                metaRow.isVisible = false
+                previewScroll.isVisible = true
+                previewText.text = state.partialText
+                previewScroll.post { previewScroll.fullScroll(View.FOCUS_DOWN) }
+                errorText.isVisible = false
+                actionsScroll.isVisible = false
+                btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
+                btnFallbackAi.isVisible = false; btnRetry.isVisible = false
+                styleEngineBadge(state.engineLabel)
+            }
             is AiPanelUiState.Preview -> {
-                latestCleanResult = state.resultText
+                isRecordingVoice = false
+                btnApply.text = context.getString(R.string.ai_replace)
+                val activeText = state.activeText
+                latestCleanResult = activeText
                 resultCard.isVisible = true
                 loadingRow.isVisible = false
                 previewScroll.isVisible = true
-                previewText.text = if (mode == AiActionMode.GRAMMAR) WordDiffFormatter.format(state.snapshot.text, state.resultText) else state.resultText
                 errorText.isVisible = false
                 actionsScroll.isVisible = true
-                btnApply.isVisible = true; btnInsert.isVisible = true
-                btnCopy.isVisible = true; btnCopy.text = context.getString(R.string.ai_copy)
-                btnRetry.isVisible = true; btnFallbackAi.isVisible = false
+
+                var summaryLabel = ""
+                if (mode == AiActionMode.GRAMMAR && !state.snapshot.isEmptyGeneration) {
+                    val diff = WordDiffFormatter.formatDetailed(state.snapshot.text, activeText)
+                    previewText.text = diff.formatted
+                    summaryLabel = if (diff.hasChanges) {
+                        resources.getQuantityString(R.plurals.ai_changes_count, diff.changeCount, diff.changeCount)
+                    } else {
+                        context.getString(R.string.ai_no_changes)
+                    }
+                } else {
+                    previewText.text = activeText
+                    summaryLabel = when {
+                        state.snapshot.isEmptyGeneration -> context.getString(R.string.ai_generated_label)
+                        state.outputType == AiAssistOutputType.APPEND -> context.getString(R.string.ai_continuation_label)
+                        state.outputType == AiAssistOutputType.PROSE -> context.getString(R.string.ai_explanation_label)
+                        else -> ""
+                    }
+                }
+
+                metaRow.isVisible = summaryLabel.isNotEmpty() || state.hasMarkdownInRaw
+                diffSummary.text = summaryLabel
+                btnMarkdownToggle.isVisible = state.hasMarkdownInRaw
+                if (state.hasMarkdownInRaw) styleMarkdownToggle(state.stripMarkdownEnabled)
+
+                val allowReplace = !state.snapshot.isEmptyGeneration &&
+                    state.outputType == AiAssistOutputType.REWRITE
+                btnApply.isVisible = allowReplace
+                btnInsert.isVisible = true
+                btnInsert.text = context.getString(
+                    if (state.outputType == AiAssistOutputType.APPEND) R.string.ai_append else R.string.ai_insert
+                )
+                btnCopy.isVisible = true
+                btnCopy.text = context.getString(R.string.ai_copy)
+                btnRetry.isVisible = true
+                btnFallbackAi.isVisible = false
+
+                val primaryBtn = when {
+                    allowReplace -> btnApply
+                    state.outputType == AiAssistOutputType.PROSE -> btnCopy
+                    else -> btnInsert
+                }
+                styleActionButtons(primaryBtn)
                 styleEngineBadge(state.engineLabel)
             }
             is AiPanelUiState.Error -> {
+                isRecordingVoice = false
+                btnApply.text = context.getString(R.string.ai_replace)
                 latestCleanResult = ""
                 resultCard.isVisible = true
                 loadingRow.isVisible = false
+                metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = true
                 errorText.text = state.message
@@ -332,7 +518,9 @@ class AiInlinePanelView @JvmOverloads constructor(
             AiActionMode.TRANSLATE to context.getString(R.string.ai_translate),
             AiActionMode.GRAMMAR to context.getString(R.string.ai_grammar),
             AiActionMode.TONE to context.getString(R.string.ai_tone),
-            AiActionMode.ASSIST to context.getString(R.string.ai_assist)
+            AiActionMode.ASSIST to context.getString(R.string.ai_assist),
+            AiActionMode.SNIPPETS to context.getString(R.string.toolbar_snippets),
+            AiActionMode.VOICE to context.getString(R.string.pref_whisper_voice_title)
         ).forEach { (tabMode, label) ->
             addChip(modeTabsContainer, label, selected = (tabMode == active), bold = (tabMode == active)) {
                 if (tabMode != currentMode) callbacks?.onSwitchMode(tabMode)
@@ -368,7 +556,26 @@ class AiInlinePanelView @JvmOverloads constructor(
                 presetsScroll.isVisible = true
                 DefaultAiPresets.assistPresets.forEach { preset ->
                     addChip(presetsContainer, preset.label, selected = (preset.id == selectedAssistId)) {
-                        selectedAssistId = preset.id; rebuildPresets(mode); callbacks?.onRunAssistPreset(preset.instruction)
+                        selectedAssistId = preset.id; rebuildPresets(mode); callbacks?.onRunAssistPreset(preset)
+                    }
+                }
+            }
+            AiActionMode.SNIPPETS -> {
+                presetsScroll.isVisible = true
+                val snippets = helium314.keyboard.latin.ai.snippets.SnippetManager(context).getAllSnippets()
+                snippets.forEach { s ->
+                    addChip(presetsContainer, s.label.ifBlank { s.shortcut }, selected = false) {
+                        callbacks?.onSelectSnippet(s)
+                    }
+                }
+            }
+            AiActionMode.VOICE -> {
+                presetsScroll.isVisible = true
+                listOf("auto" to "Auto", "fa" to "فارسی", "en" to "English").forEach { (code, name) ->
+                    addChip(presetsContainer, name, selected = (code == selectedVoiceLang)) {
+                        selectedVoiceLang = code
+                        callbacks?.onSelectVoiceLanguage(code)
+                        rebuildPresets(AiActionMode.VOICE)
                     }
                 }
             }
