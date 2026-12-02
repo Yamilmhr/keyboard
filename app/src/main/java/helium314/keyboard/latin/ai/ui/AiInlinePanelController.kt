@@ -106,7 +106,6 @@ class AiInlinePanelController(
             return
         }
 
-        val enginePreviewLabel: String
         activeJob = scope.launch {
             if (mode == AiActionMode.TRANSLATE && !forceAiTranslation) {
                 _uiState.value = AiPanelUiState.Loading(mode, snapshot.text, "Translating offline…")
@@ -134,7 +133,7 @@ class AiInlinePanelController(
                 return@launch
             }
 
-            enginePreviewLabel = "${config.provider.name} · ${config.model}"
+            val enginePreviewLabel = "${config.provider.name} · ${config.model}"
             _uiState.value = AiPanelUiState.Loading(mode, snapshot.text, "Connecting to ${config.provider.name}…")
 
             val systemPrompt = DefaultAiPresets.buildSystemPrompt(

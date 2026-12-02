@@ -124,12 +124,7 @@ class AiSessionManager(
             AiActionMode.ASSIST -> {
                 isPromptCaptureActive = true
                 panel.updatePromptBar(promptBuffer.toString(), true)
-                val snapshot = RichInputConnectionTextHelper.captureOrEmptyForAssist(connectionProvider())
-                if (snapshot.isEmptyGeneration) {
-                    controller.setReadyPrompt(mode, connectionProvider())
-                } else {
-                    controller.setReadyPrompt(mode, connectionProvider())
-                }
+                controller.showIdle(mode, connectionProvider())
             }
             AiActionMode.VOICE -> {
                 promptBuffer.clear()
@@ -139,7 +134,7 @@ class AiSessionManager(
             AiActionMode.SNIPPETS -> {
                 promptBuffer.clear()
                 panel.updatePromptBar("", false)
-                controller.setReadyPrompt(mode, connectionProvider())
+                controller.showIdle(mode, connectionProvider())
             }
             else -> {
                 promptBuffer.clear()
