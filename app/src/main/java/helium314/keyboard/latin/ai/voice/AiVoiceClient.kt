@@ -58,12 +58,12 @@ class AiVoiceClient {
 
             // model
             dos.writeBytes("$twoHyphens$boundary$lineEnd")
-            dos.writeBytes("Content-Disposition: form-data; name="model"$lineEnd$lineEnd")
+            dos.writeBytes("Content-Disposition: form-data; name=\"model\"$lineEnd$lineEnd")
             dos.writeBytes("$model$lineEnd")
 
             // response_format
             dos.writeBytes("$twoHyphens$boundary$lineEnd")
-            dos.writeBytes("Content-Disposition: form-data; name="response_format"$lineEnd$lineEnd")
+            dos.writeBytes("Content-Disposition: form-data; name=\"response_format\"$lineEnd$lineEnd")
             dos.writeBytes("json$lineEnd")
 
             // language
@@ -79,13 +79,13 @@ class AiVoiceClient {
                     else -> languageHint.lowercase().take(2)
                 }
                 dos.writeBytes("$twoHyphens$boundary$lineEnd")
-                dos.writeBytes("Content-Disposition: form-data; name="language"$lineEnd$lineEnd")
+                dos.writeBytes("Content-Disposition: form-data; name=\"language\"$lineEnd$lineEnd")
                 dos.writeBytes("$cleanLang$lineEnd")
             }
 
             // file
             dos.writeBytes("$twoHyphens$boundary$lineEnd")
-            dos.writeBytes("Content-Disposition: form-data; name="file"; filename="audio.wav"$lineEnd")
+            dos.writeBytes("Content-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"$lineEnd")
             dos.writeBytes("Content-Type: audio/wav$lineEnd$lineEnd")
             dos.write(wavBytes)
             dos.writeBytes(lineEnd)
