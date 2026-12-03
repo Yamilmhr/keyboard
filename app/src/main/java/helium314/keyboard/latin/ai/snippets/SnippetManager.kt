@@ -127,6 +127,16 @@ class SnippetManager(private val context: Context) {
             context.prefs().getBoolean(PREF_AUTO_EXPAND_SNIPPETS, true)
 
         @JvmStatic
+        fun matchesPendingWord(connection: RichInputConnection, context: Context, composingWord: String): Boolean {
+            if (!isAutoExpandEnabled(context) || composingWord.isBlank()) return false
+            val before = connection.getTextBeforeCursor(40, 0)?.toString().orEmpty()
+            val candidate = before + composingWord
+            return SnippetManager(context).getAllSnippets().any {
+                it.shortcut.isNotBlank() && candidate.endsWith(it.shortcut)
+            }
+        }
+
+        @JvmStatic
         fun tryExpand(connection: RichInputConnection, context: Context): Boolean {
             if (!isAutoExpandEnabled(context)) return false
             val before = connection.getTextBeforeCursor(40, 0)?.toString() ?: return false

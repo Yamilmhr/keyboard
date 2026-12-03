@@ -108,7 +108,12 @@ class AiInlinePanelView @JvmOverloads constructor(
 
     private fun dp(value: Float): Float = resources.displayMetrics.density * value
     private fun dpInt(value: Float): Int = dp(value).toInt()
-    private fun contrastOn(bgColor: Int): Int = if (ColorUtils.calculateLuminance(bgColor) > 0.45) Color.BLACK else Color.WHITE
+    private fun contrastOn(bgColor: Int): Int = if (ColorUtils.calculateLuminance(bgColor) > 0.52) Color.parseColor("#181825") else Color.WHITE
+    private fun readableAccentOn(bgColor: Int, rawAccent: Int, textPrimary: Int): Int {
+        if (ColorUtils.calculateContrast(rawAccent, bgColor) >= 3.2) return rawAccent
+        val blended = ColorUtils.blendARGB(rawAccent, textPrimary, 0.5f)
+        return if (ColorUtils.calculateContrast(blended, bgColor) >= 3.2) blended else textPrimary
+    }
 
     private fun pillDrawable(fillColor: Int, strokeColor: Int = Color.TRANSPARENT, strokePx: Int = 0, radiusDp: Float = 999f) =
         GradientDrawable().apply {
@@ -199,7 +204,7 @@ class AiInlinePanelView @JvmOverloads constructor(
     private fun refreshPromptBarVisuals() {
         val colors = Settings.getValues().mColors
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
         val strokePx = dpInt(if (promptCaptureActive) 1.5f else 1f).coerceAtLeast(1)
         val strokeCol = if (promptCaptureActive) accent else ColorUtils.setAlphaComponent(textPrimary, 42)
         customPromptRow.background = pillDrawable(colors.get(ColorType.KEY_BACKGROUND), strokeCol, strokePx, 12f)
@@ -221,7 +226,8 @@ class AiInlinePanelView @JvmOverloads constructor(
     fun applyThemeColors() {
         val colors = Settings.getValues().mColors
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val solidAccent = colors.get(ColorType.ACTION_KEY_BACKGROUND)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), solidAccent, textPrimary)
         val cardFill = colors.get(ColorType.KEY_BACKGROUND)
         val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 36)
         val stroke1dp = dpInt(1f).coerceAtLeast(1)
@@ -238,11 +244,11 @@ class AiInlinePanelView @JvmOverloads constructor(
         previewText.setTextColor(textPrimary)
         errorText.setTextColor(0xFFE57373.toInt())
 
-        val onAccent = contrastOn(accent)
-        btnApply.background = pillDrawable(accent)
-        btnApply.setTextColor(onAccent)
-        btnRunPrompt.background = pillDrawable(accent)
-        btnRunPrompt.setTextColor(onAccent)
+        val onSolidAccent = contrastOn(solidAccent)
+        btnApply.background = pillDrawable(solidAccent)
+        btnApply.setTextColor(onSolidAccent)
+        btnRunPrompt.background = pillDrawable(solidAccent)
+        btnRunPrompt.setTextColor(onSolidAccent)
 
         btnInsert.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
         btnInsert.setTextColor(accent)
@@ -267,17 +273,18 @@ class AiInlinePanelView @JvmOverloads constructor(
     private fun styleActionButtons(primaryTarget: Button?) {
         val colors = Settings.getValues().mColors
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val solidAccent = colors.get(ColorType.ACTION_KEY_BACKGROUND)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), solidAccent, textPrimary)
         val cardFill = colors.get(ColorType.KEY_BACKGROUND)
         val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 36)
         val stroke1dp = dpInt(1f).coerceAtLeast(1)
-        val onAccent = contrastOn(accent)
+        val onSolidAccent = contrastOn(solidAccent)
 
         listOf(btnApply, btnInsert, btnCopy).forEach { btn ->
             when (btn) {
                 primaryTarget -> {
-                    btn.background = pillDrawable(accent)
-                    btn.setTextColor(onAccent)
+                    btn.background = pillDrawable(solidAccent)
+                    btn.setTextColor(onSolidAccent)
                 }
                 btnInsert -> {
                     btn.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
@@ -297,10 +304,11 @@ class AiInlinePanelView @JvmOverloads constructor(
             return
         }
         val colors = Settings.getValues().mColors
-        val isDark = ColorUtils.calculateLuminance(colors.get(ColorType.STRIP_BACKGROUND)) < 0.45
+        val stripBg = colors.get(ColorType.STRIP_BACKGROUND)
+        val isDark = ColorUtils.calculateLuminance(stripBg) < 0.45
         val isOffline = label.contains("Offline", ignoreCase = true)
         val badgeText = if (isOffline) (if (isDark) 0xFF81C784.toInt() else 0xFF2E7D32.toInt())
-        else colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        else readableAccentOn(stripBg, colors.get(ColorType.ACTION_KEY_BACKGROUND), colors.get(ColorType.KEY_TEXT))
         val badgeBg = ColorUtils.setAlphaComponent(badgeText, 32)
         engineBadge.isVisible = true
         engineBadge.text = label
@@ -311,7 +319,7 @@ class AiInlinePanelView @JvmOverloads constructor(
     private fun styleMarkdownToggle(stripEnabled: Boolean) {
         val colors = Settings.getValues().mColors
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
         btnMarkdownToggle.text = context.getString(
             if (stripEnabled) R.string.ai_plain_text_on else R.string.ai_markdown_raw
         )
@@ -371,19 +379,19 @@ class AiInlinePanelView @JvmOverloads constructor(
                 loadingRow.isVisible = true
                 val level = (state.amplitude * 6f).toInt().coerceIn(1, 6)
                 val bars = "▮".repeat(level) + "▯".repeat(6 - level)
-                loadingText.text = "Listening… 00:%02d  $bars".format(state.seconds)
+                loadingText.text = context.getString(R.string.ai_voice_listening, state.seconds, bars)
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
                 actionsScroll.isVisible = true
                 btnApply.isVisible = true
-                btnApply.text = "Done ✓"
+                btnApply.text = context.getString(R.string.ai_voice_done)
                 btnRetry.isVisible = false
                 btnInsert.isVisible = false
                 btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false
                 styleActionButtons(btnApply)
-                styleEngineBadge("Groq Whisper")
+                styleEngineBadge(context.getString(R.string.ai_engine_whisper))
             }
             is AiPanelUiState.VoiceTranscribing -> {
                 isRecordingVoice = false
@@ -394,7 +402,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 previewScroll.isVisible = false
                 errorText.isVisible = false
                 actionsScroll.isVisible = false
-                styleEngineBadge("Groq Whisper")
+                styleEngineBadge(context.getString(R.string.ai_engine_whisper))
             }
             is AiPanelUiState.ReadyPrompt -> {
                 isRecordingVoice = false
@@ -592,7 +600,7 @@ class AiInlinePanelView @JvmOverloads constructor(
     ) {
         val colors = Settings.getValues().mColors
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
         val fillColor = when {
             selected -> ColorUtils.setAlphaComponent(accent, 38)
             accentOutline -> ColorUtils.setAlphaComponent(accent, 18)

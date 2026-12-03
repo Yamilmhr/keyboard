@@ -9,11 +9,11 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
     tools:ignore="MissingTranslation">
     <!-- Name of Android spell checker service. The app name should not be translated. -->
-    <string name="spell_checker_service_name">HeliBoard Spell Checker</string>
+    <string name="spell_checker_service_name">HeliBoard AI Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->
-    <string name="ime_settings">HeliBoard Settings</string>
+    <string name="ime_settings">HeliBoard AI Settings</string>
     <!-- Title for the spell checking service settings screen. The app name should not be translated. -->
-    <string name="android_spell_checker_settings">HeliBoard Spell Checker Settings</string>
+    <string name="android_spell_checker_settings">HeliBoard AI Spell Checker Settings</string>
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Vibrate on keypress</string>
     <!-- Option to provide vibrate/haptic feedback on keypress even in do not disturb mode -->
@@ -1326,11 +1326,13 @@ New dictionary:
     <string name="ai_translate">Translate</string>
     <string name="ai_assist">AI Assist</string>
     <string name="settings_screen_ai">AI &amp; Translation</string>
+    <string name="ai_settings_btn">AI Settings</string>
     <string name="ai_custom_prompt_hint">Tap here to type custom prompt…</string>
     <string name="ai_typing_prompt_active">Typing prompt (press Enter to run)…</string>
     <string name="ai_generate_prompt_hint">Empty field: tap here to write a generation prompt…</string>
     <string name="ai_typing_generate_prompt_active">Typing prompt to generate text (press Enter)…</string>
     <string name="ai_run">Run</string>
+    <string name="ai_add">Add</string>
     <string name="ai_clear">Clear</string>
     <string name="ai_replace">Replace</string>
     <string name="ai_insert">Insert</string>
@@ -1347,6 +1349,27 @@ New dictionary:
     <string name="ai_undo_chip">↩ Undo AI</string>
     <string name="ai_chip_formal">Formal</string>
     <string name="ai_chip_explain">Explain</string>
+    <string name="ai_engine_whisper">Whisper AI</string>
+    <string name="ai_voice_listening">Listening… 00:%1$02d  %2$s</string>
+    <string name="ai_voice_done">Done</string>
+    <string name="ai_voice_missing_key">Enter your Groq API key (or Local Whisper endpoint) in Settings → AI &amp; Translation.</string>
+    <string name="ai_voice_permission_required">Microphone permission is required for Whisper voice dictation.</string>
+    <string name="ai_offline_plugin_title">Offline Translator Plugin</string>
+    <string name="ai_offline_plugin_active">Installed &amp; active (runs offline on-device)</string>
+    <string name="ai_offline_plugin_missing">Not installed (optional companion APK for offline translation)</string>
+    <string name="ai_byok_title">AI Provider (BYOK)</string>
+    <string name="ai_byok_summary">Configure your own API key for Gemini, Groq, or Custom/Ollama</string>
+    <string name="ai_provider_custom">Ollama / Custom</string>
+    <string name="ai_api_key_label">API Key</string>
+    <string name="ai_show">Show</string>
+    <string name="ai_hide">Hide</string>
+    <string name="ai_model_label">Model</string>
+    <string name="ai_base_url_label">Base URL</string>
+    <string name="ai_save">Save</string>
+    <string name="ai_test">Test</string>
+    <string name="ai_saved_status">Saved %1$s settings cleanly.</string>
+    <string name="ai_testing_status">Testing connection to %1$s…</string>
+    <string name="ai_cleared_status">Cleared %1$s configuration.</string>
     <plurals name="ai_changes_count">
         <item quantity="one">%d change</item>
         <item quantity="other">%d changes</item>
@@ -1383,6 +1406,10 @@ New dictionary:
     <string name="snippet_expansion">Expanded Text</string>
     <string name="snippet_label">Label</string>
     <string name="snippet_add">Add Snippet</string>
+    <string name="snippet_delete">Delete</string>
+    <string name="snippet_shortcut_hint">Shortcut (e.g. ;shamsi)</string>
+    <string name="snippet_expansion_hint">Expanded Text</string>
+    <string name="snippet_label_hint">Label (optional)</string>
     <string name="snippet_placeholders_hint">Available tags: {date}, {time}, {shamsi}, {clipboard}</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

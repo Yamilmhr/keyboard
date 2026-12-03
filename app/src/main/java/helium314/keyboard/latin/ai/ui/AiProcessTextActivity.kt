@@ -115,8 +115,8 @@ class AiProcessTextActivity : ComponentActivity() {
                         finish()
                     },
                     onOpenSettings = {
-                        startActivity(Intent(this, SettingsActivity::class.java))
                         SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
+                        startActivity(Intent(this, SettingsActivity::class.java))
                         finish()
                     },
                     onDismiss = { finish() }
@@ -281,7 +281,7 @@ private fun ProcessTextSheet(
                                 )
                             }
                         }
-                        TextButton(onClick = onOpenSettings) { Text("Settings") }
+                        TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.ai_settings_btn)) }
                     }
                 }
 

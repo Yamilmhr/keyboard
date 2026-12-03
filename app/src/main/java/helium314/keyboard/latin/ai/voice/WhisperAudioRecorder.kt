@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -19,7 +20,7 @@ class WhisperAudioRecorder(
     private var audioRecord: AudioRecord? = null
     private var recordingJob: Job? = null
     private val pcmStream = ByteArrayOutputStream()
-    private var isRecording = false
+    @Volatile private var isRecording = false
 
     @SuppressLint("MissingPermission")
     fun start(scope: CoroutineScope): Boolean {
@@ -55,6 +56,7 @@ class WhisperAudioRecorder(
 
         recordingJob = scope.launch(Dispatchers.IO) {
             val buffer = ShortArray(1024)
+            var lastAmpDispatch = 0L
             while (isActive && isRecording) {
                 val readShorts = recorder.read(buffer, 0, buffer.size)
                 if (readShorts > 0) {
@@ -69,9 +71,13 @@ class WhisperAudioRecorder(
                     synchronized(pcmStream) {
                         pcmStream.write(byteBuf)
                     }
-                    val rms = sqrt(sumSquare / readShorts)
-                    val amp = (rms / 8000.0).toFloat().coerceIn(0.05f, 1.0f)
-                    onAmplitudeChanged(amp)
+                    val now = SystemClock.uptimeMillis()
+                    if (now - lastAmpDispatch >= 90L) {
+                        lastAmpDispatch = now
+                        val rms = sqrt(sumSquare / readShorts)
+                        val amp = (rms / 8000.0).toFloat().coerceIn(0.05f, 1.0f)
+                        onAmplitudeChanged(amp)
+                    }
                 }
             }
         }

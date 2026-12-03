@@ -112,12 +112,13 @@ class AiTextClient {
 
             val code = conn.responseCode
             if (code !in 200..299) {
-                conn.errorStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                val rawErr = runCatching { conn.errorStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } }.getOrNull().orEmpty()
+                val detail = extractErrorMessage(rawErr)
                 return AiCallResult.Error(
                     when (code) {
-                        401, 403 -> "Invalid API key ($code)."
-                        429 -> "Rate limit reached (429)."
-                        else -> "Request failed ($code)."
+                        401, 403 -> detail ?: "Invalid API key ($code)."
+                        429 -> detail ?: "Rate limit reached (429)."
+                        else -> detail?.let { "Request failed ($code): $it" } ?: "Request failed ($code)."
                     }
                 )
             }
@@ -213,6 +214,17 @@ class AiTextClient {
                 choice?.delta?.content ?: choice?.message?.content
             }
         }
+    }.getOrNull()
+
+    private fun extractErrorMessage(raw: String): String? = runCatching {
+        if (raw.isBlank()) return null
+        val trimmed = raw.trim()
+        val msg = if (trimmed.startsWith("{")) {
+            val obj = org.json.JSONObject(trimmed)
+            obj.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
+                ?: obj.optString("message").takeIf { it.isNotBlank() }
+        } else null
+        msg?.replace(Regex("\\s+"), " ")?.trim()?.take(180)
     }.getOrNull()
 
     private fun parseSingleResponse(provider: AiProviderType, raw: String): String? = when (provider) {

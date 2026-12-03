@@ -85,6 +85,7 @@ class AiSessionManager(
 
     private var voiceRecorder: WhisperAudioRecorder? = null
     private var voiceTimerJob: Job? = null
+    @Volatile
     private var voiceSeconds: Int = 0
     private var selectedVoiceLang: String = "auto"
 
@@ -178,17 +179,17 @@ class AiSessionManager(
                 runCurrent(forceAiTranslation = false)
             }
             override fun onSwapTranslateDirection() {
+                val targetMap = DefaultAiPresets.translateTargets.toMap()
                 val oldSrc = lastSourceLangCode
                 val oldTarget = lastTargetLangCode
                 if (oldSrc == "auto") {
                     lastSourceLangCode = oldTarget
                     lastTargetLangCode = if (oldTarget == "fa") "en" else "fa"
-                    lastTargetLangName = if (lastTargetLangCode == "fa") "فارسی" else "English"
                 } else {
                     lastSourceLangCode = oldTarget
                     lastTargetLangCode = oldSrc
-                    lastTargetLangName = if (oldSrc == "fa") "فارسی" else "English"
                 }
+                lastTargetLangName = targetMap[lastTargetLangCode] ?: lastTargetLangCode.uppercase()
                 ensurePanelAndCallbacks()?.updateTranslateDirection(lastSourceLangCode, lastTargetLangCode)
                 runCurrent(forceAiTranslation = false)
             }
@@ -232,10 +233,10 @@ class AiSessionManager(
             }
             override fun onOpenSettings() {
                 dismiss()
+                SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
                 context.startActivity(Intent(context, SettingsActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 })
-                SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
             }
             override fun onClose() = dismiss()
             override fun onSelectSnippet(snippet: TextSnippet) {
@@ -477,7 +478,20 @@ class AiSessionManager(
         context.prefs().getBoolean(PREF_WHISPER_VOICE, true)
 
     fun startVoiceRecording() {
+        if (!voiceClient.isConfigured(keyStore)) {
+            controller.setError(
+                AiActionMode.VOICE,
+                null,
+                context.getString(helium314.keyboard.latin.R.string.ai_voice_missing_key)
+            )
+            return
+        }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            controller.setError(
+                AiActionMode.VOICE,
+                null,
+                context.getString(helium314.keyboard.latin.R.string.ai_voice_permission_required)
+            )
             val intent = Intent(context, VoicePermissionActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -488,7 +502,11 @@ class AiSessionManager(
         voiceSeconds = 0
         controller.setVoiceRecording(0, 0f)
         val recorder = WhisperAudioRecorder { amp ->
-            controller.setVoiceRecording(voiceSeconds, amp)
+            scope.launch {
+                if (voiceRecorder != null) {
+                    controller.setVoiceRecording(voiceSeconds, amp)
+                }
+            }
         }
         voiceRecorder = recorder
         if (recorder.start(scope)) {
@@ -496,7 +514,9 @@ class AiSessionManager(
                 while (isActive) {
                     delay(1000L)
                     voiceSeconds++
-                    controller.setVoiceRecording(voiceSeconds, 0f)
+                    if (voiceRecorder != null) {
+                        controller.setVoiceRecording(voiceSeconds, 0f)
+                    }
                     if (voiceSeconds >= 60) {
                         stopVoiceRecordingAndTranscribe()
                         break
@@ -504,6 +524,7 @@ class AiSessionManager(
                 }
             }
         } else {
+            voiceRecorder = null
             controller.setError(AiActionMode.VOICE, null, "Failed to initialize microphone.")
         }
     }

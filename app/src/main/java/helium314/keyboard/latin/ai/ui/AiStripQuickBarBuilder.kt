@@ -19,6 +19,12 @@ import helium314.keyboard.latin.common.Colors
 
 object AiStripQuickBarBuilder {
 
+    private fun readableAccentOn(bgColor: Int, rawAccent: Int, textPrimary: Int): Int {
+        if (ColorUtils.calculateContrast(rawAccent, bgColor) >= 3.2) return rawAccent
+        val blended = ColorUtils.blendARGB(rawAccent, textPrimary, 0.5f)
+        return if (ColorUtils.calculateContrast(blended, bgColor) >= 3.2) blended else textPrimary
+    }
+
     fun buildAutocorrectUndoChipBar(
         context: Context,
         colors: Colors,
@@ -29,7 +35,7 @@ object AiStripQuickBarBuilder {
         val density = context.resources.displayMetrics.density
         fun dp(v: Float) = (v * density).toInt()
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
         val strokePx = dp(1.2f).coerceAtLeast(1)
 
         val root = LinearLayout(context).apply {
@@ -88,7 +94,7 @@ object AiStripQuickBarBuilder {
         fun dp(v: Float) = (v * density).toInt()
 
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
         val strokePx = dp(1.2f).coerceAtLeast(1)
 
         val root = LinearLayout(context).apply {
@@ -152,7 +158,7 @@ object AiStripQuickBarBuilder {
         fun dp(v: Float) = (v * density).toInt()
 
         val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = colors.get(ColorType.SUGGESTION_AUTO_CORRECT)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
         val keyBg = colors.get(ColorType.KEY_BACKGROUND)
         val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 40)
         val strokePx = dp(1f).coerceAtLeast(1)

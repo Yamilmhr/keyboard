@@ -1185,7 +1185,9 @@ public final class InputLogic {
         }
         // isComposingWord() may have changed since we stored wasComposing
         if (mWordComposer.isComposingWord()) {
-            if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
+            final boolean isPendingSnippet = helium314.keyboard.latin.ai.snippets.SnippetManager.matchesPendingWord(
+                    mConnection, mLatinIME, mWordComposer.getTypedWord());
+            if (settingsValues.mAutoCorrectEnabled && !isInlineEmojiSearchAction() && !isPendingSnippet) {
                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                         : StringUtils.newSingleCodePointString(codePoint);
                 commitCurrentAutoCorrection(settingsValues, separator, handler);

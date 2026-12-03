@@ -17,6 +17,15 @@ sealed class AiVoiceResult {
 }
 
 class AiVoiceClient {
+    fun isConfigured(keyStore: ByokKeyStore): Boolean {
+        val groqConfig = keyStore.getConfig(AiProviderType.GROQ)
+        if (groqConfig.apiKey.isNotBlank()) return true
+        val active = keyStore.getActiveProvider()
+        val customConfig = keyStore.getConfig(AiProviderType.CUSTOM_OPENAI)
+        return active == AiProviderType.CUSTOM_OPENAI &&
+            (customConfig.apiKey.isNotBlank() || customConfig.baseUrl.contains("127.0.0.1") || customConfig.baseUrl.contains("localhost"))
+    }
+
     suspend fun transcribe(
         keyStore: ByokKeyStore,
         wavBytes: ByteArray,
@@ -24,11 +33,14 @@ class AiVoiceClient {
     ): AiVoiceResult = withContext(Dispatchers.IO) {
         val groqConfig = keyStore.getConfig(AiProviderType.GROQ)
         val customConfig = keyStore.getConfig(AiProviderType.CUSTOM_OPENAI)
+        val activeProvider = keyStore.getActiveProvider()
 
         val (endpoint, apiKey, model, label) = if (groqConfig.apiKey.isNotBlank()) {
             val url = "${groqConfig.baseUrl.trimEnd('/')}/audio/transcriptions"
             Tuple4(url, groqConfig.apiKey, "whisper-large-v3-turbo", "Groq Whisper")
-        } else if (customConfig.apiKey.isNotBlank() || customConfig.baseUrl.contains("127.0.0.1") || customConfig.baseUrl.contains("localhost")) {
+        } else if (activeProvider == AiProviderType.CUSTOM_OPENAI &&
+            (customConfig.apiKey.isNotBlank() || customConfig.baseUrl.contains("127.0.0.1") || customConfig.baseUrl.contains("localhost"))
+        ) {
             val url = "${customConfig.baseUrl.trimEnd('/')}/audio/transcriptions"
             Tuple4(url, customConfig.apiKey, "whisper-1", "Local / Custom Whisper")
         } else {

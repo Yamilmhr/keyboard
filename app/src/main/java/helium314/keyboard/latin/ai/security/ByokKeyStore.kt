@@ -18,9 +18,18 @@ data class AiProviderConfig(val provider: AiProviderType, val apiKey: String, va
 class ByokKeyStore(context: Context) {
     private val prefs: SharedPreferences by lazy {
         val appCtx = context.applicationContext
+        createEncryptedPrefs(appCtx).getOrElse {
+            appCtx.getSharedPreferences(PREF_FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+            createEncryptedPrefs(appCtx).getOrElse {
+                appCtx.getSharedPreferences(PREF_FILE_NAME_FALLBACK, Context.MODE_PRIVATE)
+            }
+        }
+    }
+
+    private fun createEncryptedPrefs(appCtx: Context): Result<SharedPreferences> = runCatching {
         val masterKey = MasterKey.Builder(appCtx).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         EncryptedSharedPreferences.create(
-            appCtx, "heliboard_ai_byok", masterKey,
+            appCtx, PREF_FILE_NAME, masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
@@ -45,5 +54,9 @@ class ByokKeyStore(context: Context) {
         model = prefs.getString("model_${provider.name}", provider.defaultModel).orEmpty()
     )
 
-    companion object { private const val KEY_PROVIDER = "active_provider" }
+    companion object {
+        private const val KEY_PROVIDER = "active_provider"
+        private const val PREF_FILE_NAME = "heliboard_ai_byok"
+        private const val PREF_FILE_NAME_FALLBACK = "heliboard_ai_byok_fallback"
+    }
 }

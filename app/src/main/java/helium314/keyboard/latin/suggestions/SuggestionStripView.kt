@@ -595,12 +595,13 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private fun createToolbarDividerView(colors: Colors): View {
         val divider = View(context)
         divider.tag = "ai_divider"
-        val lp = LinearLayout.LayoutParams(1.dpToPx(resources).coerceAtLeast(1), 22.dpToPx(resources))
+        val widthPx = (1.5f * resources.displayMetrics.density).toInt().coerceAtLeast(2)
+        val lp = LinearLayout.LayoutParams(widthPx, 24.dpToPx(resources))
         lp.gravity = Gravity.CENTER_VERTICAL
         val m = 4.dpToPx(resources)
         lp.setMargins(m, 0, m, 0)
         divider.layoutParams = lp
-        divider.setBackgroundColor(ColorUtils.setAlphaComponent(colors.get(ColorType.KEY_TEXT), 68))
+        divider.setBackgroundColor(ColorUtils.setAlphaComponent(colors.get(ColorType.KEY_TEXT), 105))
         return divider
     }
 

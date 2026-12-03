@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -35,11 +36,7 @@ import helium314.keyboard.settings.screens.TextCorrectionScreen
 import helium314.keyboard.settings.screens.ToolbarScreen
 import helium314.keyboard.settings.screens.gesturedata.GestureDataScreen
 import helium314.keyboard.settings.screens.gesturedata.ReviewScreen
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsNavHost(
@@ -145,8 +142,15 @@ fun SettingsNavHost(
             SubtypeScreen(initialSubtype = it.arguments?.getString("subtype")!!.toSettingsSubtype(), onClickBack = ::goBack)
         }
     }
-    if (target.value != SettingsDestination.Settings/* && target.value != navController.currentBackStackEntry?.destination?.route*/)
-        navController.navigate(route = target.value)
+    LaunchedEffect(target.value) {
+        val dest = target.value
+        if (dest != SettingsDestination.Settings) {
+            navController.navigate(route = dest) {
+                launchSingleTop = true
+            }
+            SettingsDestination.consumeTarget()
+        }
+    }
 }
 
 object SettingsDestination {
@@ -172,14 +176,11 @@ object SettingsDestination {
     const val AiAssistant = "ai_assistant"
     val navTarget = MutableStateFlow(Settings)
 
-    private val navScope = CoroutineScope(Dispatchers.Default)
     fun navigateTo(target: String) {
-        if (navTarget.value == target) {
-            // triggers recompose twice, but that's ok as it's a rare event
-            navTarget.value = Settings
-            navScope.launch { delay(10); navTarget.value = target }
-        } else
-            navTarget.value = target
-        navScope.launch { delay(50); navTarget.value = Settings }
+        navTarget.value = target
+    }
+
+    fun consumeTarget() {
+        navTarget.value = Settings
     }
 }

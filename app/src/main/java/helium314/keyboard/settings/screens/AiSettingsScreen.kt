@@ -273,7 +273,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                 snippetManager.deleteSnippet(s.id)
                                 snippetsList = snippetManager.getAllSnippets()
                             }) {
-                                Text("Delete", color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(R.string.snippet_delete), color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -283,20 +283,20 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                         OutlinedTextField(
                             value = newSnippetShortcut,
                             onValueChange = { newSnippetShortcut = it },
-                            label = { Text("Shortcut (e.g. ;mail)") },
+                            label = { Text(stringResource(R.string.snippet_shortcut_hint)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = newSnippetExpansion,
                             onValueChange = { newSnippetExpansion = it },
-                            label = { Text("Expansion ({date}, {time}, {shamsi}, {clipboard})") },
+                            label = { Text(stringResource(R.string.snippet_expansion_hint)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
                             value = newSnippetLabel,
                             onValueChange = { newSnippetLabel = it },
-                            label = { Text("Label (optional)") },
+                            label = { Text(stringResource(R.string.snippet_label_hint)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -311,10 +311,10 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                     showAddSnippet = false
                                 }
                             }) {
-                                Text("Add")
+                                Text(stringResource(R.string.ai_add))
                             }
                             TextButton(onClick = { showAddSnippet = false }) {
-                                Text("Cancel")
+                                Text(stringResource(android.R.string.cancel))
                             }
                         }
                     } else {
@@ -340,10 +340,12 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                             modifier = Modifier.size(22.dp)
                         )
                         Column {
-                            Text("Offline Translator Plugin", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.ai_offline_plugin_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                if (pluginInstalled) "Installed and active (on-device ML Kit models)."
-                                else "Not installed. Install the companion plugin APK for fully offline translation.",
+                                stringResource(
+                                    if (pluginInstalled) R.string.ai_offline_plugin_active
+                                    else R.string.ai_offline_plugin_missing
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -389,9 +391,9 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                             modifier = Modifier.size(22.dp)
                         )
                         Column {
-                            Text("AI Provider (BYOK)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.ai_byok_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "Used for Grammar, Tone & AI Assist. Keys stay encrypted on-device.",
+                                stringResource(R.string.ai_byok_summary),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -415,7 +417,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                     Text(when (provider) {
                                         AiProviderType.GEMINI -> "Gemini"
                                         AiProviderType.GROQ -> "Groq"
-                                        AiProviderType.CUSTOM_OPENAI -> "Ollama / Custom"
+                                        AiProviderType.CUSTOM_OPENAI -> stringResource(R.string.ai_provider_custom)
                                     })
                                 }
                             )
@@ -425,11 +427,11 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                     OutlinedTextField(
                         value = apiKey,
                         onValueChange = { apiKey = it },
-                        label = { Text("API Key (optional for local Ollama)") },
+                        label = { Text(stringResource(R.string.ai_api_key_label)) },
                         visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             TextButton(onClick = { showApiKey = !showApiKey }) {
-                                Text(if (showApiKey) "Hide" else "Show")
+                                Text(stringResource(if (showApiKey) R.string.ai_hide else R.string.ai_show))
                             }
                         },
                         singleLine = true,
@@ -439,7 +441,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                     OutlinedTextField(
                         value = model,
                         onValueChange = { model = it },
-                        label = { Text("Model") },
+                        label = { Text(stringResource(R.string.ai_model_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -447,7 +449,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                     OutlinedTextField(
                         value = baseUrl,
                         onValueChange = { baseUrl = it },
-                        label = { Text("Base URL") },
+                        label = { Text(stringResource(R.string.ai_base_url_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -460,8 +462,8 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                         Button(onClick = {
                             keyStore.saveConfig(activeProvider, apiKey, baseUrl, model)
                             statusIsError = false
-                            statusMessage = "Saved securely for ${activeProvider.name}."
-                        }) { Text("Save") }
+                            statusMessage = context.getString(R.string.ai_saved_status, activeProvider.name)
+                        }) { Text(stringResource(R.string.ai_save)) }
 
                         OutlinedButton(
                             enabled = !isTesting,
@@ -475,14 +477,14 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                 )
                                 isTesting = true
                                 statusIsError = false
-                                statusMessage = "Testing connection to ${cfg.model}…"
+                                statusMessage = context.getString(R.string.ai_testing_status, cfg.model)
                                 scope.launch {
                                     val res = AiTextClient().generate(cfg, "Connectivity test. Reply with OK.", "ping")
                                     isTesting = false
                                     when (res) {
                                         is AiCallResult.Success -> {
                                             statusIsError = false
-                                            statusMessage = "Connected (${res.providerLabel}): ${res.text}"
+                                            statusMessage = "${res.providerLabel}: ${res.text}"
                                         }
                                         is AiCallResult.Error -> {
                                             statusIsError = true
@@ -496,15 +498,15 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(6.dp))
                             }
-                            Text("Test")
+                            Text(stringResource(R.string.ai_test))
                         }
 
                         TextButton(onClick = {
                             keyStore.saveConfig(activeProvider, "", activeProvider.defaultBaseUrl, activeProvider.defaultModel)
                             apiKey = ""; baseUrl = activeProvider.defaultBaseUrl; model = activeProvider.defaultModel
                             statusIsError = false
-                            statusMessage = "Cleared ${activeProvider.name} credentials."
-                        }) { Text("Clear") }
+                            statusMessage = context.getString(R.string.ai_cleared_status, activeProvider.name)
+                        }) { Text(stringResource(R.string.ai_clear)) }
                     }
 
                     statusMessage?.let { msg ->
