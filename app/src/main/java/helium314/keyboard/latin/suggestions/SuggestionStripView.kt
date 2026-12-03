@@ -128,6 +128,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val defaultToolbarBackground: Drawable = toolbarExpandKey.background
     private val enabledToolKeyBackground = GradientDrawable()
     private var direction = 1 // 1 if LTR, -1 if RTL
+    private var suggestedWords = SuggestedWords.emptyInstance
+    private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
 
     private val toolbarKeyLayoutParams = LinearLayout.LayoutParams(
         resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width),
@@ -199,9 +201,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private lateinit var listener: Listener
-    private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
-    private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
         val slidingListener = object : SimpleOnGestureListener() {
@@ -680,7 +680,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun refreshPinnedKeysLayout() {
-        val hasSuggestions = !suggestedWords.isEmpty() && !isExternalSuggestionVisible
+        val currentWords: SuggestedWords? = suggestedWords
+        val hasSuggestions = currentWords != null && !currentWords.isEmpty() && !isExternalSuggestionVisible
         val showVoice = Settings.getValues().mShowsVoiceInputKey
         val buttons = ArrayList<ImageButton>(pinnedKeys.childCount)
         var dividerView: View? = null
