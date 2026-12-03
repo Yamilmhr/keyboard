@@ -94,7 +94,11 @@ class AiSessionManager(
     init {
         scope.launch {
             controller.uiState.collect { state ->
-                val panel = KeyboardSwitcher.getInstance().aiInlinePanelViewOrNull ?: return@collect
+                val panel = if (state is AiPanelUiState.Hidden) {
+                    KeyboardSwitcher.getInstance().aiInlinePanelViewOrNull
+                } else {
+                    KeyboardSwitcher.getInstance().ensureAiInlinePanelView()
+                } ?: return@collect
                 panel.render(activeMode, state)
                 panel.updateTranslateDirection(lastSourceLangCode, lastTargetLangCode)
                 panel.updatePromptBar(promptBuffer.toString(), isPromptCaptureActive)
@@ -142,6 +146,9 @@ class AiSessionManager(
                 runCurrent(forceAiTranslation = false)
             }
         }
+        if (isPanelVisible()) {
+            onRestoreNeutralStrip()
+        }
     }
 
     private fun openToneQuickAction(tone: TonePreset) {
@@ -158,7 +165,7 @@ class AiSessionManager(
     }
 
     private fun ensurePanelAndCallbacks(): AiInlinePanelView? {
-        val panel = KeyboardSwitcher.getInstance().aiInlinePanelViewOrNull ?: return null
+        val panel = KeyboardSwitcher.getInstance().ensureAiInlinePanelView() ?: return null
         panel.setCallbacks(object : AiInlinePanelView.Callbacks {
             override fun onSwitchMode(mode: AiActionMode) = openMode(mode)
             override fun onSelectTone(tone: TonePreset) {

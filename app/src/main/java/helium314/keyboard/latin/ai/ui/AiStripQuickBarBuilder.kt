@@ -63,13 +63,16 @@ object AiStripQuickBarBuilder {
         val dismissBtn = ImageButton(context).apply {
             setImageResource(R.drawable.ic_close)
             contentDescription = context.getString(android.R.string.cancel)
-            background = null
-            setColorFilter(ColorUtils.setAlphaComponent(textPrimary, 170))
-            setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
+            background = GradientDrawable().apply {
+                cornerRadius = 999f
+                setColor(ColorUtils.setAlphaComponent(textPrimary, 18))
+            }
+            setColorFilter(ColorUtils.setAlphaComponent(textPrimary, 185))
+            setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
             setOnClickListener { onDismiss() }
         }
-        root.addView(dismissBtn, LinearLayout.LayoutParams(dp(32f), dp(32f)).apply {
-            marginStart = dp(4f)
+        root.addView(dismissBtn, LinearLayout.LayoutParams(dp(36f), dp(36f)).apply {
+            marginStart = dp(6f)
         })
 
         return root
@@ -119,13 +122,16 @@ object AiStripQuickBarBuilder {
         val dismissBtn = ImageButton(context).apply {
             setImageResource(R.drawable.ic_close)
             contentDescription = context.getString(android.R.string.cancel)
-            background = null
-            setColorFilter(ColorUtils.setAlphaComponent(textPrimary, 170))
-            setPadding(dp(8f), dp(6f), dp(8f), dp(6f))
+            background = GradientDrawable().apply {
+                cornerRadius = 999f
+                setColor(ColorUtils.setAlphaComponent(textPrimary, 18))
+            }
+            setColorFilter(ColorUtils.setAlphaComponent(textPrimary, 185))
+            setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
             setOnClickListener { onDismiss() }
         }
-        root.addView(dismissBtn, LinearLayout.LayoutParams(dp(32f), dp(32f)).apply {
-            marginStart = dp(4f)
+        root.addView(dismissBtn, LinearLayout.LayoutParams(dp(36f), dp(36f)).apply {
+            marginStart = dp(6f)
         })
 
         return root
@@ -206,12 +212,18 @@ object AiStripQuickBarBuilder {
         val dismissBtn = ImageButton(context).apply {
             setImageResource(R.drawable.ic_close)
             contentDescription = context.getString(android.R.string.cancel)
-            background = null
-            setColorFilter(ColorUtils.setAlphaComponent(textPrimary, 160))
-            setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
+            background = GradientDrawable().apply {
+                cornerRadius = 999f
+                setColor(ColorUtils.setAlphaComponent(textPrimary, 18))
+            }
+            setColorFilter(ColorUtils.setAlphaComponent(textPrimary, 185))
+            setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
             setOnClickListener { onDismiss() }
         }
-        outer.addView(dismissBtn, LinearLayout.LayoutParams(dp(28f), dp(28f)))
+        outer.addView(dismissBtn, LinearLayout.LayoutParams(dp(36f), dp(36f)).apply {
+            marginStart = dp(4f)
+            marginEnd = dp(4f)
+        })
 
         return outer
     }
