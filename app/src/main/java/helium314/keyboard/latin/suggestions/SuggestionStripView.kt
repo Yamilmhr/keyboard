@@ -11,7 +11,13 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.view.Gravity
+import android.widget.ImageView
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.DrawableCompat
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -152,21 +158,36 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             setToolbarVisibility(true)
         }
 
+        val pinnedKeysList = getPinnedToolbarKeys(context.prefs())
+        val pinnedKeySet = pinnedKeysList.toSet()
         // toolbar keys setup (no need to hide them any more when locked, because then suggestion strip is gone anyway
+        var seenAiInToolbar = false
+        var addedDividerInToolbar = false
         for (key in getEnabledToolbarKeys(context.prefs())) {
+            if (isAiBadgeKey(key)) {
+                seenAiInToolbar = true
+            } else if (seenAiInToolbar && !addedDividerInToolbar) {
+                toolbar.addView(createToolbarDividerView(colors))
+                addedDividerInToolbar = true
+            }
             val button = createToolbarKey(context, key)
-            button.layoutParams = toolbarKeyLayoutParams
-            setupKey(button, colors)
+            button.layoutParams = createToolbarButtonLayoutParams(inToolbar = true)
+            setupKey(button, colors, pinnedKeySet.contains(key) && Settings.getValues().mQuickPinToolbarKeys)
             toolbar.addView(button)
         }
-        for (pinnedKey in getPinnedToolbarKeys(context.prefs())) {
+        var seenAiInPinned = false
+        var addedDividerInPinned = false
+        for (pinnedKey in pinnedKeysList) {
+            if (isAiBadgeKey(pinnedKey)) {
+                seenAiInPinned = true
+            } else if (seenAiInPinned && !addedDividerInPinned) {
+                pinnedKeys.addView(createToolbarDividerView(colors))
+                addedDividerInPinned = true
+            }
             val button = createToolbarKey(context, pinnedKey)
-            button.layoutParams = toolbarKeyLayoutParams
-            setupKey(button, colors)
+            button.layoutParams = createToolbarButtonLayoutParams(inToolbar = false)
+            setupKey(button, colors, false)
             pinnedKeys.addView(button)
-            val pinnedKeyInToolbar = toolbar.findViewWithTag<View>(pinnedKey)
-            if (pinnedKeyInToolbar != null && Settings.getValues().mQuickPinToolbarKeys)
-                pinnedKeyInToolbar.background = enabledToolKeyBackground
         }
         toolbarContainer.doOnNextLayout {
             // set min with of the toolbar so the weight of the toolbar keys actually does something
@@ -237,12 +258,15 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
 
         toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
+        refreshPinnedKeysLayout()
     }
 
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
         clear()
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
+        refreshPinnedKeysLayout()
+        layoutHelper.setStripWidthOverride(computeSuggestionsStripWidth(!suggestedWords.isEmpty()))
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
             context, suggestedWords, suggestionsStrip, this
         )
@@ -273,7 +297,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             suggestionsStrip.addView(view)
         }
 
+        pinnedKeys.isVisible = false
         if (Settings.getValues().mAutoHideToolbar) setToolbarVisibility(false)
+        else refreshPinnedKeysLayout()
     }
 
     fun setMoreSuggestionsHeight(remainingHeight: Int) {
@@ -369,15 +395,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         } else if (view.parent === toolbar) {
             AudioAndHapticFeedbackManager.getInstance().performHapticFeedback(this, HapticEvent.KEY_LONG_PRESS)
             val pinnedKeyView = pinnedKeys.findViewWithTag<View>(tag)
+            val toolbarBtn = toolbar.findViewWithTag<View>(tag) as? ImageButton
             if (pinnedKeyView == null) {
                 addKeyToPinnedKeys(tag)
-                toolbar.findViewWithTag<View>(tag).background = enabledToolKeyBackground
+                if (toolbarBtn != null) applyToolbarKeyStyle(toolbarBtn, Settings.getValues().mColors, true)
                 addPinnedKey(context.prefs(), tag)
             } else {
                 removePinnedKey(context.prefs(), tag)
-                toolbar.findViewWithTag<View>(tag).background = defaultToolbarBackground.constantState?.newDrawable(resources)
+                if (toolbarBtn != null) applyToolbarKeyStyle(toolbarBtn, Settings.getValues().mColors, false)
                 pinnedKeys.removeView(pinnedKeyView)
             }
+            refreshPinnedKeysLayout()
         }
     }
 
@@ -502,6 +530,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         val show = Settings.getValues().mShowsVoiceInputKey
         toolbar.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
         pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
+        refreshPinnedKeysLayout()
     }
 
     private fun updateKeys() {
@@ -520,6 +549,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)
         pinnedKeys.visibility = suggestionsStrip.visibility
         isExternalSuggestionVisible = false
+        refreshPinnedKeysLayout()
     }
 
     private fun addKeyToPinnedKeys(pinnedKey: ToolbarKey) {
@@ -531,19 +561,197 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         copy.scaleX = original.scaleX
         copy.scaleY = original.scaleY
         copy.contentDescription = original.contentDescription
-        copy.setImageDrawable(original.drawable)
-        copy.layoutParams = original.layoutParams
+        copy.setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(pinnedKey.name, context) ?: original.drawable)
+        copy.layoutParams = createToolbarButtonLayoutParams(inToolbar = false)
         copy.isActivated = original.isActivated
-        setupKey(copy, Settings.getValues().mColors)
+        setupKey(copy, Settings.getValues().mColors, false)
         pinnedKeys.addView(copy)
     }
 
-    private fun setupKey(view: ImageButton, colors: Colors) {
+    private fun setupKey(view: ImageButton, colors: Colors, isPinnedInToolbar: Boolean = false) {
         view.setOnClickListener(this)
         view.setOnLongClickListener(this)
-        (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
-        colors.setColor(view, ColorType.TOOL_BAR_KEY)
-        colors.setBackground(view, ColorType.STRIP_BACKGROUND)
+        applyToolbarKeyStyle(view, colors, isPinnedInToolbar)
+    }
+
+    private fun isAiBadgeKey(key: ToolbarKey): Boolean =
+        key == ToolbarKey.AI_GRAMMAR || key == ToolbarKey.AI_ASSIST ||
+            key == ToolbarKey.AI_TONE || key == ToolbarKey.AI_TRANSLATE
+
+    private fun isAccentBadgeKey(key: ToolbarKey): Boolean =
+        isAiBadgeKey(key) || key == ToolbarKey.VOICE
+
+    private fun createToolbarButtonLayoutParams(inToolbar: Boolean): LinearLayout.LayoutParams {
+        return if (inToolbar) {
+            val lp = LinearLayout.LayoutParams(48.dpToPx(resources), LinearLayout.LayoutParams.MATCH_PARENT)
+            val m = 2.dpToPx(resources)
+            lp.setMargins(m, 0, m, 0)
+            lp
+        } else {
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+        }
+    }
+
+    private fun createToolbarDividerView(colors: Colors): View {
+        val divider = View(context)
+        divider.tag = "ai_divider"
+        val lp = LinearLayout.LayoutParams(1.dpToPx(resources).coerceAtLeast(1), 22.dpToPx(resources))
+        lp.gravity = Gravity.CENTER_VERTICAL
+        val m = 4.dpToPx(resources)
+        lp.setMargins(m, 0, m, 0)
+        divider.layoutParams = lp
+        divider.setBackgroundColor(ColorUtils.setAlphaComponent(colors.get(ColorType.KEY_TEXT), 68))
+        return divider
+    }
+
+    private fun createBadgeLayerDrawable(fillColor: Int, strokeColor: Int): Drawable {
+        val sizePx = 36.dpToPx(resources)
+        val radiusPx = 10.dpToPx(resources).toFloat()
+        val strokePx = if (strokeColor != Color.TRANSPARENT) 1.dpToPx(resources).coerceAtLeast(1) else 0
+        return object : GradientDrawable() {
+            init {
+                shape = RECTANGLE
+                cornerRadius = radiusPx
+                setColor(fillColor)
+                if (strokePx > 0) setStroke(strokePx, strokeColor)
+            }
+            override fun setBounds(left: Int, top: Int, right: Int, bottom: Int) {
+                val w = (right - left).coerceAtMost(sizePx)
+                val h = (bottom - top).coerceAtMost(sizePx)
+                val cx = (left + right) / 2
+                val cy = (top + bottom) / 2
+                super.setBounds(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+            }
+        }
+    }
+
+    private fun createBadgeStateDrawable(fillColor: Int, pressedColor: Int, strokeColor: Int): StateListDrawable {
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), createBadgeLayerDrawable(pressedColor, strokeColor))
+            addState(intArrayOf(), createBadgeLayerDrawable(fillColor, strokeColor))
+        }
+    }
+
+    private fun applyToolbarKeyStyle(view: ImageButton, colors: Colors, isPinnedInToolbar: Boolean) {
+        val key = view.tag as? ToolbarKey
+        val stripHeight = resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_height)
+        val padH = 6.dpToPx(resources)
+        if (key != null && isAccentBadgeKey(key)) {
+            val accentColor = colors.get(ColorType.ACTION_KEY_BACKGROUND)
+            val fgColor = if (ColorUtils.calculateLuminance(accentColor) > 0.52) Color.parseColor("#181825") else Color.WHITE
+            val pressedColor = ColorUtils.blendARGB(accentColor, fgColor, 0.22f)
+            val strokeColor = if (isPinnedInToolbar) ColorUtils.setAlphaComponent(fgColor, 180) else Color.TRANSPARENT
+            view.background = createBadgeStateDrawable(accentColor, pressedColor, strokeColor)
+            view.drawable?.mutate()?.let {
+                DrawableCompat.setTintList(it, null)
+                it.colorFilter = null
+            }
+            view.setColorFilter(fgColor, PorterDuff.Mode.SRC_IN)
+            view.scaleType = ImageView.ScaleType.FIT_CENTER
+            val iconTarget = 21.dpToPx(resources)
+            val padV = ((stripHeight - iconTarget) / 2).coerceAtLeast(6.dpToPx(resources))
+            view.setPadding(padH, padV, padH, padV)
+        } else {
+            view.clearColorFilter()
+            colors.setColor(view, ColorType.TOOL_BAR_KEY)
+            if (isPinnedInToolbar) {
+                view.background = enabledToolKeyBackground
+            } else {
+                view.background = null
+                colors.setBackground(view, ColorType.STRIP_BACKGROUND)
+            }
+            view.scaleType = ImageView.ScaleType.FIT_CENTER
+            val iconTarget = 22.dpToPx(resources)
+            val padV = ((stripHeight - iconTarget) / 2).coerceAtLeast(6.dpToPx(resources))
+            view.setPadding(padH, padV, padH, padV)
+        }
+    }
+
+    private fun computeSuggestionsStripWidth(hasSuggestions: Boolean): Int {
+        if (!hasSuggestions || this.width <= 0) return 0
+        val expandW = if (toolbarExpandKey.isVisible) toolbarExpandKey.width + 2.dpToPx(resources) else 0
+        val slotW = 36.dpToPx(resources)
+        var visibleCount = 0
+        for (i in 0 until pinnedKeys.childCount) {
+            val child = pinnedKeys.getChildAt(i)
+            if (child is ImageButton && child.isVisible) visibleCount++
+        }
+        return (this.width - expandW - visibleCount * slotW).coerceAtLeast(1)
+    }
+
+    private fun refreshPinnedKeysLayout() {
+        val hasSuggestions = !suggestedWords.isEmpty() && !isExternalSuggestionVisible
+        val showVoice = Settings.getValues().mShowsVoiceInputKey
+        val buttons = ArrayList<ImageButton>(pinnedKeys.childCount)
+        var dividerView: View? = null
+        for (i in 0 until pinnedKeys.childCount) {
+            val child = pinnedKeys.getChildAt(i)
+            if (child is ImageButton) buttons.add(child)
+            else if (child.tag == "ai_divider") dividerView = child
+        }
+        val eligible = buttons.filter { it.tag != ToolbarKey.VOICE || showVoice }
+        val compactKeys = if (hasSuggestions && eligible.size > 3) {
+            val picked = LinkedHashSet<ImageButton>(3)
+            eligible.firstOrNull { it.tag == ToolbarKey.AI_ASSIST }?.let { picked.add(it) }
+            eligible.firstOrNull { it.tag == ToolbarKey.AI_TRANSLATE }?.let { picked.add(it) }
+            for (b in eligible) {
+                if (picked.size >= 2) break
+                if (b.tag != ToolbarKey.VOICE) picked.add(b)
+            }
+            eligible.firstOrNull { it.tag == ToolbarKey.VOICE }?.let { picked.add(it) }
+            if (picked.size < 3) {
+                for (b in eligible) {
+                    if (picked.size >= 3) break
+                    picked.add(b)
+                }
+            }
+            picked
+        } else {
+            eligible.toSet()
+        }
+
+        val spreadEvenly = !hasSuggestions && !isExternalSuggestionVisible && eligible.isNotEmpty()
+        var hasVisibleAi = false
+        var hasVisibleNonAi = false
+        for (btn in buttons) {
+            val visible = compactKeys.contains(btn)
+            btn.isVisible = visible
+            if (visible) {
+                val k = btn.tag as? ToolbarKey
+                if (k != null && isAiBadgeKey(k)) hasVisibleAi = true else hasVisibleNonAi = true
+            }
+            val lp = btn.layoutParams as? LinearLayout.LayoutParams
+                ?: LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+            if (spreadEvenly) {
+                lp.width = 0
+                lp.height = LinearLayout.LayoutParams.MATCH_PARENT
+                lp.weight = 1f
+            } else {
+                lp.width = 36.dpToPx(resources)
+                lp.height = LinearLayout.LayoutParams.MATCH_PARENT
+                lp.weight = 0f
+            }
+            btn.layoutParams = lp
+        }
+        dividerView?.isVisible = spreadEvenly && hasVisibleAi && hasVisibleNonAi
+
+        val stripLp = suggestionsStrip.layoutParams as? LinearLayout.LayoutParams
+        val pinnedLp = pinnedKeys.layoutParams as? LinearLayout.LayoutParams
+        if (stripLp != null && pinnedLp != null) {
+            if (spreadEvenly && !toolbarContainer.isVisible) {
+                stripLp.width = 0
+                stripLp.weight = 0f
+                pinnedLp.width = 0
+                pinnedLp.weight = 1f
+            } else {
+                stripLp.width = 0
+                stripLp.weight = 1f
+                pinnedLp.width = LinearLayout.LayoutParams.WRAP_CONTENT
+                pinnedLp.weight = 0f
+            }
+            suggestionsStrip.layoutParams = stripLp
+            pinnedKeys.layoutParams = pinnedLp
+        }
     }
 
     companion object {

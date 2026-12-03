@@ -137,14 +137,14 @@ enum class ToolbarMode {
 val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java)) { it.toString().lowercase(Locale.US) }
 
 val defaultToolbarPref by lazy {
-    val default = listOf(AI_TRANSLATE, AI_GRAMMAR, AI_TONE, AI_ASSIST, SNIPPETS, SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
+    val default = listOf(AI_GRAMMAR, AI_ASSIST, AI_TONE, AI_TRANSLATE, SNIPPETS, EMOJI, CLIPBOARD, VOICE, SETTINGS, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
     val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
 val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + (it == AI_TRANSLATE || it == AI_GRAMMAR || it == AI_ASSIST || it == SNIPPETS)
+    it.name + Separators.KV + (it == AI_GRAMMAR || it == AI_ASSIST || it == AI_TONE || it == AI_TRANSLATE || it == EMOJI || it == CLIPBOARD || it == VOICE)
 }
 
 val defaultClipboardToolbarPref by lazy {
@@ -155,7 +155,15 @@ val defaultClipboardToolbarPref by lazy {
 }
 
 /** add missing keys, typically because a new key has been added */
+@Synchronized
 fun upgradeToolbarPrefs(prefs: SharedPreferences) {
+    if (!prefs.getBoolean("pref_ai_toolbar_v2_layout", false)) {
+        prefs.edit {
+            putString(Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
+            putString(Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
+            putBoolean("pref_ai_toolbar_v2_layout", true)
+        }
+    }
     upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
     upgradeToolbarPref(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
     upgradeToolbarPref(prefs, Settings.PREF_CLIPBOARD_TOOLBAR_KEYS, defaultClipboardToolbarPref)
