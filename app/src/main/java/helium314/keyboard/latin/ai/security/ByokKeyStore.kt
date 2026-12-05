@@ -8,7 +8,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 enum class AiProviderType(val defaultBaseUrl: String, val defaultModel: String) {
-    GEMINI("https://generativelanguage.googleapis.com/v1beta", "gemini-2.5-flash"),
+    GEMINI("https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite"),
     GROQ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
     CUSTOM_OPENAI("http://127.0.0.1:11434/v1", "llama3.2")
 }

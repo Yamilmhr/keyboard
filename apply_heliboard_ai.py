@@ -818,7 +818,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 enum class AiProviderType(val defaultBaseUrl: String, val defaultModel: String) {
-    GEMINI("https://generativelanguage.googleapis.com/v1beta", "gemini-2.5-flash"),
+    GEMINI("https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite"),
     GROQ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
     CUSTOM_OPENAI("http://127.0.0.1:11434/v1", "llama3.2")
 }
@@ -1021,17 +1021,20 @@ class AiTextClient {
             return AiCallResult.Error("Missing ${config.provider.name} API key in AI Settings.")
         }
         val (endpoint, payload, headers) = when (config.provider) {
-            AiProviderType.GEMINI -> Triple(
-                if (streaming) "${config.baseUrl.trimEnd('/')}/models/${config.model}:streamGenerateContent?alt=sse"
-                else "${config.baseUrl.trimEnd('/')}/models/${config.model}:generateContent",
-                json.encodeToString(
-                    GeminiRequest(
-                        GeminiContent(parts = listOf(GeminiPart(systemInstruction))),
-                        listOf(GeminiContent("user", listOf(GeminiPart(userText))))
-                    )
-                ),
-                mapOf("x-goog-api-key" to config.apiKey)
-            )
+            AiProviderType.GEMINI -> {
+                val cleanModel = config.model.trim().removePrefix("models/")
+                Triple(
+                    if (streaming) "${config.baseUrl.trimEnd('/')}/models/$cleanModel:streamGenerateContent?alt=sse"
+                    else "${config.baseUrl.trimEnd('/')}/models/$cleanModel:generateContent",
+                    json.encodeToString(
+                        GeminiRequest(
+                            GeminiContent(parts = listOf(GeminiPart(systemInstruction))),
+                            listOf(GeminiContent("user", listOf(GeminiPart(userText))))
+                        )
+                    ),
+                    mapOf("x-goog-api-key" to config.apiKey)
+                )
+            }
             AiProviderType.GROQ, AiProviderType.CUSTOM_OPENAI -> Triple(
                 "${config.baseUrl.trimEnd('/')}/chat/completions",
                 json.encodeToString(
@@ -3250,7 +3253,7 @@ class AiSessionManager(
             KeyCode.SHIFT, KeyCode.CAPS_LOCK, KeyCode.ALPHA, KeyCode.SYMBOL, KeyCode.SYMBOL_ALPHA,
             KeyCode.NUMPAD, KeyCode.DPAD, KeyCode.SETTINGS, KeyCode.CTRL, KeyCode.CTRL_LOCK,
             KeyCode.ALT, KeyCode.ALT_LOCK, KeyCode.FN, KeyCode.FN_LOCK,
-            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS -> return
+            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS, KeyCode.AI_SCREEN_SCAN -> return
         }
         var needsRestore = false
         if (pendingAutocorrectUndo != null) {
@@ -3272,7 +3275,7 @@ class AiSessionManager(
             KeyCode.SHIFT, KeyCode.CAPS_LOCK, KeyCode.ALPHA, KeyCode.SYMBOL, KeyCode.SYMBOL_ALPHA,
             KeyCode.NUMPAD, KeyCode.DPAD, KeyCode.SETTINGS, KeyCode.CTRL, KeyCode.CTRL_LOCK,
             KeyCode.ALT, KeyCode.ALT_LOCK, KeyCode.FN, KeyCode.FN_LOCK,
-            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS -> return false
+            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS, KeyCode.AI_SCREEN_SCAN -> return false
         }
         val panel = KeyboardSwitcher.getInstance().aiInlinePanelViewOrNull
         return when {
@@ -3471,6 +3474,9 @@ package helium314.keyboard.settings.screens
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -3528,6 +3534,10 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.ai.AiSessionManager
 import helium314.keyboard.latin.ai.network.AiCallResult
 import helium314.keyboard.latin.ai.network.AiTextClient
+import helium314.keyboard.latin.ai.scan.ScreenScanAccessibilityService
+import helium314.keyboard.latin.ai.scan.ScreenScanCaptureCoordinator
+import helium314.keyboard.latin.ai.scan.ScreenScanFloatingService
+import helium314.keyboard.latin.ai.scan.ScreenScanStore
 import helium314.keyboard.latin.ai.security.AiProviderConfig
 import helium314.keyboard.latin.ai.security.AiProviderType
 import helium314.keyboard.latin.ai.security.ByokKeyStore
@@ -3557,11 +3567,23 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     val snippetManager = remember { SnippetManager(context) }
 
     var pluginInstalled by remember { mutableStateOf(isTranslatorPluginInstalled(context)) }
+    var hasOverlayPermission by remember { mutableStateOf(ScreenScanStore.canDrawOverlays(context)) }
+    var floatingScanEnabled by remember { mutableStateOf(ScreenScanStore.isFloatingEnabled(context)) }
+    var accessibilityScanReady by remember { mutableStateOf(ScreenScanAccessibilityService.isAvailable()) }
+    var pendingOverlayEnable by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 pluginInstalled = isTranslatorPluginInstalled(context)
+                hasOverlayPermission = ScreenScanStore.canDrawOverlays(context)
+                accessibilityScanReady = ScreenScanAccessibilityService.isAvailable()
+                if (pendingOverlayEnable && hasOverlayPermission) {
+                    pendingOverlayEnable = false
+                    floatingScanEnabled = true
+                    ScreenScanStore.setFloatingEnabled(context, true)
+                    ScreenScanFloatingService.syncServiceState(context)
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -3596,6 +3618,133 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Smart Screen Scan (Circle-to-AI) Card
+            ElevatedCard(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_scan),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.ai_scan_settings_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                stringResource(R.string.ai_scan_settings_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    HorizontalDivider()
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.ai_scan_floating_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                stringResource(R.string.ai_scan_floating_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = floatingScanEnabled && hasOverlayPermission,
+                            onCheckedChange = { enable ->
+                                if (enable && !ScreenScanStore.canDrawOverlays(context)) {
+                                    pendingOverlayEnable = true
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                        val intent = Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.parse("package:${context.packageName}")
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                } else {
+                                    floatingScanEnabled = enable
+                                    ScreenScanStore.setFloatingEnabled(context, enable)
+                                    ScreenScanFloatingService.syncServiceState(context)
+                                }
+                            }
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val assistIntent = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                val launched = runCatching { context.startActivity(assistIntent) }.isSuccess
+                                if (!launched) {
+                                    runCatching {
+                                        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.ai_scan_set_assistant_btn))
+                        }
+
+                        Button(
+                            onClick = {
+                                ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
+                            }
+                        ) {
+                            Text(stringResource(R.string.ai_scan_test_btn))
+                        }
+                    }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        OutlinedButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (accessibilityScanReady) R.string.ai_scan_accessibility_active_btn
+                                    else R.string.ai_scan_accessibility_enable_btn
+                                )
+                            )
+                        }
+                    }
+
+                    Text(
+                        stringResource(R.string.ai_scan_tips_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             // Whisper Voice Dictation Card
             ElevatedCard(
                 shape = RoundedCornerShape(16.dp),
@@ -4197,13 +4346,130 @@ patch("settings.gradle", "include ':tools:make-emoji-keys'", "include ':tools:ma
 patch("app/build.gradle.kts", '    implementation("androidx.viewpager2:viewpager2:1.1.0")', '    implementation("androidx.viewpager2:viewpager2:1.1.0")\n    implementation("androidx.security:security-crypto:1.1.0-alpha06")')
 patch("app/proguard-rules.pro", "-dontobfuscate", "-dontobfuscate\n\n-keep class helium314.keyboard.latin.ai.network.AiTextClient$** { *; }\n-keep class androidx.security.crypto.** { *; }")
 patch("app/src/main/AndroidManifest.xml", '    <uses-permission android:name="android.permission.READ_CONTACTS" />', '    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.INTERNET" />')
-patch("app/src/main/AndroidManifest.xml", '    <uses-permission android:name="android.permission.INTERNET" />', '    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />')
-patch("app/src/main/AndroidManifest.xml", '            android:localeConfig="@xml/locales_config"', '            android:localeConfig="@xml/locales_config"\n            android:networkSecurityConfig="@xml/network_security_config"')
-patch("app/src/main/AndroidManifest.xml", '</queries>', '        <package android:name="org.heliboard.plugin.translator" />\n    </queries>')
-patch("app/src/main/AndroidManifest.xml", '            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>', '            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>\n\n        <activity android:name="helium314.keyboard.latin.ai.ui.AiProcessTextActivity"\n            android:exported="true"\n            android:label="@string/ai_assist"\n            android:excludeFromRecents="true"\n            android:theme="@style/TransparentActivityTheme"\n            android:windowSoftInputMode="adjustResize">\n            <intent-filter>\n                <action android:name="android.intent.action.PROCESS_TEXT" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="text/plain" />\n            </intent-filter>\n        </activity>')
 patch("app/src/main/AndroidManifest.xml",
-    '            <intent-filter>\n                <action android:name="android.intent.action.PROCESS_TEXT" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="text/plain" />\n            </intent-filter>\n        </activity>',
-    '            <intent-filter>\n                <action android:name="android.intent.action.PROCESS_TEXT" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="text/plain" />\n            </intent-filter>\n        </activity>\n\n        <activity android:name="helium314.keyboard.latin.ai.voice.VoicePermissionActivity"\n            android:exported="false"\n            android:theme="@style/TransparentActivityTheme"\n            android:excludeFromRecents="true" />'
+    [
+        '    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+        '    <uses-permission android:name="android.permission.INTERNET" />',
+    ],
+    '    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+)
+patch("app/src/main/AndroidManifest.xml", '            android:localeConfig="@xml/locales_config"', '            android:localeConfig="@xml/locales_config"\n            android:networkSecurityConfig="@xml/network_security_config"')
+patch("app/src/main/AndroidManifest.xml",
+    [
+        '            <package android:name="org.heliboard.plugin.translator" />\n    </queries>',
+        '        <package android:name="org.heliboard.plugin.translator" />\n    </queries>',
+        '    </queries>',
+    ],
+    '        <package android:name="org.heliboard.plugin.translator" />\n        <package android:name="com.google.android.googlequicksearchbox" />\n        <package android:name="com.google.ar.lens" />\n    </queries>'
+)
+patch("app/src/main/AndroidManifest.xml", '            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>', '            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>\n\n        <activity android:name="helium314.keyboard.latin.ai.ui.AiProcessTextActivity"\n            android:exported="true"\n            android:label="@string/ai_assist"\n            android:excludeFromRecents="true"\n            android:theme="@style/TransparentActivityTheme"\n            android:windowSoftInputMode="adjustResize">\n            <intent-filter>\n                <action android:name="android.intent.action.PROCESS_TEXT" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="text/plain" />\n            </intent-filter>\n        </activity>')
+_manifest_proc_only = '''            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>'''
+_manifest_proc_voice = _manifest_proc_only + '''
+
+        <activity android:name="helium314.keyboard.latin.ai.voice.VoicePermissionActivity"
+            android:exported="false"
+            android:theme="@style/TransparentActivityTheme"
+            android:excludeFromRecents="true" />'''
+patch("app/src/main/AndroidManifest.xml",
+    [_manifest_proc_voice, _manifest_proc_only],
+    _manifest_proc_voice + '''
+
+        <activity android:name="helium314.keyboard.latin.ai.scan.ScreenCapturePermissionActivity"
+            android:exported="false"
+            android:theme="@style/TransparentActivityTheme"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <activity android:name="helium314.keyboard.latin.ai.scan.ScreenScanTrampolineActivity"
+            android:exported="true"
+            android:theme="@style/TransparentActivityTheme"
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="helium314.keyboard.latin.ai.scan.ScreenScanOverlayActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@style/TransparentActivityTheme"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />
+
+        <service android:name="helium314.keyboard.latin.ai.scan.AiAssistInteractionService"
+            android:label="@string/ai_scan"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:exported="true">
+            <meta-data android:name="android.voice_interaction"
+                android:resource="@xml/ai_voice_interaction_service" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+
+        <service android:name="helium314.keyboard.latin.ai.scan.AiAssistSessionService"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:exported="true" />
+
+        <service android:name="helium314.keyboard.latin.ai.scan.AiAssistRecognitionService"
+            android:label="@string/ai_scan"
+            android:permission="android.permission.BIND_RECOGNITION_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+            </intent-filter>
+        </service>
+
+        <service android:name="helium314.keyboard.latin.ai.scan.ScreenScanAccessibilityService"
+            android:label="@string/ai_scan_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/screen_scan_accessibility_service" />
+        </service>
+
+        <service android:name="helium314.keyboard.latin.ai.scan.ScreenScanTileService"
+            android:label="@string/ai_scan"
+            android:icon="@drawable/ic_ai_scan"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service android:name="helium314.keyboard.latin.ai.scan.ScreenCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection"
+            tools:targetApi="q" />
+
+        <service android:name="helium314.keyboard.latin.ai.scan.ScreenScanFloatingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            tools:targetApi="34">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Floating smart screen scan trigger bubble" />
+        </service>
+
+        <provider android:name="helium314.keyboard.latin.ai.scan.ScreenScanFileProvider"
+            android:authorities="${applicationId}.screenscan.fileprovider"
+            android:enabled="true"
+            android:grantUriPermissions="true"
+            android:exported="false">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/screen_scan_paths" />
+        </provider>'''
 )
 patch("app/src/main/res/layout/main_keyboard_frame.xml", '    <include\n        android:id="@+id/strip_container"\n        layout="@layout/strip_container" />\n\n    <helium314.keyboard.latin.KeyboardWrapperView', '    <include\n        android:id="@+id/strip_container"\n        layout="@layout/strip_container" />\n\n    <ViewStub\n        android:id="@+id/ai_inline_panel"\n        android:layout_width="match_parent"\n        android:layout_height="wrap_content"\n        android:layout="@layout/ai_inline_panel" />\n\n    <helium314.keyboard.latin.KeyboardWrapperView')
 patch("app/src/main/res/values/donottranslate.xml",
@@ -4330,6 +4596,47 @@ if '<string name="ai_voice_missing_key">' not in str_txt:
         str_txt = _prefix + _suffix
     p_str_file.write_text(str_txt.replace(_anchor, new_phase4_strings, 1), encoding="utf-8", newline="\n")
 
+new_scan_strings = """    <!-- Smart Screen Scan (Circle-to-AI) -->
+    <string name="ai_scan">Screen Scan</string>
+    <string name="toolbar_ai_scan">Screen Scan</string>
+    <string name="spoken_description_ai_scan">Smart screen scan</string>
+    <string name="ai_scan_accessibility_label">HeliBoard AI Screen Scan</string>
+    <string name="ai_scan_accessibility_desc">Allows instant screen capture without extra permission prompts on Android 11+ or via the Accessibility shortcut.</string>
+    <string name="ai_scan_settings_title">Smart Screen Scan (Circle to AI)</string>
+    <string name="ai_scan_settings_summary">Select any text or image anywhere on your screen (even in Instagram) for OCR, translation, explanation, or Google Lens search.</string>
+    <string name="ai_scan_floating_title">Floating Scan Bubble</string>
+    <string name="ai_scan_floating_summary">Show a movable edge handle on screen to scan anytime without opening the keyboard</string>
+    <string name="ai_scan_set_assistant_btn">Default Assistant (Home Hold)</string>
+    <string name="ai_scan_test_btn">Test Scan</string>
+    <string name="ai_scan_accessibility_enable_btn">Enable Instant Capture (Android 11+ Accessibility)</string>
+    <string name="ai_scan_accessibility_active_btn">Instant Capture Active ✓</string>
+    <string name="ai_scan_tips_note">Tip on Android 10: You can trigger Screen Scan anytime without opening the keyboard by enabling the Floating Bubble, setting HeliBoard AI as your Digital Assistant (long-press Home / corner swipe), adding the Screen Scan Quick Settings tile, or tapping Scan in the keyboard toolbar.</string>
+    <string name="ai_scan_notif_channel">Smart Screen Scan</string>
+    <string name="ai_scan_notif_capturing">Capturing screen selection…</string>
+    <string name="ai_scan_notif_floating">Smart Screen Scan bubble is active</string>
+    <string name="ai_scan_overlay_hint">Drag corners or edges to resize, or draw a new box</string>
+    <string name="ai_scan_full_screen">Full Screen</string>
+    <string name="ai_scan_action_ocr">Extract Text</string>
+    <string name="ai_scan_action_translate">Translate</string>
+    <string name="ai_scan_action_explain">Explain / Ask</string>
+    <string name="ai_scan_action_lens">Lens / Search</string>
+    <string name="ai_scan_question_hint">Ask anything about this selection…</string>
+    <string name="ai_scan_analyzing">Analyzing selected area with AI…</string>
+    <string name="ai_scan_identifying_search">Identifying selection for Google Search…</string>
+    <string name="ai_scan_recrop">Re-select</string>
+    <string name="ai_scan_google_web">Google Web</string>
+    <string name="ai_scan_share_lens">Search image with Lens / Apps</string>
+    <string name="ai_scan_ready_insert">Text copied &amp; ready to insert</string>
+    <string name="ai_scan_no_vision_key">Enter your Gemini API key (or multimodal endpoint) in Settings → AI &amp; Translation to analyze screen captures.</string>
+    <string name="ai_scan_capture_failed">Screen capture was cancelled or unavailable.</string>
+    <string name="ai_scan_lens_unavailable">Opening smart Google web search instead (Google Lens app not found).</string>
+    <!-- new strings should go above the section for gesture data gathering -->"""
+str_txt = p_str_file.read_text(encoding="utf-8")
+if '<string name="ai_scan">' not in str_txt:
+    _anchor = "    <!-- new strings should go above the section for gesture data gathering -->"
+    assert _anchor in str_txt
+    p_str_file.write_text(str_txt.replace(_anchor, new_scan_strings, 1), encoding="utf-8", newline="\n")
+
 patch("app/src/main/res/values-fa/strings.xml",
     ['    <string name="spell_checker_service_name">غلط‌گیر املایی HeliBoard</string>', '    <string name="spell_checker_service_name">غلط‌گیر املایی HeliBoard AI</string>'],
     '    <string name="spell_checker_service_name">غلط‌گیر املایی HeliBoard AI</string>'
@@ -4431,10 +4738,43 @@ fa_ai_strings = """    <!-- HeliBoard AI Localization -->
     <string name="snippet_expansion_hint">متن جایگزین</string>
     <string name="snippet_label_hint">عنوان (اختیاری)</string>
     <string name="snippet_placeholders_hint">برچسب‌های پویا: {date}، {time}، {shamsi}، {clipboard}</string>
+    <string name="ai_scan">اسکن صفحه</string>
+    <string name="toolbar_ai_scan">اسکن صفحه</string>
+    <string name="spoken_description_ai_scan">اسکن هوشمند صفحه</string>
+    <string name="ai_scan_accessibility_label">اسکن هوشمند صفحه HeliBoard AI</string>
+    <string name="ai_scan_accessibility_desc">امکان اسکن فوری صفحه بدون پنجره مجوز در اندروید ۱۱ به بالا یا با دکمه دسترسی‌پذیری</string>
+    <string name="ai_scan_settings_title">اسکن هوشمند صفحه (Circle to AI)</string>
+    <string name="ai_scan_settings_summary">انتخاب هر متن یا تصویر روی صفحه (حتی اینستاگرام) برای استخراج متن (OCR)، ترجمه، توضیح یا جستجوی گوگل لنز.</string>
+    <string name="ai_scan_floating_title">دکمه شناور اسکن روی صفحه</string>
+    <string name="ai_scan_floating_summary">نمایش یک دکمه کوچک کنار صفحه برای اسکن سریع بدون نیاز به باز کردن کیبورد</string>
+    <string name="ai_scan_set_assistant_btn">تنظیم دستیار پیش‌فرض (دکمه Home)</string>
+    <string name="ai_scan_test_btn">تست اسکن</string>
+    <string name="ai_scan_accessibility_enable_btn">فعال‌سازی اسکن فوری (دسترسی‌پذیری اندروید ۱۱+)</string>
+    <string name="ai_scan_accessibility_active_btn">اسکن فوری فعال است ✓</string>
+    <string name="ai_scan_tips_note">راهنمای اندروید ۱۰: حتی وقتی کیبورد بسته است، با دکمه شناور، تنظیم به‌عنوان دستیار دیجیتال پیش‌فرض (نگه‌داشتن دکمه Home یا کشیدن از گوشه)، کاشی نوار اعلان (Quick Settings) یا کلید اسکن در نوار ابزار کیبورد می‌توانید صفحه را اسکن کنید.</string>
+    <string name="ai_scan_notif_channel">اسکن هوشمند صفحه</string>
+    <string name="ai_scan_notif_capturing">در حال گرفتن تصویر از صفحه…</string>
+    <string name="ai_scan_notif_floating">دکمه شناور اسکن هوشمند فعال است</string>
+    <string name="ai_scan_overlay_hint">گوشه‌ها را بکشید یا یک کادر جدید رسم کنید</string>
+    <string name="ai_scan_full_screen">تمام صفحه</string>
+    <string name="ai_scan_action_ocr">استخراج متن</string>
+    <string name="ai_scan_action_translate">ترجمه</string>
+    <string name="ai_scan_action_explain">توضیح / سوال</string>
+    <string name="ai_scan_action_lens">لنز / جستجو</string>
+    <string name="ai_scan_question_hint">هر سوالی درباره این بخش دارید بنویسید…</string>
+    <string name="ai_scan_analyzing">در حال تحلیل کادر انتخاب‌شده با هوش مصنوعی…</string>
+    <string name="ai_scan_identifying_search">در حال شناسایی تصویر برای جستجوی گوگل…</string>
+    <string name="ai_scan_recrop">انتخاب مجدد</string>
+    <string name="ai_scan_google_web">جستجو در گوگل</string>
+    <string name="ai_scan_share_lens">جستجوی تصویر با گوگل لنز / برنامه‌ها</string>
+    <string name="ai_scan_ready_insert">متن کپی شد و آماده درج است</string>
+    <string name="ai_scan_no_vision_key">برای تحلیل تصویر صفحه، کلید Gemini API را در تنظیمات ← هوش مصنوعی و ترجمه وارد کنید.</string>
+    <string name="ai_scan_capture_failed">گرفتن تصویر صفحه لغو شد یا در دسترس نیست.</string>
+    <string name="ai_scan_lens_unavailable">برنامه گوگل لنز پیدا نشد؛ جستجوی هوشمند وب در مرورگر باز می‌شود.</string>
 </resources>"""
 p_fa_file = base / "app/src/main/res/values-fa/strings.xml"
 fa_txt = p_fa_file.read_text(encoding="utf-8")
-if '<string name="ai_voice_missing_key">' not in fa_txt:
+if '<string name="ai_scan">' not in fa_txt:
     _fa_marker = "    <!-- HeliBoard AI Localization -->"
     if _fa_marker in fa_txt:
         fa_txt = fa_txt.split(_fa_marker)[0] + "</resources>"
@@ -4444,66 +4784,103 @@ if '<string name="ai_voice_missing_key">' not in fa_txt:
 
 patch("app/src/main/java/helium314/keyboard/keyboard/internal/keyboard_parser/floris/KeyCode.kt",
     [
+        '    const val DPAD =                      -10054\n    const val AI_GRAMMAR =                -10055\n    const val AI_TONE =                   -10056\n    const val AI_TRANSLATE =              -10057\n    const val AI_ASSIST =                 -10058\n    const val AI_SNIPPETS =               -10059',
         '    const val DPAD =                      -10054\n    const val AI_GRAMMAR =                -10055\n    const val AI_TONE =                   -10056\n    const val AI_TRANSLATE =              -10057\n    const val AI_ASSIST =                 -10058',
         '    const val DPAD =                      -10054',
     ],
-    '    const val DPAD =                      -10054\n    const val AI_GRAMMAR =                -10055\n    const val AI_TONE =                   -10056\n    const val AI_TRANSLATE =              -10057\n    const val AI_ASSIST =                 -10058\n    const val AI_SNIPPETS =               -10059'
+    '    const val DPAD =                      -10054\n    const val AI_GRAMMAR =                -10055\n    const val AI_TONE =                   -10056\n    const val AI_TRANSLATE =              -10057\n    const val AI_ASSIST =                 -10058\n    const val AI_SNIPPETS =               -10059\n    const val AI_SCREEN_SCAN =            -10060'
 )
 patch("app/src/main/java/helium314/keyboard/keyboard/internal/keyboard_parser/floris/KeyCode.kt",
     [
+        '        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, AI_SNIPPETS,',
         '        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST,',
         '        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,',
     ],
-    '        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, AI_SNIPPETS,'
+    '        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, AI_SNIPPETS, AI_SCREEN_SCAN,'
 )
 patch("app/src/main/java/helium314/keyboard/keyboard/internal/keyboard_parser/floris/KeyCode.kt",
     [
+        '    @JvmStatic fun isIsBlockedWhenLocked(keyCode: Int) = when (keyCode) {\n        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, AI_SNIPPETS -> true',
         '    @JvmStatic fun isIsBlockedWhenLocked(keyCode: Int) = when (keyCode) {\n        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST -> true',
         '    @JvmStatic fun isIsBlockedWhenLocked(keyCode: Int) = when (keyCode) {\n        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE -> true',
     ],
-    '    @JvmStatic fun isIsBlockedWhenLocked(keyCode: Int) = when (keyCode) {\n        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, AI_SNIPPETS -> true'
+    '    @JvmStatic fun isIsBlockedWhenLocked(keyCode: Int) = when (keyCode) {\n        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE,\n        AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, AI_SNIPPETS, AI_SCREEN_SCAN -> true'
 )
 patch("app/src/main/java/helium314/keyboard/accessibility/KeyCodeDescriptionMapper.kt",
     [
+        '        put(KeyCode.EMOJI_SEARCH, R.string.spoken_description_search)\n        put(KeyCode.AI_GRAMMAR, R.string.spoken_description_ai_grammar)\n        put(KeyCode.AI_TONE, R.string.spoken_description_ai_tone)\n        put(KeyCode.AI_TRANSLATE, R.string.spoken_description_ai_translate)\n        put(KeyCode.AI_ASSIST, R.string.spoken_description_ai_assist)\n        put(KeyCode.AI_SNIPPETS, R.string.spoken_description_ai_snippets)',
         '        put(KeyCode.EMOJI_SEARCH, R.string.spoken_description_search)\n        put(KeyCode.AI_GRAMMAR, R.string.spoken_description_ai_grammar)\n        put(KeyCode.AI_TONE, R.string.spoken_description_ai_tone)\n        put(KeyCode.AI_TRANSLATE, R.string.spoken_description_ai_translate)\n        put(KeyCode.AI_ASSIST, R.string.spoken_description_ai_assist)',
         '        put(KeyCode.EMOJI_SEARCH, R.string.spoken_description_search)',
     ],
-    '        put(KeyCode.EMOJI_SEARCH, R.string.spoken_description_search)\n        put(KeyCode.AI_GRAMMAR, R.string.spoken_description_ai_grammar)\n        put(KeyCode.AI_TONE, R.string.spoken_description_ai_tone)\n        put(KeyCode.AI_TRANSLATE, R.string.spoken_description_ai_translate)\n        put(KeyCode.AI_ASSIST, R.string.spoken_description_ai_assist)\n        put(KeyCode.AI_SNIPPETS, R.string.spoken_description_ai_snippets)'
+    '        put(KeyCode.EMOJI_SEARCH, R.string.spoken_description_search)\n        put(KeyCode.AI_GRAMMAR, R.string.spoken_description_ai_grammar)\n        put(KeyCode.AI_TONE, R.string.spoken_description_ai_tone)\n        put(KeyCode.AI_TRANSLATE, R.string.spoken_description_ai_translate)\n        put(KeyCode.AI_ASSIST, R.string.spoken_description_ai_assist)\n        put(KeyCode.AI_SNIPPETS, R.string.spoken_description_ai_snippets)\n        put(KeyCode.AI_SCREEN_SCAN, R.string.spoken_description_ai_scan)'
 )
 patch("app/src/main/java/helium314/keyboard/latin/utils/ToolbarUtils.kt",
     [
+        '    BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING\n    AI_GRAMMAR -> KeyCode.AI_GRAMMAR\n    AI_TONE -> KeyCode.AI_TONE\n    AI_TRANSLATE -> KeyCode.AI_TRANSLATE\n    AI_ASSIST -> KeyCode.AI_ASSIST\n    SNIPPETS -> KeyCode.AI_SNIPPETS\n}',
         '    BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING\n    AI_GRAMMAR -> KeyCode.AI_GRAMMAR\n    AI_TONE -> KeyCode.AI_TONE\n    AI_TRANSLATE -> KeyCode.AI_TRANSLATE\n    AI_ASSIST -> KeyCode.AI_ASSIST\n}',
         '    BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING\n}',
     ],
-    '    BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING\n    AI_GRAMMAR -> KeyCode.AI_GRAMMAR\n    AI_TONE -> KeyCode.AI_TONE\n    AI_TRANSLATE -> KeyCode.AI_TRANSLATE\n    AI_ASSIST -> KeyCode.AI_ASSIST\n    SNIPPETS -> KeyCode.AI_SNIPPETS\n}'
+    '    BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING\n    AI_GRAMMAR -> KeyCode.AI_GRAMMAR\n    AI_TONE -> KeyCode.AI_TONE\n    AI_TRANSLATE -> KeyCode.AI_TRANSLATE\n    AI_ASSIST -> KeyCode.AI_ASSIST\n    SNIPPETS -> KeyCode.AI_SNIPPETS\n    AI_SCAN -> KeyCode.AI_SCREEN_SCAN\n}'
 )
 patch("app/src/main/java/helium314/keyboard/latin/utils/ToolbarUtils.kt",
     [
+        '    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING,\n    AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, SNIPPETS\n}',
         '    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING,\n    AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST\n}',
         '    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING\n}',
     ],
-    '    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING,\n    AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, SNIPPETS\n}'
+    '    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING,\n    AI_GRAMMAR, AI_TONE, AI_TRANSLATE, AI_ASSIST, SNIPPETS, AI_SCAN\n}'
 )
 patch("app/src/main/java/helium314/keyboard/latin/utils/ToolbarUtils.kt",
     [
+        '    val default = listOf(AI_GRAMMAR, AI_ASSIST, AI_TONE, AI_TRANSLATE, SNIPPETS, EMOJI, CLIPBOARD, VOICE, SETTINGS, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)',
         '    val default = listOf(AI_TRANSLATE, AI_GRAMMAR, AI_TONE, AI_ASSIST, SNIPPETS, SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)',
         '    val default = listOf(AI_TRANSLATE, AI_GRAMMAR, AI_TONE, AI_ASSIST, SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)',
         '    val default = listOf(SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)',
     ],
-    '    val default = listOf(AI_GRAMMAR, AI_ASSIST, AI_TONE, AI_TRANSLATE, SNIPPETS, EMOJI, CLIPBOARD, VOICE, SETTINGS, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)'
+    '    val default = listOf(AI_SCAN, AI_GRAMMAR, AI_ASSIST, AI_TONE, AI_TRANSLATE, SNIPPETS, EMOJI, CLIPBOARD, VOICE, SETTINGS, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)'
 )
 patch("app/src/main/java/helium314/keyboard/latin/utils/ToolbarUtils.kt",
     [
+        'val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {\n    it.name + Separators.KV + (it == AI_GRAMMAR || it == AI_ASSIST || it == AI_TONE || it == AI_TRANSLATE || it == EMOJI || it == CLIPBOARD || it == VOICE)\n}',
         'val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {\n    it.name + Separators.KV + (it == AI_TRANSLATE || it == AI_GRAMMAR || it == AI_ASSIST || it == SNIPPETS)\n}',
         'val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {\n    it.name + Separators.KV + (it == AI_TRANSLATE || it == AI_GRAMMAR || it == AI_ASSIST)\n}',
         'val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {\n    it.name + Separators.KV + (it == AI_TRANSLATE || it == AI_GRAMMAR)\n}',
         'val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {\n    it.name + Separators.KV + false\n}',
     ],
-    'val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {\n    it.name + Separators.KV + (it == AI_GRAMMAR || it == AI_ASSIST || it == AI_TONE || it == AI_TRANSLATE || it == EMOJI || it == CLIPBOARD || it == VOICE)\n}'
+    'val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {\n    it.name + Separators.KV + (it == AI_SCAN || it == AI_GRAMMAR || it == AI_ASSIST || it == AI_TONE || it == AI_TRANSLATE || it == EMOJI || it == CLIPBOARD || it == VOICE)\n}'
 )
 patch("app/src/main/java/helium314/keyboard/latin/utils/ToolbarUtils.kt",
-    'fun upgradeToolbarPrefs(prefs: SharedPreferences) {\n    upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)',
-    '@Synchronized\nfun upgradeToolbarPrefs(prefs: SharedPreferences) {\n    if (!prefs.getBoolean("pref_ai_toolbar_v2_layout", false)) {\n        prefs.edit {\n            putString(Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)\n            putString(Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)\n            putBoolean("pref_ai_toolbar_v2_layout", true)\n        }\n    }\n    upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)'
+    [
+        '@Synchronized\nfun upgradeToolbarPrefs(prefs: SharedPreferences) {\n    if (!prefs.getBoolean("pref_ai_toolbar_v2_layout", false)) {\n        prefs.edit {\n            putString(Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)\n            putString(Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)\n            putBoolean("pref_ai_toolbar_v2_layout", true)\n        }\n    }\n    upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)',
+        'fun upgradeToolbarPrefs(prefs: SharedPreferences) {\n    upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)',
+    ],
+    '''@Synchronized
+fun upgradeToolbarPrefs(prefs: SharedPreferences) {
+    if (!prefs.getBoolean("pref_ai_toolbar_v2_layout", false)) {
+        prefs.edit {
+            putString(Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
+            putString(Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
+            putBoolean("pref_ai_toolbar_v2_layout", true)
+        }
+    }
+    upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)'''
+)
+patch("app/src/main/java/helium314/keyboard/latin/utils/ToolbarUtils.kt",
+    '''    upgradeToolbarPref(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
+    upgradeToolbarPref(prefs, Settings.PREF_CLIPBOARD_TOOLBAR_KEYS, defaultClipboardToolbarPref)
+}''',
+    '''    upgradeToolbarPref(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
+    upgradeToolbarPref(prefs, Settings.PREF_CLIPBOARD_TOOLBAR_KEYS, defaultClipboardToolbarPref)
+    if (!prefs.getBoolean("pref_ai_toolbar_v3_scan", false)) {
+        val tb = prefs.getString(Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref) ?: defaultToolbarPref
+        val pt = prefs.getString(Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref) ?: defaultPinnedToolbarPref
+        prefs.edit {
+            putString(Settings.PREF_TOOLBAR_KEYS, tb.replace("AI_SCAN" + Separators.KV + "false", "AI_SCAN" + Separators.KV + "true"))
+            putString(Settings.PREF_PINNED_TOOLBAR_KEYS, pt.replace("AI_SCAN" + Separators.KV + "false", "AI_SCAN" + Separators.KV + "true"))
+            putBoolean("pref_ai_toolbar_v3_scan", true)
+        }
+    }
+}'''
 )
 patch("app/src/main/java/helium314/keyboard/latin/App.kt",
     '            scope.launch { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },',
@@ -4526,14 +4903,18 @@ old_i_p3 = (
     '                    ToolbarKey.AI_TRANSLATE -> R.drawable.ic_ai_translate\n'
     '                    ToolbarKey.AI_ASSIST -> R.drawable.ic_ai_assist'
 )
-new_i_p4 = old_i_p3 + '\n                    ToolbarKey.SNIPPETS -> R.drawable.ic_snippets'
-if new_i_p4 not in itxt:
-    if old_i_p3 in itxt:
+old_i_p4 = old_i_p3 + '\n                    ToolbarKey.SNIPPETS -> R.drawable.ic_snippets'
+new_i_p5 = old_i_p4 + '\n                    ToolbarKey.AI_SCAN -> R.drawable.ic_ai_scan'
+if new_i_p5 not in itxt:
+    if old_i_p4 in itxt:
+        assert itxt.count(old_i_p4) == 3
+        p_icons.write_text(itxt.replace(old_i_p4, new_i_p5), encoding="utf-8", newline="\n")
+    elif old_i_p3 in itxt:
         assert itxt.count(old_i_p3) == 3
-        p_icons.write_text(itxt.replace(old_i_p3, new_i_p4), encoding="utf-8", newline="\n")
+        p_icons.write_text(itxt.replace(old_i_p3, new_i_p5), encoding="utf-8", newline="\n")
     else:
         assert itxt.count(old_i_clean) == 3
-        p_icons.write_text(itxt.replace(old_i_clean, new_i_p4), encoding="utf-8", newline="\n")
+        p_icons.write_text(itxt.replace(old_i_clean, new_i_p5), encoding="utf-8", newline="\n")
 
 patch("app/src/main/java/helium314/keyboard/latin/RichInputConnection.java", '    private boolean reloadTextCache() {', '    public boolean reloadTextCache() {')
 patch("app/src/main/java/helium314/keyboard/latin/RichInputConnection.java", '    @Nullable\n    public CharSequence getSelectedText(final int flags) {\n        return isConnected() ?  mIC.getSelectedText(flags) : null;\n    }', '    @Nullable\n    public CharSequence getSelectedText(final int flags) {\n        mIC = mParent.getCurrentInputConnection();\n        return isConnected() ? mIC.getSelectedText(flags) : null;\n    }\n\n    @Nullable\n    public ExtractedText getExtractedText(final ExtractedTextRequest request, final int flags) {\n        mIC = mParent.getCurrentInputConnection();\n        return isConnected() ? mIC.getExtractedText(request, flags) : null;\n    }')
@@ -4557,7 +4938,11 @@ new_il_phase3 = '''    public InputTransaction onCodeInput(SettingsValues settin
         mLatinIME.clearAiUndoOnTyping(event);
         mJustRevertedACommit = false;'''
 patch("app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java", [old_il_44804b4, old_il_clean], new_il_phase3)
-patch("app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java", ['            case KeyCode.CLIPBOARD_PASTE:\n                paste(mLatinIME.getCurrentInputEditorInfo().packageName);\n                break;\n            case KeyCode.AI_GRAMMAR:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.GRAMMAR);\n                break;\n            case KeyCode.AI_TONE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TONE);\n                break;\n            case KeyCode.AI_TRANSLATE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TRANSLATE);\n                break;\n            case KeyCode.AI_ASSIST:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.ASSIST);\n                break;', '            case KeyCode.CLIPBOARD_PASTE:\n                paste(mLatinIME.getCurrentInputEditorInfo().packageName);\n                break;'], '            case KeyCode.CLIPBOARD_PASTE:\n                paste(mLatinIME.getCurrentInputEditorInfo().packageName);\n                break;\n            case KeyCode.AI_GRAMMAR:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.GRAMMAR);\n                break;\n            case KeyCode.AI_TONE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TONE);\n                break;\n            case KeyCode.AI_TRANSLATE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TRANSLATE);\n                break;\n            case KeyCode.AI_ASSIST:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.ASSIST);\n                break;\n            case KeyCode.AI_SNIPPETS:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.SNIPPETS);\n                break;')
+patch("app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java", [
+    '            case KeyCode.CLIPBOARD_PASTE:\n                paste(mLatinIME.getCurrentInputEditorInfo().packageName);\n                break;\n            case KeyCode.AI_GRAMMAR:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.GRAMMAR);\n                break;\n            case KeyCode.AI_TONE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TONE);\n                break;\n            case KeyCode.AI_TRANSLATE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TRANSLATE);\n                break;\n            case KeyCode.AI_ASSIST:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.ASSIST);\n                break;\n            case KeyCode.AI_SNIPPETS:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.SNIPPETS);\n                break;',
+    '            case KeyCode.CLIPBOARD_PASTE:\n                paste(mLatinIME.getCurrentInputEditorInfo().packageName);\n                break;\n            case KeyCode.AI_GRAMMAR:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.GRAMMAR);\n                break;\n            case KeyCode.AI_TONE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TONE);\n                break;\n            case KeyCode.AI_TRANSLATE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TRANSLATE);\n                break;\n            case KeyCode.AI_ASSIST:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.ASSIST);\n                break;',
+    '            case KeyCode.CLIPBOARD_PASTE:\n                paste(mLatinIME.getCurrentInputEditorInfo().packageName);\n                break;'
+], '            case KeyCode.CLIPBOARD_PASTE:\n                paste(mLatinIME.getCurrentInputEditorInfo().packageName);\n                break;\n            case KeyCode.AI_GRAMMAR:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.GRAMMAR);\n                break;\n            case KeyCode.AI_TONE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TONE);\n                break;\n            case KeyCode.AI_TRANSLATE:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.TRANSLATE);\n                break;\n            case KeyCode.AI_ASSIST:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.ASSIST);\n                break;\n            case KeyCode.AI_SNIPPETS:\n                mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.SNIPPETS);\n                break;\n            case KeyCode.AI_SCREEN_SCAN:\n                mLatinIME.openAiScreenScan();\n                break;')
 patch("app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java", '    private void closeEmojiDictionary() {', '    public void onAiTextReplaced() {\n        mWordComposer.reset();\n        mConnection.reloadTextCache();\n        mLatinIME.mHandler.postUpdateSuggestionStrip(InputStyle.NONE);\n    }\n\n    private void closeEmojiDictionary() {')
 
 patch("app/src/main/java/helium314/keyboard/keyboard/KeyboardSwitcher.kt", 'import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView', 'import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView\nimport helium314.keyboard.latin.ai.ui.AiInlinePanelView')
@@ -4856,7 +5241,7 @@ _ssv_methods_new = '''    fun updateVoiceKey() {
     }
 
     private fun isAiBadgeKey(key: ToolbarKey): Boolean =
-        key == ToolbarKey.AI_GRAMMAR || key == ToolbarKey.AI_ASSIST ||
+        key == ToolbarKey.AI_SCAN || key == ToolbarKey.AI_GRAMMAR || key == ToolbarKey.AI_ASSIST ||
             key == ToolbarKey.AI_TONE || key == ToolbarKey.AI_TRANSLATE
 
     private fun isAccentBadgeKey(key: ToolbarKey): Boolean =
@@ -5036,7 +5421,8 @@ _ssv_methods_new = '''    fun updateVoiceKey() {
             pinnedKeys.layoutParams = pinnedLp
         }
     }'''
-_ssv_methods_prev_with_old_div = _ssv_methods_new.replace(
+_ssv_methods_d524 = _ssv_methods_new.replace('key == ToolbarKey.AI_SCAN || ', '')
+_ssv_methods_prev_with_old_div = _ssv_methods_d524.replace(
     '        val widthPx = (1.5f * resources.displayMetrics.density).toInt().coerceAtLeast(2)\n        val lp = LinearLayout.LayoutParams(widthPx, 24.dpToPx(resources))\n        lp.gravity = Gravity.CENTER_VERTICAL\n        val m = 4.dpToPx(resources)\n        lp.setMargins(m, 0, m, 0)\n        divider.layoutParams = lp\n        divider.setBackgroundColor(ColorUtils.setAlphaComponent(colors.get(ColorType.KEY_TEXT), 105))',
     '        val lp = LinearLayout.LayoutParams(1.dpToPx(resources).coerceAtLeast(1), 22.dpToPx(resources))\n        lp.gravity = Gravity.CENTER_VERTICAL\n        val m = 4.dpToPx(resources)\n        lp.setMargins(m, 0, m, 0)\n        divider.layoutParams = lp\n        divider.setBackgroundColor(ColorUtils.setAlphaComponent(colors.get(ColorType.KEY_TEXT), 68))'
 )
@@ -5045,7 +5431,7 @@ _ssv_methods_prev = _ssv_methods_prev_with_old_div.replace(
     '        val hasSuggestions = !suggestedWords.isEmpty() && !isExternalSuggestionVisible'
 )
 patch("app/src/main/java/helium314/keyboard/latin/suggestions/SuggestionStripView.kt",
-    [_ssv_methods_prev_with_old_div, _ssv_methods_prev, _ssv_methods_clean],
+    [_ssv_methods_d524, _ssv_methods_prev_with_old_div, _ssv_methods_prev, _ssv_methods_clean],
     _ssv_methods_new
 )
 
@@ -5828,7 +6214,47 @@ patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
         return mInputLogic != null && mInputLogic.revertAutoCorrection();
     }
 
+    public void openAiScreenScan() {
+        if (mAiSessionManager != null) mAiSessionManager.dismiss();
+        requestHideSelf(0);
+        helium314.keyboard.latin.ai.scan.ScreenScanCaptureCoordinator.launchDelayed(this, 340L, true);
+    }
+
+    private void consumePendingScreenScanInsert() {
+        final String text = helium314.keyboard.latin.ai.scan.ScreenScanStore.consumePendingInsertText();
+        if (text != null && !text.isEmpty() && mInputLogic != null && getCurrentInputConnection() != null) {
+            mInputLogic.mConnection.beginBatchEdit();
+            try {
+                mInputLogic.mConnection.finishComposingText();
+                mInputLogic.mConnection.commitText(text, 1);
+                mInputLogic.onAiTextReplaced();
+            } finally {
+                mInputLogic.mConnection.endBatchEdit();
+            }
+        }
+    }
+
     public void openAiPanel(@NonNull final helium314.keyboard.latin.ai.model.AiActionMode mode) {"""
+)
+patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
+    "        mAiSessionManager = new helium314.keyboard.latin.ai.AiSessionManager(this, () -> mInputLogic.mConnection, () -> { mInputLogic.onAiTextReplaced(); return kotlin.Unit.INSTANCE; }, () -> { setNeutralSuggestionStrip(); return kotlin.Unit.INSTANCE; }, () -> mInputLogic.revertAutoCorrection());\n        mHandler.onCreate();",
+    "        mAiSessionManager = new helium314.keyboard.latin.ai.AiSessionManager(this, () -> mInputLogic.mConnection, () -> { mInputLogic.onAiTextReplaced(); return kotlin.Unit.INSTANCE; }, () -> { setNeutralSuggestionStrip(); return kotlin.Unit.INSTANCE; }, () -> mInputLogic.revertAutoCorrection());\n        helium314.keyboard.latin.ai.scan.ScreenScanFloatingService.syncServiceState(this);\n        mHandler.onCreate();"
+)
+patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
+    "        mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;\n        mRichImm.refreshSubtypeCaches();",
+    "        mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;\n        mRichImm.refreshSubtypeCaches();\n        consumePendingScreenScanInsert();"
+)
+patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
+    "        if (isInputViewShown()) {\n            mKeyboardSwitcher.onWindowShown();",
+    "        if (isInputViewShown()) {\n            consumePendingScreenScanInsert();\n            mKeyboardSwitcher.onWindowShown();"
+)
+patch("app/src/main/java/helium314/keyboard/latin/SystemBroadcastReceiver.java",
+    '        } else if (Intent.ACTION_BOOT_COMPLETED.equals(intentAction)) {\n            Log.i(TAG, "Boot has been completed");\n            toggleAppIcon(context);',
+    '        } else if (Intent.ACTION_BOOT_COMPLETED.equals(intentAction)) {\n            Log.i(TAG, "Boot has been completed");\n            toggleAppIcon(context);\n            helium314.keyboard.latin.ai.scan.ScreenScanFloatingService.syncServiceState(context);'
+)
+patch("app/src/main/java/helium314/keyboard/latin/SystemBroadcastReceiver.java",
+    '        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intentAction)) {\n            Log.i(TAG, "Package has been replaced: " + context.getPackageName());\n            toggleAppIcon(context);',
+    '        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intentAction)) {\n            Log.i(TAG, "Package has been replaced: " + context.getPackageName());\n            toggleAppIcon(context);\n            helium314.keyboard.latin.ai.scan.ScreenScanFloatingService.syncServiceState(context);'
 )
 
 patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
@@ -6209,7 +6635,8 @@ It preserves HeliBoard's lightweight typing engine and deep layout customization
 
 ## Key Enhancements
 
-* **Inline AI Toolbar & Live Streaming Panel:** Access **Translate**, **Grammar**, **Tone**, **AI Assist**, **Voice**, and **Snippets** directly from the keyboard toolbar with real-time SSE token streaming (`Connecting…` → `Generating…`).
+* **Inline AI Toolbar & Live Streaming Panel:** Access **Scan**, **Translate**, **Grammar**, **Tone**, **AI Assist**, **Voice**, and **Snippets** directly from the keyboard toolbar with real-time SSE token streaming (`Connecting…` → `Generating…`).
+* **Smart Screen Scan (Circle to AI, Android 10+):** Capture and resize any screen region—inside any app even when the keyboard is closed (via Floating Edge Bubble, Digital Assistant Home hold, or Quick Settings Tile)—to extract Persian/English text (OCR), translate, ask AI questions, or run Google Lens / AI Web Search.
 * **Curated Modern Themes & Visual Palette Preview:** 9 beautifully balanced themes (Catppuccin Mocha, Catppuccin Latte, Tokyo Night, Nord, Dracula, Solarized Dark, Solarized Light, Soft Light, Soft Dark) with multi-dot palette swatch preview cards in the theme picker dialog.
 * **Ultra-Fast Whisper Voice Dictation:** High-precision speech-to-text powered by Groq Whisper Large-v3-Turbo or local OpenAI-compatible endpoints with full Persian (فارسی) and multilingual voice dictation.
 * **Smart Text Snippets & Solar Hijri Support:** Dynamic text expansion with custom shortcuts and automatic placeholder tags: `{date}`, `{time}`, `{shamsi}` (accurate Gregorian to Solar Hijri calendar converter), and `{clipboard}`.
@@ -6528,10 +6955,1904 @@ Features:
 </ul>
 """)
 
+# Phase 5: Smart Screen Scan (Circle-to-AI) for Android 10+ (API 29+)
+write("app/src/main/res/drawable/ic_ai_scan.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,7V5c0,-1.1 0.9,-2 2,-2h3v2H6v2H4zM15,3h3c1.1,0 2,0.9 2,2v2h-2V5h-3V3zM4,17h2v2h3v2H6c-1.1,0 -2,-0.9 -2,-2v-2zM18,17h2v2c0,1.1 -0.9,2 -2,2h-3v-2h3v-2zM12,7l1.35,3.15L16.5,11.5l-3.15,1.35L12,16l-1.35,-3.15L7.5,11.5l3.15,-1.35L12,7z" />
+</vector>
+""")
+
+write("app/src/main/res/xml/screen_scan_paths.xml", """<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="screen_scan_cache" path="screen_scan/" />
+</paths>
+""")
+
+write("app/src/main/res/xml/ai_voice_interaction_service.xml", """<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="helium314.keyboard.latin.ai.scan.AiAssistSessionService"
+    android:recognitionService="helium314.keyboard.latin.ai.scan.AiAssistRecognitionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false" />
+""")
+
+write("app/src/main/res/xml/screen_scan_accessibility_service.xml", """<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestAccessibilityButton"
+    android:canRequestFilterKeyEvents="false"
+    android:canRetrieveWindowContent="false"
+    android:canTakeScreenshot="true"
+    android:description="@string/ai_scan_accessibility_desc"
+    android:settingsActivity="helium314.keyboard.settings.SettingsActivity"
+    tools:targetApi="r" />
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanFileProvider.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import androidx.core.content.FileProvider
+
+class ScreenScanFileProvider : FileProvider()
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanStore.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import androidx.core.content.edit
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.prefs
+import java.io.File
+import java.io.FileOutputStream
+
+object ScreenScanStore {
+    const val PREF_FLOATING_SCAN = "pref_ai_screen_scan_floating"
+    const val PREF_FLOATING_Y = "pref_ai_screen_scan_floating_y"
+    const val PREF_FLOATING_LEFT = "pref_ai_screen_scan_floating_left"
+    const val CHANNEL_ID = "ai_screen_scan_channel"
+
+    @Volatile
+    private var currentBitmap: Bitmap? = null
+
+    @Volatile
+    var launchedFromKeyboard: Boolean = false
+        private set
+
+    @Volatile
+    private var pendingInsertText: String? = null
+
+    @Synchronized
+    fun setBitmap(bitmap: Bitmap?, fromKeyboard: Boolean) {
+        currentBitmap = bitmap
+        launchedFromKeyboard = fromKeyboard
+    }
+
+    @Synchronized
+    fun getBitmap(): Bitmap? = currentBitmap?.takeIf { !it.isRecycled }
+
+    @Synchronized
+    fun clearBitmap() {
+        currentBitmap = null
+    }
+
+    @JvmStatic
+    @Synchronized
+    fun setPendingInsertText(text: String?) {
+        pendingInsertText = text?.takeIf { it.isNotEmpty() }
+    }
+
+    @JvmStatic
+    @Synchronized
+    fun consumePendingInsertText(): String? {
+        val v = pendingInsertText
+        pendingInsertText = null
+        return v
+    }
+
+    fun isFloatingEnabled(context: Context): Boolean =
+        context.prefs().getBoolean(PREF_FLOATING_SCAN, false)
+
+    fun setFloatingEnabled(context: Context, enabled: Boolean) {
+        context.prefs().edit { putBoolean(PREF_FLOATING_SCAN, enabled) }
+    }
+
+    fun canDrawOverlays(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
+
+    fun saveLastCaptureFallback(context: Context, bitmap: Bitmap) {
+        runCatching {
+            val dir = File(context.cacheDir, "screen_scan").apply { mkdirs() }
+            val file = File(dir, "last_capture.jpg")
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out)
+            }
+        }
+    }
+
+    fun loadLastCaptureFallback(context: Context): Bitmap? = runCatching {
+        val file = File(File(context.cacheDir, "screen_scan"), "last_capture.jpg")
+        if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+    }.getOrNull()
+
+    fun saveCroppedJpegUri(context: Context, bitmap: Bitmap): Uri? = runCatching {
+        val dir = File(context.cacheDir, "screen_scan").apply { mkdirs() }
+        val file = File(dir, "scan_crop_${System.currentTimeMillis()}.jpg")
+        dir.listFiles()?.filter { it.name.startsWith("scan_crop_") && it != file }?.forEach { it.delete() }
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out)
+        }
+        FileProvider.getUriForFile(context, "${context.packageName}.screenscan.fileprovider", file)
+    }.getOrNull()
+
+    fun ensureNotificationChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    context.getString(R.string.ai_scan_notif_channel),
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    setShowBadge(false)
+                    enableLights(false)
+                    enableVibration(false)
+                    setSound(null, null)
+                }
+                nm.createNotificationChannel(channel)
+            }
+        }
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/AiVisionClient.kt", r"""// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.util.Base64
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.ai.security.AiProviderConfig
+import helium314.keyboard.latin.ai.security.AiProviderType
+import helium314.keyboard.latin.ai.security.ByokKeyStore
+import helium314.keyboard.latin.settings.Settings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+
+enum class ScanAction { OCR, TRANSLATE, EXPLAIN, IDENTIFY_FOR_SEARCH }
+
+sealed interface VisionResult {
+    data class Success(val text: String, val providerLabel: String) : VisionResult
+    data class Error(val message: String) : VisionResult
+}
+
+class AiVisionClient {
+    suspend fun analyze(
+        context: Context,
+        croppedBitmap: Bitmap,
+        action: ScanAction,
+        targetLanguage: String = "فارسی",
+        customQuestion: String? = null
+    ): VisionResult = withContext(Dispatchers.IO) {
+        val keyStore = ByokKeyStore(context)
+        val config = resolveVisionConfig(keyStore)
+            ?: return@withContext VisionResult.Error(context.getString(R.string.ai_scan_no_vision_key))
+
+        val isIncognito = Settings.getValues()?.mIncognitoModeEnabled == true
+        val isLocal = config.baseUrl.contains("127.0.0.1") || config.baseUrl.contains("localhost")
+        if (isIncognito && !isLocal) {
+            return@withContext VisionResult.Error("Cloud AI requests are paused while keyboard Incognito mode is active.")
+        }
+
+        val scaled = scaleBitmapIfNeeded(croppedBitmap, maxDimension = 1600)
+        val jpegBytes = ByteArrayOutputStream().use { baos ->
+            scaled.compress(Bitmap.CompressFormat.JPEG, 88, baos)
+            baos.toByteArray()
+        }
+        val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+
+        val (sysPrompt, userPrompt) = buildPrompts(action, targetLanguage, customQuestion)
+        when (config.provider) {
+            AiProviderType.GEMINI -> callGeminiVision(config, sysPrompt, userPrompt, b64)
+            AiProviderType.CUSTOM_OPENAI, AiProviderType.GROQ -> callOpenAiVision(config, sysPrompt, userPrompt, b64)
+        }
+    }
+
+    private fun resolveVisionConfig(keyStore: ByokKeyStore): AiProviderConfig? {
+        val active = keyStore.getConfig()
+        if (active.provider == AiProviderType.GEMINI && active.apiKey.isNotBlank()) return active
+        val gemini = keyStore.getConfig(AiProviderType.GEMINI)
+        if (gemini.apiKey.isNotBlank()) return gemini
+        if (active.provider == AiProviderType.CUSTOM_OPENAI &&
+            (active.apiKey.isNotBlank() || active.baseUrl.contains("127.0.0.1") || active.baseUrl.contains("localhost"))
+        ) {
+            return active
+        }
+        return null
+    }
+
+    private fun scaleBitmapIfNeeded(src: Bitmap, maxDimension: Int): Bitmap {
+        val maxSide = maxOf(src.width, src.height)
+        if (maxSide <= maxDimension || maxSide <= 0) return src
+        val ratio = maxDimension.toFloat() / maxSide.toFloat()
+        val w = (src.width * ratio).toInt().coerceAtLeast(16)
+        val h = (src.height * ratio).toInt().coerceAtLeast(16)
+        return Bitmap.createScaledBitmap(src, w, h, true)
+    }
+
+    private fun buildPrompts(action: ScanAction, targetLanguage: String, customQuestion: String?): Pair<String, String> {
+        val sys = "You are a precise multimodal screen-reading AI assistant. Never invent text not visible in the image. Preserve Persian/Farsi ZWNJ half-spaces and punctuation accurately."
+        val usr = when (action) {
+            ScanAction.OCR ->
+                "Extract all visible text from this cropped screen image accurately (supporting Persian/Farsi RTL, Arabic, and English). Preserve line breaks and clean formatting. Output ONLY the extracted text without markdown code blocks or commentary."
+            ScanAction.TRANSLATE ->
+                "Read all visible text inside this cropped screen image and translate it naturally and accurately into $targetLanguage. Output ONLY the translated text in plain text without commentary or quotes."
+            ScanAction.EXPLAIN -> {
+                val q = customQuestion?.trim().orEmpty()
+                if (q.isNotEmpty()) {
+                    "Answer the user's question directly and clearly based on this cropped screen image. Question: $q"
+                } else {
+                    "Analyze this cropped screen area (text, UI, photo, product, chart, or message) and explain clearly what it shows or means. Answer in Persian if the image contains Persian or Arabic text, or give a concise helpful explanation."
+                }
+            }
+            ScanAction.IDENTIFY_FOR_SEARCH ->
+                "Identify the primary object, product name, brand, person, landmark, or core phrase shown in this image as a concise 2-to-7-word web search query. Output ONLY the search query."
+        }
+        return sys to usr
+    }
+
+    private fun callGeminiVision(config: AiProviderConfig, sysPrompt: String, userPrompt: String, base64Jpeg: String): VisionResult {
+        val cleanModel = config.model.trim().removePrefix("models/")
+        val endpoint = "${config.baseUrl.trimEnd('/')}/models/$cleanModel:generateContent"
+        val body = JSONObject().apply {
+            put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sysPrompt))))
+            put("contents", JSONArray().put(
+                JSONObject()
+                    .put("role", "user")
+                    .put("parts", JSONArray()
+                        .put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg").put("data", base64Jpeg)))
+                        .put(JSONObject().put("text", userPrompt))
+                    )
+            ))
+            put("generationConfig", JSONObject().put("temperature", 0.2))
+        }
+        return postJson(
+            endpoint = endpoint,
+            payload = body.toString(),
+            headers = mapOf("x-goog-api-key" to config.apiKey),
+            providerLabel = "Gemini Vision"
+        ) { resp ->
+            val root = JSONObject(resp)
+            val candidates = root.optJSONArray("candidates") ?: return@postJson null
+            if (candidates.length() == 0) return@postJson null
+            val parts = candidates.getJSONObject(0).optJSONObject("content")?.optJSONArray("parts") ?: return@postJson null
+            buildString {
+                for (i in 0 until parts.length()) {
+                    append(parts.getJSONObject(i).optString("text", ""))
+                }
+            }.trim().ifEmpty { null }
+        }
+    }
+
+    private fun callOpenAiVision(config: AiProviderConfig, sysPrompt: String, userPrompt: String, base64Jpeg: String): VisionResult {
+        val endpoint = "${config.baseUrl.trimEnd('/')}/chat/completions"
+        val userContent = JSONArray()
+            .put(JSONObject().put("type", "text").put("text", userPrompt))
+            .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64,$base64Jpeg")))
+        val messages = JSONArray()
+            .put(JSONObject().put("role", "system").put("content", sysPrompt))
+            .put(JSONObject().put("role", "user").put("content", userContent))
+        val body = JSONObject().apply {
+            put("model", config.model)
+            put("messages", messages)
+            put("temperature", 0.2)
+        }
+        val headers = buildMap {
+            if (config.apiKey.isNotBlank()) put("Authorization", "Bearer ${config.apiKey}")
+        }
+        return postJson(
+            endpoint = endpoint,
+            payload = body.toString(),
+            headers = headers,
+            providerLabel = "Vision AI"
+        ) { resp ->
+            val choices = JSONObject(resp).optJSONArray("choices") ?: return@postJson null
+            if (choices.length() == 0) return@postJson null
+            choices.getJSONObject(0).optJSONObject("message")?.optString("content", "")?.trim()?.ifEmpty { null }
+        }
+    }
+
+    private fun postJson(
+        endpoint: String,
+        payload: String,
+        headers: Map<String, String>,
+        providerLabel: String,
+        extractText: (String) -> String?
+    ): VisionResult {
+        val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15_000
+            readTimeout = 45_000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+            headers.forEach { (k, v) -> setRequestProperty(k, v) }
+        }
+        return try {
+            conn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) {
+                val msg = runCatching { JSONObject(body).optJSONObject("error")?.optString("message") }.getOrNull()
+                    ?.takeIf { it.isNotBlank() } ?: "HTTP $code: ${body.take(180)}"
+                VisionResult.Error(msg)
+            } else {
+                val out = extractText(body)
+                if (out != null) VisionResult.Success(out, providerLabel)
+                else VisionResult.Error("Empty response from AI vision provider.")
+            }
+        } catch (e: Exception) {
+            VisionResult.Error(e.localizedMessage ?: "Network error during image analysis.")
+        } finally {
+            conn.disconnect()
+        }
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/VisualSearchHelper.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import helium314.keyboard.latin.R
+
+object VisualSearchHelper {
+    private val LENS_PACKAGES = listOf("com.google.ar.lens", "com.google.android.googlequicksearchbox")
+
+    fun openLensDirectly(context: Context, croppedBitmap: Bitmap): Boolean {
+        val uri = ScreenScanStore.saveCroppedJpegUri(context, croppedBitmap) ?: return false
+        val baseIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/jpeg"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri("scan_crop", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val pm = context.packageManager
+        for (pkg in LENS_PACKAGES) {
+            val targeted = Intent(baseIntent).setPackage(pkg)
+            if (pm.resolveActivity(targeted, 0) != null) {
+                val ok = runCatching { context.startActivity(targeted) }.isSuccess
+                if (ok) return true
+            }
+        }
+        return false
+    }
+
+    fun openLensOrImageShare(context: Context, croppedBitmap: Bitmap): Boolean {
+        if (openLensDirectly(context, croppedBitmap)) return true
+        val uri = ScreenScanStore.saveCroppedJpegUri(context, croppedBitmap) ?: return false
+        val baseIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/jpeg"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri("scan_crop", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (context.packageManager.resolveActivity(baseIntent, 0) != null) {
+            val chooser = Intent.createChooser(baseIntent, context.getString(R.string.ai_scan_share_lens))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            return runCatching { context.startActivity(chooser) }.isSuccess
+        }
+        return false
+    }
+
+    fun openGoogleWebSearch(context: Context, query: String): Boolean {
+        val clean = query.trim()
+        if (clean.isEmpty()) return false
+        val url = "https://www.google.com/search?q=${Uri.encode(clean)}"
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { context.startActivity(intent) }.isSuccess
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenCaptureService.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.app.Activity
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.ImageReader
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.util.DisplayMetrics
+import android.view.Display
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.core.app.NotificationCompat
+import helium314.keyboard.latin.R
+import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicBoolean
+
+class ScreenCaptureService : Service() {
+    private val handler = Handler(Looper.getMainLooper())
+    private val captured = AtomicBoolean(false)
+    private var mediaProjection: MediaProjection? = null
+    private var virtualDisplay: VirtualDisplay? = null
+    private var imageReader: ImageReader? = null
+    private var projectionCallback: MediaProjection.Callback? = null
+
+    private val timeoutRunnable = Runnable {
+        if (captured.compareAndSet(false, true)) {
+            cleanupProjection()
+            ScreenScanFloatingService.notifyCaptureFinished(this)
+            Toast.makeText(this, R.string.ai_scan_capture_failed, Toast.LENGTH_SHORT).show()
+            finishService()
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        ScreenScanStore.ensureNotificationChannel(this)
+        val notification = NotificationCompat.Builder(this, ScreenScanStore.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_ai_scan)
+            .setContentTitle(getString(R.string.ai_scan))
+            .setContentText(getString(R.string.ai_scan_notif_capturing))
+            .setOngoing(true)
+            .setSilent(true)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        } else {
+            startForeground(NOTIF_ID, notification)
+        }
+
+        val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED) ?: Activity.RESULT_CANCELED
+        val resultData: Intent? = if (intent == null) null else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra(EXTRA_RESULT_DATA)
+        }
+        val fromKeyboard = intent?.getBooleanExtra(EXTRA_FROM_KEYBOARD, false) == true
+
+        if (resultCode != Activity.RESULT_OK || resultData == null) {
+            ScreenScanFloatingService.notifyCaptureFinished(this)
+            finishService()
+            return START_NOT_STICKY
+        }
+
+        captured.set(false)
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed(timeoutRunnable, 3_500L)
+        // Delay slightly so Android 10 permission dialog fades away completely
+        handler.postDelayed({
+            beginCapture(resultCode, resultData, fromKeyboard)
+        }, 280L)
+
+        return START_NOT_STICKY
+    }
+
+    private fun beginCapture(resultCode: Int, resultData: Intent, fromKeyboard: Boolean) {
+        val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
+        val projection = mpm?.getMediaProjection(resultCode, resultData)
+        if (projection == null) {
+            timeoutRunnable.run()
+            return
+        }
+        mediaProjection = projection
+        val (width, height, densityDpi) = resolveScreenMetrics()
+        val cb = object : MediaProjection.Callback() {
+            override fun onStop() {
+                cleanupProjection()
+            }
+        }
+        projectionCallback = cb
+        projection.registerCallback(cb, handler)
+
+        val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+        imageReader = reader
+        reader.setOnImageAvailableListener({ imgReader ->
+            if (!captured.compareAndSet(false, true)) {
+                runCatching { imgReader.acquireLatestImage()?.close() }
+                return@setOnImageAvailableListener
+            }
+            handler.removeCallbacks(timeoutRunnable)
+            val bitmap = runCatching {
+                val image = imgReader.acquireLatestImage() ?: return@runCatching null
+                try {
+                    val plane = image.planes[0]
+                    val buffer = plane.buffer
+                    val pixelStride = plane.pixelStride
+                    val rowStride = plane.rowStride
+                    val tightStride = width * pixelStride
+                    val outBmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                    if (rowStride == tightStride && buffer.remaining() >= tightStride * height) {
+                        outBmp.copyPixelsFromBuffer(buffer)
+                    } else {
+                        val tightlyPacked = ByteArray(tightStride * height)
+                        val rowBuf = ByteArray(rowStride)
+                        for (row in 0 until height) {
+                            val rem = buffer.remaining()
+                            if (rem <= 0) break
+                            val toRead = minOf(rowStride, rem)
+                            buffer.get(rowBuf, 0, toRead)
+                            val copyLen = minOf(tightStride, toRead)
+                            System.arraycopy(rowBuf, 0, tightlyPacked, row * tightStride, copyLen)
+                        }
+                        outBmp.copyPixelsFromBuffer(ByteBuffer.wrap(tightlyPacked))
+                    }
+                    outBmp
+                } finally {
+                    image.close()
+                }
+            }.getOrNull()
+
+            cleanupProjection()
+            if (bitmap != null) {
+                ScreenScanStore.setBitmap(bitmap, fromKeyboard)
+                ScreenScanStore.saveLastCaptureFallback(this, bitmap)
+                val overlayIntent = Intent(this, ScreenScanOverlayActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                }
+                startActivity(overlayIntent)
+            } else {
+                ScreenScanFloatingService.notifyCaptureFinished(this)
+                Toast.makeText(this, R.string.ai_scan_capture_failed, Toast.LENGTH_SHORT).show()
+            }
+            finishService()
+        }, handler)
+
+        virtualDisplay = projection.createVirtualDisplay(
+            "HeliBoardAiScreenScan",
+            width,
+            height,
+            densityDpi,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            reader.surface,
+            null,
+            handler
+        )
+    }
+
+    private fun resolveScreenMetrics(): Triple<Int, Int, Int> {
+        val density = resources.configuration.densityDpi.coerceAtLeast(160)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val bounds = wm.maximumWindowMetrics.bounds
+            return Triple(bounds.width().coerceAtLeast(100), bounds.height().coerceAtLeast(100), density)
+        }
+        val metrics = DisplayMetrics()
+        val dm = getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+        val display = dm?.getDisplay(Display.DEFAULT_DISPLAY)
+        @Suppress("DEPRECATION")
+        display?.getRealMetrics(metrics)
+        val w = if (metrics.widthPixels > 0) metrics.widthPixels else resources.displayMetrics.widthPixels
+        val h = if (metrics.heightPixels > 0) metrics.heightPixels else resources.displayMetrics.heightPixels
+        val d = if (metrics.densityDpi > 0) metrics.densityDpi else density
+        return Triple(w, h, d)
+    }
+
+    private fun cleanupProjection() {
+        runCatching { virtualDisplay?.release() }
+        virtualDisplay = null
+        runCatching { imageReader?.setOnImageAvailableListener(null, null) }
+        runCatching { imageReader?.close() }
+        imageReader = null
+        val cb = projectionCallback
+        projectionCallback = null
+        if (cb != null) runCatching { mediaProjection?.unregisterCallback(cb) }
+        runCatching { mediaProjection?.stop() }
+        mediaProjection = null
+    }
+
+    private fun finishService() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        cleanupProjection()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_RESULT_CODE = "result_code"
+        const val EXTRA_RESULT_DATA = "result_data"
+        const val EXTRA_FROM_KEYBOARD = "from_keyboard"
+        private const val NOTIF_ID = 43011
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenCapturePermissionActivity.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.Bundle
+import androidx.core.content.ContextCompat
+
+class ScreenCapturePermissionActivity : Activity() {
+    private var fromKeyboard = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        fromKeyboard = intent?.getBooleanExtra(EXTRA_FROM_KEYBOARD, false) == true
+        val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
+        if (mpm == null) {
+            ScreenScanFloatingService.notifyCaptureFinished(this)
+            finish()
+            return
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(mpm.createScreenCaptureIntent(), REQ_CAPTURE)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_CAPTURE && resultCode == RESULT_OK && data != null) {
+            val svcIntent = Intent(this, ScreenCaptureService::class.java).apply {
+                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+                putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
+                putExtra(ScreenCaptureService.EXTRA_FROM_KEYBOARD, fromKeyboard)
+            }
+            ContextCompat.startForegroundService(this, svcIntent)
+        } else {
+            ScreenScanFloatingService.notifyCaptureFinished(this)
+        }
+        finish()
+        disableTransition()
+    }
+
+    private fun disableTransition() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+    }
+
+    companion object {
+        const val EXTRA_FROM_KEYBOARD = "from_keyboard"
+        private const val REQ_CAPTURE = 43012
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanAccessibilityService.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.accessibilityservice.AccessibilityButtonController
+import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Build
+import android.view.Display
+import android.view.accessibility.AccessibilityEvent
+import androidx.annotation.RequiresApi
+
+class ScreenScanAccessibilityService : AccessibilityService() {
+    private var buttonCallback: AccessibilityButtonController.AccessibilityButtonCallback? = null
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            registerAccessibilityButton()
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun registerAccessibilityButton() {
+        val cb = object : AccessibilityButtonController.AccessibilityButtonCallback() {
+            override fun onClicked(controller: AccessibilityButtonController) {
+                ScreenScanCaptureCoordinator.startCapture(this@ScreenScanAccessibilityService, fromKeyboard = false)
+            }
+        }
+        buttonCallback = cb
+        runCatching { accessibilityButtonController.registerAccessibilityButtonCallback(cb) }
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onInterrupt() = Unit
+
+    override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            buttonCallback?.let { runCatching { accessibilityButtonController.unregisterAccessibilityButtonCallback(it) } }
+        }
+        buttonCallback = null
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun captureApi30(fromKeyboard: Boolean, onDone: (Boolean) -> Unit) {
+        takeScreenshot(
+            Display.DEFAULT_DISPLAY,
+            mainExecutor,
+            object : TakeScreenshotCallback {
+                override fun onSuccess(screenshot: ScreenshotResult) {
+                    val hb = screenshot.hardwareBuffer
+                    val wrapped = Bitmap.wrapHardwareBuffer(hb, screenshot.colorSpace)
+                    val copy = wrapped?.copy(Bitmap.Config.ARGB_8888, false)
+                    wrapped?.recycle()
+                    hb.close()
+                    if (copy != null) {
+                        ScreenScanStore.setBitmap(copy, fromKeyboard)
+                        ScreenScanStore.saveLastCaptureFallback(this@ScreenScanAccessibilityService, copy)
+                        startActivity(Intent(this@ScreenScanAccessibilityService, ScreenScanOverlayActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                        })
+                        onDone(true)
+                    } else {
+                        onDone(false)
+                    }
+                }
+
+                override fun onFailure(errorCode: Int) {
+                    onDone(false)
+                }
+            }
+        )
+    }
+
+    companion object {
+        @Volatile
+        private var instance: ScreenScanAccessibilityService? = null
+
+        fun isAvailable(): Boolean = instance != null
+
+        fun tryCapture(fromKeyboard: Boolean, onFallback: () -> Unit): Boolean {
+            val svc = instance ?: return false
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+            svc.captureApi30(fromKeyboard) { success ->
+                if (!success) onFallback()
+            }
+            return true
+        }
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanCaptureCoordinator.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+
+object ScreenScanCaptureCoordinator {
+    @JvmStatic
+    fun startCapture(context: Context, fromKeyboard: Boolean) {
+        val appCtx = context.applicationContext
+        ScreenScanFloatingService.notifyCaptureStarted()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && ScreenScanAccessibilityService.isAvailable()) {
+            val started = ScreenScanAccessibilityService.tryCapture(fromKeyboard) {
+                launchMediaProjection(appCtx, fromKeyboard)
+            }
+            if (started) return
+        }
+        launchMediaProjection(appCtx, fromKeyboard)
+    }
+
+    @JvmStatic
+    fun launchDelayed(context: Context, delayMs: Long, fromKeyboard: Boolean) {
+        ScreenScanFloatingService.notifyCaptureStarted()
+        val intent = Intent(context, ScreenScanTrampolineActivity::class.java).apply {
+            putExtra(ScreenScanTrampolineActivity.EXTRA_DELAY_MS, delayMs)
+            putExtra(ScreenScanTrampolineActivity.EXTRA_FROM_KEYBOARD, fromKeyboard)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        }
+        context.startActivity(intent)
+    }
+
+    private fun launchMediaProjection(context: Context, fromKeyboard: Boolean) {
+        val intent = Intent(context, ScreenCapturePermissionActivity::class.java).apply {
+            putExtra(ScreenCapturePermissionActivity.EXTRA_FROM_KEYBOARD, fromKeyboard)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        }
+        context.startActivity(intent)
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanTrampolineActivity.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+
+class ScreenScanTrampolineActivity : Activity() {
+    private val handler = Handler(Looper.getMainLooper())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val isAssist = intent?.action == Intent.ACTION_ASSIST
+        val delayMs = intent?.getLongExtra(EXTRA_DELAY_MS, if (isAssist) 120L else 360L) ?: 360L
+        val fromKeyboard = intent?.getBooleanExtra(EXTRA_FROM_KEYBOARD, false) == true
+        handler.postDelayed({
+            ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard)
+            finish()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+            } else {
+                @Suppress("DEPRECATION")
+                overridePendingTransition(0, 0)
+            }
+        }, delayMs.coerceIn(0L, 1200L))
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_DELAY_MS = "delay_ms"
+        const val EXTRA_FROM_KEYBOARD = "from_keyboard"
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/AiAssistInteractionService.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.service.voice.VoiceInteractionService
+import android.service.voice.VoiceInteractionSession
+import android.service.voice.VoiceInteractionSessionService
+import android.speech.RecognitionService
+import android.speech.SpeechRecognizer
+import android.view.View
+
+class AiAssistInteractionService : VoiceInteractionService()
+
+class AiAssistSessionService : VoiceInteractionSessionService() {
+    override fun onNewSession(args: Bundle?): VoiceInteractionSession = AiAssistSession(this)
+}
+
+class AiAssistRecognitionService : RecognitionService() {
+    override fun onStartListening(recognizerIntent: Intent?, listener: Callback?) {
+        listener?.error(SpeechRecognizer.ERROR_CLIENT)
+    }
+
+    override fun onCancel(listener: Callback?) = Unit
+    override fun onStopListening(listener: Callback?) = Unit
+}
+
+class AiAssistSession(context: android.content.Context) : VoiceInteractionSession(context) {
+    private val handler = Handler(Looper.getMainLooper())
+    private var handledScreenshot = false
+
+    private val fallbackRunnable = Runnable {
+        if (!handledScreenshot) {
+            handledScreenshot = true
+            ScreenScanCaptureCoordinator.startCapture(context.applicationContext, fromKeyboard = false)
+            finish()
+        }
+    }
+
+    override fun onPrepareShow(args: Bundle?, showFlags: Int) {
+        super.onPrepareShow(args, showFlags)
+        setUiEnabled(false)
+    }
+
+    override fun onCreateContentView(): View = View(context)
+
+    override fun onShow(args: Bundle?, showFlags: Int) {
+        super.onShow(args, showFlags)
+        handledScreenshot = false
+        ScreenScanFloatingService.notifyCaptureStarted()
+        handler.removeCallbacks(fallbackRunnable)
+        handler.postDelayed(fallbackRunnable, 700L)
+    }
+
+    override fun onHandleScreenshot(screenshot: Bitmap?) {
+        handler.removeCallbacks(fallbackRunnable)
+        if (handledScreenshot) return
+        handledScreenshot = true
+
+        val copy = screenshot?.copy(Bitmap.Config.ARGB_8888, false)
+        if (copy != null) {
+            ScreenScanStore.setBitmap(copy, fromKeyboard = false)
+            ScreenScanStore.saveLastCaptureFallback(context, copy)
+            val intent = Intent(context, ScreenScanOverlayActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                runCatching { startAssistantActivity(intent) }.onFailure { context.startActivity(intent) }
+            } else {
+                context.startActivity(intent)
+            }
+        } else {
+            ScreenScanCaptureCoordinator.startCapture(context.applicationContext, fromKeyboard = false)
+        }
+        finish()
+    }
+
+    override fun onHide() {
+        handler.removeCallbacks(fallbackRunnable)
+        super.onHide()
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanTileService.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.app.PendingIntent
+import android.content.Intent
+import android.os.Build
+import android.service.quicksettings.Tile
+import android.service.quicksettings.TileService
+import androidx.annotation.RequiresApi
+
+@RequiresApi(Build.VERSION_CODES.N)
+class ScreenScanTileService : TileService() {
+    override fun onStartListening() {
+        super.onStartListening()
+        qsTile?.let { tile ->
+            tile.state = Tile.STATE_INACTIVE
+            tile.updateTile()
+        }
+    }
+
+    override fun onClick() {
+        super.onClick()
+        ScreenScanFloatingService.notifyCaptureStarted()
+        val intent = Intent(this, ScreenScanTrampolineActivity::class.java).apply {
+            putExtra(ScreenScanTrampolineActivity.EXTRA_DELAY_MS, 440L)
+            putExtra(ScreenScanTrampolineActivity.EXTRA_FROM_KEYBOARD, false)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val pi = PendingIntent.getActivity(
+                this,
+                1001,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            startActivityAndCollapse(pi)
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanFloatingService.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import android.widget.ImageView
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.prefs
+import kotlin.math.abs
+
+class ScreenScanFloatingService : Service() {
+    private var windowManager: WindowManager? = null
+    private var bubbleView: ImageView? = null
+    private var layoutParams: WindowManager.LayoutParams? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        activeInstance = this
+        startAsForeground()
+        if (ScreenScanStore.canDrawOverlays(this)) {
+            createBubble()
+        } else {
+            stopSelf()
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!ScreenScanStore.isFloatingEnabled(this) || !ScreenScanStore.canDrawOverlays(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        startAsForeground()
+        if (bubbleView == null) createBubble()
+        return START_STICKY
+    }
+
+    private fun startAsForeground() {
+        ScreenScanStore.ensureNotificationChannel(this)
+        val notification = NotificationCompat.Builder(this, ScreenScanStore.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_ai_scan)
+            .setContentTitle(getString(R.string.ai_scan))
+            .setContentText(getString(R.string.ai_scan_notif_floating))
+            .setOngoing(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIF_ID, notification)
+        }
+    }
+
+    private fun createBubble() {
+        val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
+        windowManager = wm
+        val density = resources.displayMetrics.density
+        val sizePx = (46 * density).toInt()
+        val prefs = prefs()
+        val screenW = resources.displayMetrics.widthPixels
+        val defaultY = (resources.displayMetrics.heightPixels * 0.42f).toInt()
+        val savedLeft = prefs.getBoolean(ScreenScanStore.PREF_FLOATING_LEFT, false)
+        val savedY = prefs.getInt(ScreenScanStore.PREF_FLOATING_Y, defaultY)
+
+        val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            @Suppress("DEPRECATION")
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
+        val lp = WindowManager.LayoutParams(
+            sizePx,
+            sizePx,
+            windowType,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = if (savedLeft) (6 * density).toInt() else (screenW - sizePx - (6 * density).toInt())
+            y = savedY
+        }
+        layoutParams = lp
+
+        val view = ImageView(this).apply {
+            setImageResource(R.drawable.ic_ai_scan)
+            setColorFilter(Color.WHITE)
+            val pad = (11 * density).toInt()
+            setPadding(pad, pad, pad, pad)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(215, 76, 62, 168))
+                setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.argb(170, 255, 255, 255))
+            }
+            elevation = 8f * density
+            contentDescription = getString(R.string.ai_scan)
+        }
+
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var startX = 0
+        var startY = 0
+        var downRawX = 0f
+        var downRawY = 0f
+        var moved = false
+
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = lp.x
+                    startY = lp.y
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    moved = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downRawX
+                    val dy = event.rawY - downRawY
+                    if (!moved && (abs(dx) > touchSlop || abs(dy) > touchSlop)) {
+                        moved = true
+                    }
+                    if (moved) {
+                        val curW = resources.displayMetrics.widthPixels
+                        val curH = resources.displayMetrics.heightPixels
+                        lp.x = (startX + dx.toInt()).coerceIn(0, (curW - sizePx).coerceAtLeast(0))
+                        lp.y = (startY + dy.toInt()).coerceIn((32 * density).toInt(), (curH - sizePx - (48 * density).toInt()).coerceAtLeast(0))
+                        runCatching { wm.updateViewLayout(v, lp) }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (moved) {
+                        val curW = resources.displayMetrics.widthPixels
+                        val snapLeft = lp.x + sizePx / 2 < curW / 2
+                        lp.x = if (snapLeft) (6 * density).toInt() else (curW - sizePx - (6 * density).toInt())
+                        runCatching { wm.updateViewLayout(v, lp) }
+                        prefs.edit {
+                            putBoolean(ScreenScanStore.PREF_FLOATING_LEFT, snapLeft)
+                            putInt(ScreenScanStore.PREF_FLOATING_Y, lp.y)
+                        }
+                    } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        v.visibility = View.GONE
+                        handler.postDelayed({
+                            ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
+                        }, 90L)
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+
+        bubbleView = view
+        runCatching { wm.addView(view, lp) }
+    }
+
+    private fun setBubbleVisible(visible: Boolean) {
+        handler.post {
+            bubbleView?.visibility = if (visible) View.VISIBLE else View.GONE
+        }
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        bubbleView?.let { v -> runCatching { windowManager?.removeViewImmediate(v) } }
+        bubbleView = null
+        if (activeInstance === this) activeInstance = null
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val NOTIF_ID = 43013
+
+        @Volatile
+        private var activeInstance: ScreenScanFloatingService? = null
+
+        @JvmStatic
+        fun syncServiceState(context: Context) {
+            val appCtx = context.applicationContext
+            val enabled = ScreenScanStore.isFloatingEnabled(appCtx) && ScreenScanStore.canDrawOverlays(appCtx)
+            if (enabled) {
+                runCatching {
+                    ContextCompat.startForegroundService(appCtx, Intent(appCtx, ScreenScanFloatingService::class.java))
+                }
+            } else {
+                runCatching { appCtx.stopService(Intent(appCtx, ScreenScanFloatingService::class.java)) }
+            }
+        }
+
+        fun notifyCaptureStarted() {
+            activeInstance?.setBubbleVisible(false)
+        }
+
+        fun notifyCaptureFinished(context: Context) {
+            if (activeInstance != null) {
+                activeInstance?.setBubbleVisible(true)
+            } else if (ScreenScanStore.isFloatingEnabled(context) && ScreenScanStore.canDrawOverlays(context)) {
+                syncServiceState(context)
+            }
+        }
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanOverlayActivity.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.SettingsDestination
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+private enum class DragMode {
+    NONE, MOVE, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, LEFT, RIGHT, TOP, BOTTOM, DRAW_NEW
+}
+
+private data class CropBox(val left: Float, val top: Float, val right: Float, val bottom: Float)
+
+class ScreenScanOverlayActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = AndroidColor.TRANSPARENT
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = AndroidColor.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+
+        val bitmap = ScreenScanStore.getBitmap() ?: ScreenScanStore.loadLastCaptureFallback(this)
+        if (bitmap == null) {
+            Toast.makeText(this, R.string.ai_scan_capture_failed, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        val fromKeyboard = ScreenScanStore.launchedFromKeyboard
+
+        setContent {
+            Theme {
+                ScreenScanOverlayContent(
+                    bitmap = bitmap,
+                    fromKeyboard = fromKeyboard,
+                    onClose = { finish() },
+                    onOpenSettings = {
+                        SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
+                        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        finish()
+                    }
+                )
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        ScreenScanStore.clearBitmap()
+        ScreenScanFloatingService.notifyCaptureFinished(this)
+        super.onDestroy()
+    }
+}
+
+@Composable
+private fun ScreenScanOverlayContent(
+    bitmap: Bitmap,
+    fromKeyboard: Boolean,
+    onClose: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val visionClient = remember { AiVisionClient() }
+    val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+
+    var cropBox by remember { mutableStateOf(CropBox(0.10f, 0.28f, 0.90f, 0.56f)) }
+    var targetLanguage by remember { mutableStateOf("فارسی") }
+    var customQuestion by remember { mutableStateOf("") }
+    var showQuestionInput by remember { mutableStateOf(false) }
+
+    var isLoading by remember { mutableStateOf(false) }
+    var resultText by remember { mutableStateOf<String?>(null) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+    var providerLabel by remember { mutableStateOf<String?>(null) }
+    var lastAction by remember { mutableStateOf<ScanAction?>(null) }
+    var lastSearchQuery by remember { mutableStateOf<String?>(null) }
+    var croppedPreview by remember { mutableStateOf<Bitmap?>(null) }
+
+    fun cropSelectedBitmap(): Bitmap {
+        val x = (cropBox.left * bitmap.width).roundToInt().coerceIn(0, (bitmap.width - 2).coerceAtLeast(0))
+        val y = (cropBox.top * bitmap.height).roundToInt().coerceIn(0, (bitmap.height - 2).coerceAtLeast(0))
+        val w = ((cropBox.right - cropBox.left) * bitmap.width).roundToInt().coerceIn(2, (bitmap.width - x).coerceAtLeast(2))
+        val h = ((cropBox.bottom - cropBox.top) * bitmap.height).roundToInt().coerceIn(2, (bitmap.height - y).coerceAtLeast(2))
+        return Bitmap.createBitmap(bitmap, x, y, w, h)
+    }
+
+    fun runVision(action: ScanAction, questionOverride: String? = null) {
+        val cropped = cropSelectedBitmap()
+        croppedPreview = cropped
+        lastAction = action
+        lastSearchQuery = null
+        errorText = null
+        resultText = null
+        isLoading = true
+        scope.launch {
+            val res = visionClient.analyze(context, cropped, action, targetLanguage, questionOverride)
+            isLoading = false
+            when (res) {
+                is VisionResult.Success -> {
+                    resultText = res.text
+                    providerLabel = res.providerLabel
+                    if (action == ScanAction.IDENTIFY_FOR_SEARCH) {
+                        lastSearchQuery = res.text
+                        VisualSearchHelper.openGoogleWebSearch(context, res.text)
+                    }
+                }
+                is VisionResult.Error -> {
+                    errorText = res.message
+                }
+            }
+        }
+    }
+
+    fun triggerVisualSearch() {
+        val cropped = cropSelectedBitmap()
+        croppedPreview = cropped
+        if (VisualSearchHelper.openLensDirectly(context, cropped)) {
+            return
+        }
+        Toast.makeText(context, R.string.ai_scan_lens_unavailable, Toast.LENGTH_SHORT).show()
+        runVision(ScanAction.IDENTIFY_FOR_SEARCH)
+    }
+
+    fun copyToClipboard(text: String) {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        cm?.setPrimaryClip(ClipData.newPlainText("HeliBoard AI Scan", text))
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val canvasWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+            val canvasHeightPx = with(density) { maxHeight.toPx() }.coerceAtLeast(1f)
+            val hitRadiusPx = with(density) { 26.dp.toPx() }
+            val minBoxPx = with(density) { 44.dp.toPx() }
+
+            var activeDrag by remember { mutableStateOf(DragMode.NONE) }
+            var drawAnchor by remember { mutableStateOf(Offset.Zero) }
+            var savedBoxBeforeNew by remember { mutableStateOf(cropBox) }
+
+            Image(
+                bitmap = imageBitmap,
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(resultText, isLoading, errorText) {
+                        detectDragGestures(
+                            onDragStart = { pos ->
+                                if (isLoading || resultText != null || errorText != null) {
+                                    activeDrag = DragMode.NONE
+                                    return@detectDragGestures
+                                }
+                                val l = cropBox.left * canvasWidthPx
+                                val t = cropBox.top * canvasHeightPx
+                                val r = cropBox.right * canvasWidthPx
+                                val b = cropBox.bottom * canvasHeightPx
+
+                                fun near(a: Offset, x: Float, y: Float) =
+                                    abs(a.x - x) <= hitRadiusPx && abs(a.y - y) <= hitRadiusPx
+
+                                activeDrag = when {
+                                    near(pos, l, t) -> DragMode.TOP_LEFT
+                                    near(pos, r, t) -> DragMode.TOP_RIGHT
+                                    near(pos, l, b) -> DragMode.BOTTOM_LEFT
+                                    near(pos, r, b) -> DragMode.BOTTOM_RIGHT
+                                    abs(pos.x - l) <= hitRadiusPx && pos.y in (t - hitRadiusPx)..(b + hitRadiusPx) -> DragMode.LEFT
+                                    abs(pos.x - r) <= hitRadiusPx && pos.y in (t - hitRadiusPx)..(b + hitRadiusPx) -> DragMode.RIGHT
+                                    abs(pos.y - t) <= hitRadiusPx && pos.x in (l - hitRadiusPx)..(r + hitRadiusPx) -> DragMode.TOP
+                                    abs(pos.y - b) <= hitRadiusPx && pos.x in (l - hitRadiusPx)..(r + hitRadiusPx) -> DragMode.BOTTOM
+                                    pos.x in l..r && pos.y in t..b -> DragMode.MOVE
+                                    else -> {
+                                        savedBoxBeforeNew = cropBox
+                                        drawAnchor = pos
+                                        DragMode.DRAW_NEW
+                                    }
+                                }
+                            },
+                            onDragEnd = {
+                                if (activeDrag == DragMode.DRAW_NEW) {
+                                    val wPx = (cropBox.right - cropBox.left) * canvasWidthPx
+                                    val hPx = (cropBox.bottom - cropBox.top) * canvasHeightPx
+                                    if (wPx < minBoxPx || hPx < minBoxPx) {
+                                        cropBox = savedBoxBeforeNew
+                                    }
+                                }
+                                activeDrag = DragMode.NONE
+                            },
+                            onDragCancel = {
+                                activeDrag = DragMode.NONE
+                            },
+                            onDrag = { change, dragAmount ->
+                                if (activeDrag == DragMode.NONE) return@detectDragGestures
+                                change.consume()
+                                val minW = (minBoxPx / canvasWidthPx).coerceAtMost(0.4f)
+                                val minH = (minBoxPx / canvasHeightPx).coerceAtMost(0.4f)
+                                val dx = dragAmount.x / canvasWidthPx
+                                val dy = dragAmount.y / canvasHeightPx
+
+                                cropBox = when (activeDrag) {
+                                    DragMode.MOVE -> {
+                                        val w = cropBox.right - cropBox.left
+                                        val h = cropBox.bottom - cropBox.top
+                                        val nl = (cropBox.left + dx).coerceIn(0f, 1f - w)
+                                        val nt = (cropBox.top + dy).coerceIn(0f, 1f - h)
+                                        CropBox(nl, nt, nl + w, nt + h)
+                                    }
+                                    DragMode.TOP_LEFT -> cropBox.copy(
+                                        left = (cropBox.left + dx).coerceIn(0f, cropBox.right - minW),
+                                        top = (cropBox.top + dy).coerceIn(0f, cropBox.bottom - minH)
+                                    )
+                                    DragMode.TOP_RIGHT -> cropBox.copy(
+                                        right = (cropBox.right + dx).coerceIn(cropBox.left + minW, 1f),
+                                        top = (cropBox.top + dy).coerceIn(0f, cropBox.bottom - minH)
+                                    )
+                                    DragMode.BOTTOM_LEFT -> cropBox.copy(
+                                        left = (cropBox.left + dx).coerceIn(0f, cropBox.right - minW),
+                                        bottom = (cropBox.bottom + dy).coerceIn(cropBox.top + minH, 1f)
+                                    )
+                                    DragMode.BOTTOM_RIGHT -> cropBox.copy(
+                                        right = (cropBox.right + dx).coerceIn(cropBox.left + minW, 1f),
+                                        bottom = (cropBox.bottom + dy).coerceIn(cropBox.top + minH, 1f)
+                                    )
+                                    DragMode.LEFT -> cropBox.copy(left = (cropBox.left + dx).coerceIn(0f, cropBox.right - minW))
+                                    DragMode.RIGHT -> cropBox.copy(right = (cropBox.right + dx).coerceIn(cropBox.left + minW, 1f))
+                                    DragMode.TOP -> cropBox.copy(top = (cropBox.top + dy).coerceIn(0f, cropBox.bottom - minH))
+                                    DragMode.BOTTOM -> cropBox.copy(bottom = (cropBox.bottom + dy).coerceIn(cropBox.top + minH, 1f))
+                                    DragMode.DRAW_NEW -> {
+                                        val ax = (drawAnchor.x / canvasWidthPx).coerceIn(0f, 1f)
+                                        val ay = (drawAnchor.y / canvasHeightPx).coerceIn(0f, 1f)
+                                        val cx = (change.position.x / canvasWidthPx).coerceIn(0f, 1f)
+                                        val cy = (change.position.y / canvasHeightPx).coerceIn(0f, 1f)
+                                        CropBox(min(ax, cx), min(ay, cy), max(ax, cx), max(ay, cy))
+                                    }
+                                    DragMode.NONE -> cropBox
+                                }
+                            }
+                        )
+                    }
+            ) {
+                val l = cropBox.left * size.width
+                val t = cropBox.top * size.height
+                val r = cropBox.right * size.width
+                val b = cropBox.bottom * size.height
+                val scrim = Color.Black.copy(alpha = 0.58f)
+
+                drawRect(scrim, topLeft = Offset.Zero, size = Size(size.width, t))
+                drawRect(scrim, topLeft = Offset(0f, b), size = Size(size.width, size.height - b))
+                drawRect(scrim, topLeft = Offset(0f, t), size = Size(l, b - t))
+                drawRect(scrim, topLeft = Offset(r, t), size = Size(size.width - r, b - t))
+
+                drawRect(
+                    color = Color.White,
+                    topLeft = Offset(l, t),
+                    size = Size(r - l, b - t),
+                    style = Stroke(width = 2.dp.toPx())
+                )
+
+                val handleLen = 18.dp.toPx().coerceAtMost((r - l) / 3f).coerceAtMost((b - t) / 3f)
+                val accent = Color(0xFF9C8CFF)
+                val sw = 4.dp.toPx()
+                // Top-Left
+                drawLine(accent, Offset(l, t), Offset(l + handleLen, t), sw)
+                drawLine(accent, Offset(l, t), Offset(l, t + handleLen), sw)
+                // Top-Right
+                drawLine(accent, Offset(r, t), Offset(r - handleLen, t), sw)
+                drawLine(accent, Offset(r, t), Offset(r, t + handleLen), sw)
+                // Bottom-Left
+                drawLine(accent, Offset(l, b), Offset(l + handleLen, b), sw)
+                drawLine(accent, Offset(l, b), Offset(l, b - handleLen), sw)
+                // Bottom-Right
+                drawLine(accent, Offset(r, b), Offset(r - handleLen, b), sw)
+                drawLine(accent, Offset(r, b), Offset(r, b - handleLen), sw)
+            }
+        }
+
+        // Top Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.65f)
+            ) {
+                IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(android.R.string.cancel),
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Black.copy(alpha = 0.65f),
+                modifier = Modifier.weight(1f, fill = false).padding(horizontal = 6.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.ai_scan_overlay_hint),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Black.copy(alpha = 0.65f)
+            ) {
+                TextButton(
+                    onClick = {
+                        cropBox = CropBox(0.03f, 0.08f, 0.97f, 0.84f)
+                        resultText = null
+                        errorText = null
+                    },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    Text(stringResource(R.string.ai_scan_full_screen), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+
+        // Bottom Controls or Result Sheet
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (isLoading || resultText != null || errorText != null) {
+                ElevatedCard(
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                croppedPreview?.let { thumb ->
+                                    Image(
+                                        bitmap = thumb.asImageBitmap(),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(38.dp),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                Text(
+                                    text = providerLabel ?: stringResource(R.string.ai_scan),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            TextButton(onClick = {
+                                resultText = null
+                                errorText = null
+                                isLoading = false
+                            }) {
+                                Text(stringResource(R.string.ai_scan_recrop))
+                            }
+                        }
+
+                        HorizontalDivider()
+
+                        when {
+                            isLoading -> {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        stringResource(
+                                            if (lastAction == ScanAction.IDENTIFY_FOR_SEARCH) R.string.ai_scan_identifying_search
+                                            else R.string.ai_scan_analyzing
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
+                            }
+                            errorText != null -> {
+                                Text(
+                                    text = errorText.orEmpty(),
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(onClick = onOpenSettings) {
+                                        Text(stringResource(R.string.ai_settings_btn))
+                                    }
+                                    Button(onClick = { runVision(lastAction ?: ScanAction.OCR, customQuestion.takeIf { it.isNotBlank() }) }) {
+                                        Text(stringResource(R.string.ai_retry))
+                                    }
+                                }
+                            }
+                            resultText != null -> {
+                                val output = resultText.orEmpty()
+                                SelectionContainer {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(max = 220.dp)
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        Text(
+                                            text = output,
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Button(onClick = {
+                                        copyToClipboard(output)
+                                        Toast.makeText(context, R.string.ai_copy, Toast.LENGTH_SHORT).show()
+                                    }) {
+                                        Text(stringResource(R.string.ai_copy))
+                                    }
+                                    Button(onClick = {
+                                        copyToClipboard(output)
+                                        ScreenScanStore.setPendingInsertText(output)
+                                        if (!fromKeyboard) {
+                                            Toast.makeText(context, R.string.ai_scan_ready_insert, Toast.LENGTH_SHORT).show()
+                                        }
+                                        onClose()
+                                    }) {
+                                        Text(stringResource(R.string.ai_insert))
+                                    }
+                                    OutlinedButton(onClick = {
+                                        val q = lastSearchQuery ?: output.lineSequence().firstOrNull().orEmpty().take(120)
+                                        VisualSearchHelper.openGoogleWebSearch(context, q)
+                                    }) {
+                                        Text(stringResource(R.string.ai_scan_google_web))
+                                    }
+                                    OutlinedButton(onClick = {
+                                        val thumb = croppedPreview ?: cropSelectedBitmap()
+                                        VisualSearchHelper.openLensOrImageShare(context, thumb)
+                                    }) {
+                                        Text(stringResource(R.string.ai_scan_action_lens))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (showQuestionInput) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = customQuestion,
+                                onValueChange = { customQuestion = it },
+                                placeholder = { Text(stringResource(R.string.ai_scan_question_hint)) },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Button(
+                                onClick = { runVision(ScanAction.EXPLAIN, customQuestion) },
+                                enabled = customQuestion.isNotBlank()
+                            ) {
+                                Text(stringResource(R.string.ai_run))
+                            }
+                        }
+                    }
+                }
+
+                // Target translation language bar
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("فارسی", "English", "العربية", "Deutsch").forEach { lang ->
+                        FilterChip(
+                            selected = targetLanguage == lang,
+                            onClick = { targetLanguage = lang },
+                            label = { Text(lang) }
+                        )
+                    }
+                }
+
+                // Primary Scan Action Bar
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(onClick = { runVision(ScanAction.OCR) }) {
+                            Text(stringResource(R.string.ai_scan_action_ocr))
+                        }
+                        Button(onClick = { runVision(ScanAction.TRANSLATE) }) {
+                            Text("${stringResource(R.string.ai_scan_action_translate)} → $targetLanguage")
+                        }
+                        OutlinedButton(onClick = {
+                            if (!showQuestionInput) {
+                                showQuestionInput = true
+                            } else {
+                                runVision(ScanAction.EXPLAIN, customQuestion.takeIf { it.isNotBlank() })
+                            }
+                        }) {
+                            Text(stringResource(R.string.ai_scan_action_explain))
+                        }
+                        OutlinedButton(onClick = { triggerVisualSearch() }) {
+                            Text(stringResource(R.string.ai_scan_action_lens))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+""")
+
 for xf in list((base / "app/src/main/res").rglob("*.xml")) + [base / "app/src/main/AndroidManifest.xml"] + list((base / "translator-plugin/src/main").rglob("*.xml")):
     ET.parse(xf)
 
 import json
 for jf in (base / "app/src/main/assets/layouts").rglob("*.json"):
     json.loads(jf.read_text(encoding="utf-8"))
-print("SUCCESS: All Phase 4 files created, patched, and XML/JSON-validated!")
+print("SUCCESS: All Phase 4 + Phase 5 Smart Screen Scan files created, patched, and XML/JSON-validated!")
+

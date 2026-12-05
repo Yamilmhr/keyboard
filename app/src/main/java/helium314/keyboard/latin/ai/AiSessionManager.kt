@@ -375,7 +375,7 @@ class AiSessionManager(
             KeyCode.SHIFT, KeyCode.CAPS_LOCK, KeyCode.ALPHA, KeyCode.SYMBOL, KeyCode.SYMBOL_ALPHA,
             KeyCode.NUMPAD, KeyCode.DPAD, KeyCode.SETTINGS, KeyCode.CTRL, KeyCode.CTRL_LOCK,
             KeyCode.ALT, KeyCode.ALT_LOCK, KeyCode.FN, KeyCode.FN_LOCK,
-            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS -> return
+            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS, KeyCode.AI_SCREEN_SCAN -> return
         }
         var needsRestore = false
         if (pendingAutocorrectUndo != null) {
@@ -397,7 +397,7 @@ class AiSessionManager(
             KeyCode.SHIFT, KeyCode.CAPS_LOCK, KeyCode.ALPHA, KeyCode.SYMBOL, KeyCode.SYMBOL_ALPHA,
             KeyCode.NUMPAD, KeyCode.DPAD, KeyCode.SETTINGS, KeyCode.CTRL, KeyCode.CTRL_LOCK,
             KeyCode.ALT, KeyCode.ALT_LOCK, KeyCode.FN, KeyCode.FN_LOCK,
-            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS -> return false
+            KeyCode.AI_GRAMMAR, KeyCode.AI_TONE, KeyCode.AI_TRANSLATE, KeyCode.AI_ASSIST, KeyCode.AI_SNIPPETS, KeyCode.AI_SCREEN_SCAN -> return false
         }
         val panel = KeyboardSwitcher.getInstance().aiInlinePanelViewOrNull
         return when {

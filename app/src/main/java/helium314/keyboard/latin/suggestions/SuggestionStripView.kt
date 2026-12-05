@@ -575,7 +575,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     private fun isAiBadgeKey(key: ToolbarKey): Boolean =
-        key == ToolbarKey.AI_GRAMMAR || key == ToolbarKey.AI_ASSIST ||
+        key == ToolbarKey.AI_SCAN || key == ToolbarKey.AI_GRAMMAR || key == ToolbarKey.AI_ASSIST ||
             key == ToolbarKey.AI_TONE || key == ToolbarKey.AI_TRANSLATE
 
     private fun isAccentBadgeKey(key: ToolbarKey): Boolean =

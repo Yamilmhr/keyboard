@@ -23,7 +23,8 @@ It preserves HeliBoard's lightweight typing engine and deep layout customization
 
 ## Key Enhancements
 
-* **Inline AI Toolbar & Live Streaming Panel:** Access **Translate**, **Grammar**, **Tone**, **AI Assist**, **Voice**, and **Snippets** directly from the keyboard toolbar with real-time SSE token streaming (`Connecting…` → `Generating…`).
+* **Inline AI Toolbar & Live Streaming Panel:** Access **Scan**, **Translate**, **Grammar**, **Tone**, **AI Assist**, **Voice**, and **Snippets** directly from the keyboard toolbar with real-time SSE token streaming (`Connecting…` → `Generating…`).
+* **Smart Screen Scan (Circle to AI, Android 10+):** Capture and resize any screen region—inside any app even when the keyboard is closed (via Floating Edge Bubble, Digital Assistant Home hold, or Quick Settings Tile)—to extract Persian/English text (OCR), translate, ask AI questions, or run Google Lens / AI Web Search.
 * **Curated Modern Themes & Visual Palette Preview:** 9 beautifully balanced themes (Catppuccin Mocha, Catppuccin Latte, Tokyo Night, Nord, Dracula, Solarized Dark, Solarized Light, Soft Light, Soft Dark) with multi-dot palette swatch preview cards in the theme picker dialog.
 * **Ultra-Fast Whisper Voice Dictation:** High-precision speech-to-text powered by Groq Whisper Large-v3-Turbo or local OpenAI-compatible endpoints with full Persian (فارسی) and multilingual voice dictation.
 * **Smart Text Snippets & Solar Hijri Support:** Dynamic text expansion with custom shortcuts and automatic placeholder tags: `{date}`, `{time}`, `{shamsi}` (accurate Gregorian to Solar Hijri calendar converter), and `{clipboard}`.

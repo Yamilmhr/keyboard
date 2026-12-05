@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="helium314.keyboard.latin.ai.scan.AiAssistSessionService"
+    android:recognitionService="helium314.keyboard.latin.ai.scan.AiAssistRecognitionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false" />

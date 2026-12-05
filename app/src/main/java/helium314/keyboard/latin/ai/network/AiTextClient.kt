@@ -71,17 +71,20 @@ class AiTextClient {
             return AiCallResult.Error("Missing ${config.provider.name} API key in AI Settings.")
         }
         val (endpoint, payload, headers) = when (config.provider) {
-            AiProviderType.GEMINI -> Triple(
-                if (streaming) "${config.baseUrl.trimEnd('/')}/models/${config.model}:streamGenerateContent?alt=sse"
-                else "${config.baseUrl.trimEnd('/')}/models/${config.model}:generateContent",
-                json.encodeToString(
-                    GeminiRequest(
-                        GeminiContent(parts = listOf(GeminiPart(systemInstruction))),
-                        listOf(GeminiContent("user", listOf(GeminiPart(userText))))
-                    )
-                ),
-                mapOf("x-goog-api-key" to config.apiKey)
-            )
+            AiProviderType.GEMINI -> {
+                val cleanModel = config.model.trim().removePrefix("models/")
+                Triple(
+                    if (streaming) "${config.baseUrl.trimEnd('/')}/models/$cleanModel:streamGenerateContent?alt=sse"
+                    else "${config.baseUrl.trimEnd('/')}/models/$cleanModel:generateContent",
+                    json.encodeToString(
+                        GeminiRequest(
+                            GeminiContent(parts = listOf(GeminiPart(systemInstruction))),
+                            listOf(GeminiContent("user", listOf(GeminiPart(userText))))
+                        )
+                    ),
+                    mapOf("x-goog-api-key" to config.apiKey)
+                )
+            }
             AiProviderType.GROQ, AiProviderType.CUSTOM_OPENAI -> Triple(
                 "${config.baseUrl.trimEnd('/')}/chat/completions",
                 json.encodeToString(

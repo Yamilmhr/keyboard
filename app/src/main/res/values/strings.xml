@@ -1411,5 +1411,39 @@ New dictionary:
     <string name="snippet_expansion_hint">Expanded Text</string>
     <string name="snippet_label_hint">Label (optional)</string>
     <string name="snippet_placeholders_hint">Available tags: {date}, {time}, {shamsi}, {clipboard}</string>
+    <!-- Smart Screen Scan (Circle-to-AI) -->
+    <string name="ai_scan">Screen Scan</string>
+    <string name="toolbar_ai_scan">Screen Scan</string>
+    <string name="spoken_description_ai_scan">Smart screen scan</string>
+    <string name="ai_scan_accessibility_label">HeliBoard AI Screen Scan</string>
+    <string name="ai_scan_accessibility_desc">Allows instant screen capture without extra permission prompts on Android 11+ or via the Accessibility shortcut.</string>
+    <string name="ai_scan_settings_title">Smart Screen Scan (Circle to AI)</string>
+    <string name="ai_scan_settings_summary">Select any text or image anywhere on your screen (even in Instagram) for OCR, translation, explanation, or Google Lens search.</string>
+    <string name="ai_scan_floating_title">Floating Scan Bubble</string>
+    <string name="ai_scan_floating_summary">Show a movable edge handle on screen to scan anytime without opening the keyboard</string>
+    <string name="ai_scan_set_assistant_btn">Default Assistant (Home Hold)</string>
+    <string name="ai_scan_test_btn">Test Scan</string>
+    <string name="ai_scan_accessibility_enable_btn">Enable Instant Capture (Android 11+ Accessibility)</string>
+    <string name="ai_scan_accessibility_active_btn">Instant Capture Active ✓</string>
+    <string name="ai_scan_tips_note">Tip on Android 10: You can trigger Screen Scan anytime without opening the keyboard by enabling the Floating Bubble, setting HeliBoard AI as your Digital Assistant (long-press Home / corner swipe), adding the Screen Scan Quick Settings tile, or tapping Scan in the keyboard toolbar.</string>
+    <string name="ai_scan_notif_channel">Smart Screen Scan</string>
+    <string name="ai_scan_notif_capturing">Capturing screen selection…</string>
+    <string name="ai_scan_notif_floating">Smart Screen Scan bubble is active</string>
+    <string name="ai_scan_overlay_hint">Drag corners or edges to resize, or draw a new box</string>
+    <string name="ai_scan_full_screen">Full Screen</string>
+    <string name="ai_scan_action_ocr">Extract Text</string>
+    <string name="ai_scan_action_translate">Translate</string>
+    <string name="ai_scan_action_explain">Explain / Ask</string>
+    <string name="ai_scan_action_lens">Lens / Search</string>
+    <string name="ai_scan_question_hint">Ask anything about this selection…</string>
+    <string name="ai_scan_analyzing">Analyzing selected area with AI…</string>
+    <string name="ai_scan_identifying_search">Identifying selection for Google Search…</string>
+    <string name="ai_scan_recrop">Re-select</string>
+    <string name="ai_scan_google_web">Google Web</string>
+    <string name="ai_scan_share_lens">Search image with Lens / Apps</string>
+    <string name="ai_scan_ready_insert">Text copied &amp; ready to insert</string>
+    <string name="ai_scan_no_vision_key">Enter your Gemini API key (or multimodal endpoint) in Settings → AI &amp; Translation to analyze screen captures.</string>
+    <string name="ai_scan_capture_failed">Screen capture was cancelled or unavailable.</string>
+    <string name="ai_scan_lens_unavailable">Opening smart Google web search instead (Google Lens app not found).</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

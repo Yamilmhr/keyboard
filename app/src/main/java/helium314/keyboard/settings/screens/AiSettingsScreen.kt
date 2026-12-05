@@ -4,6 +4,9 @@ package helium314.keyboard.settings.screens
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,6 +64,10 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.ai.AiSessionManager
 import helium314.keyboard.latin.ai.network.AiCallResult
 import helium314.keyboard.latin.ai.network.AiTextClient
+import helium314.keyboard.latin.ai.scan.ScreenScanAccessibilityService
+import helium314.keyboard.latin.ai.scan.ScreenScanCaptureCoordinator
+import helium314.keyboard.latin.ai.scan.ScreenScanFloatingService
+import helium314.keyboard.latin.ai.scan.ScreenScanStore
 import helium314.keyboard.latin.ai.security.AiProviderConfig
 import helium314.keyboard.latin.ai.security.AiProviderType
 import helium314.keyboard.latin.ai.security.ByokKeyStore
@@ -90,11 +97,23 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     val snippetManager = remember { SnippetManager(context) }
 
     var pluginInstalled by remember { mutableStateOf(isTranslatorPluginInstalled(context)) }
+    var hasOverlayPermission by remember { mutableStateOf(ScreenScanStore.canDrawOverlays(context)) }
+    var floatingScanEnabled by remember { mutableStateOf(ScreenScanStore.isFloatingEnabled(context)) }
+    var accessibilityScanReady by remember { mutableStateOf(ScreenScanAccessibilityService.isAvailable()) }
+    var pendingOverlayEnable by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 pluginInstalled = isTranslatorPluginInstalled(context)
+                hasOverlayPermission = ScreenScanStore.canDrawOverlays(context)
+                accessibilityScanReady = ScreenScanAccessibilityService.isAvailable()
+                if (pendingOverlayEnable && hasOverlayPermission) {
+                    pendingOverlayEnable = false
+                    floatingScanEnabled = true
+                    ScreenScanStore.setFloatingEnabled(context, true)
+                    ScreenScanFloatingService.syncServiceState(context)
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -129,6 +148,133 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Smart Screen Scan (Circle-to-AI) Card
+            ElevatedCard(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_scan),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.ai_scan_settings_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                stringResource(R.string.ai_scan_settings_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    HorizontalDivider()
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.ai_scan_floating_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                stringResource(R.string.ai_scan_floating_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = floatingScanEnabled && hasOverlayPermission,
+                            onCheckedChange = { enable ->
+                                if (enable && !ScreenScanStore.canDrawOverlays(context)) {
+                                    pendingOverlayEnable = true
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                        val intent = Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.parse("package:${context.packageName}")
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                } else {
+                                    floatingScanEnabled = enable
+                                    ScreenScanStore.setFloatingEnabled(context, enable)
+                                    ScreenScanFloatingService.syncServiceState(context)
+                                }
+                            }
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val assistIntent = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                val launched = runCatching { context.startActivity(assistIntent) }.isSuccess
+                                if (!launched) {
+                                    runCatching {
+                                        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.ai_scan_set_assistant_btn))
+                        }
+
+                        Button(
+                            onClick = {
+                                ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
+                            }
+                        ) {
+                            Text(stringResource(R.string.ai_scan_test_btn))
+                        }
+                    }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        OutlinedButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (accessibilityScanReady) R.string.ai_scan_accessibility_active_btn
+                                    else R.string.ai_scan_accessibility_enable_btn
+                                )
+                            )
+                        }
+                    }
+
+                    Text(
+                        stringResource(R.string.ai_scan_tips_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             // Whisper Voice Dictation Card
             ElevatedCard(
                 shape = RoundedCornerShape(16.dp),

@@ -500,6 +500,7 @@ public class LatinIME extends InputMethodService implements
         loadSettings();
         mClipboardHistoryManager.onCreate();
         mAiSessionManager = new helium314.keyboard.latin.ai.AiSessionManager(this, () -> mInputLogic.mConnection, () -> { mInputLogic.onAiTextReplaced(); return kotlin.Unit.INSTANCE; }, () -> { setNeutralSuggestionStrip(); return kotlin.Unit.INSTANCE; }, () -> mInputLogic.revertAutoCorrection());
+        helium314.keyboard.latin.ai.scan.ScreenScanFloatingService.syncServiceState(this);
         mHandler.onCreate();
         mReceiver.register(this);
 
@@ -622,6 +623,36 @@ public class LatinIME extends InputMethodService implements
 
     public boolean revertLastAutoCorrection() {
         return mInputLogic != null && mInputLogic.revertAutoCorrection();
+    }
+
+    public void onAutoCorrectionOccurred(@NonNull final String originalWord) {
+        if (mAiSessionManager != null) {
+            mAiSessionManager.showAutocorrectUndoChip(originalWord);
+        }
+    }
+
+    public boolean revertLastAutoCorrection() {
+        return mInputLogic != null && mInputLogic.revertAutoCorrection();
+    }
+
+    public void openAiScreenScan() {
+        if (mAiSessionManager != null) mAiSessionManager.dismiss();
+        requestHideSelf(0);
+        helium314.keyboard.latin.ai.scan.ScreenScanCaptureCoordinator.launchDelayed(this, 340L, true);
+    }
+
+    private void consumePendingScreenScanInsert() {
+        final String text = helium314.keyboard.latin.ai.scan.ScreenScanStore.consumePendingInsertText();
+        if (text != null && !text.isEmpty() && mInputLogic != null && getCurrentInputConnection() != null) {
+            mInputLogic.mConnection.beginBatchEdit();
+            try {
+                mInputLogic.mConnection.finishComposingText();
+                mInputLogic.mConnection.commitText(text, 1);
+                mInputLogic.onAiTextReplaced();
+            } finally {
+                mInputLogic.mConnection.endBatchEdit();
+            }
+        }
     }
 
     public void openAiPanel(@NonNull final helium314.keyboard.latin.ai.model.AiActionMode mode) {
@@ -805,6 +836,7 @@ public class LatinIME extends InputMethodService implements
         // also wouldn't be consuming gesture data.
         mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;
         mRichImm.refreshSubtypeCaches();
+        consumePendingScreenScanInsert();
 
         // If we are starting input in a different text field from before, we'll have to reload
         // settings, so currentSettingsValues can't be final.
@@ -945,6 +977,7 @@ public class LatinIME extends InputMethodService implements
     public void onWindowShown() {
         super.onWindowShown();
         if (isInputViewShown()) {
+            consumePendingScreenScanInsert();
             mKeyboardSwitcher.onWindowShown();
             setNavigationBarColor();
             workaroundForHuaweiStatusBarIssue();

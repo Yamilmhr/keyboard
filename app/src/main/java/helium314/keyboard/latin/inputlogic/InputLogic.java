@@ -797,6 +797,9 @@ public final class InputLogic {
             case KeyCode.AI_SNIPPETS:
                 mLatinIME.openAiPanel(helium314.keyboard.latin.ai.model.AiActionMode.SNIPPETS);
                 break;
+            case KeyCode.AI_SCREEN_SCAN:
+                mLatinIME.openAiScreenScan();
+                break;
             case KeyCode.SHIFT_ENTER:
                 // todo: try using sendDownUpKeyEventWithMetaState() and remove the key code maybe
                 final Event tmpEvent = Event.createSoftwareKeypressEvent(Constants.CODE_ENTER,
