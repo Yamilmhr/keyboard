@@ -625,16 +625,6 @@ public class LatinIME extends InputMethodService implements
         return mInputLogic != null && mInputLogic.revertAutoCorrection();
     }
 
-    public void onAutoCorrectionOccurred(@NonNull final String originalWord) {
-        if (mAiSessionManager != null) {
-            mAiSessionManager.showAutocorrectUndoChip(originalWord);
-        }
-    }
-
-    public boolean revertLastAutoCorrection() {
-        return mInputLogic != null && mInputLogic.revertAutoCorrection();
-    }
-
     public void openAiScreenScan() {
         if (mAiSessionManager != null) mAiSessionManager.dismiss();
         requestHideSelf(0);
