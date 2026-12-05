@@ -6202,9 +6202,7 @@ patch("app/src/main/java/helium314/keyboard/latin/inputlogic/InputLogic.java",
 
 
 
-patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
-    "    public void openAiPanel(@NonNull final helium314.keyboard.latin.ai.model.AiActionMode mode) {",
-    """    public void onAutoCorrectionOccurred(@NonNull final String originalWord) {
+_li_autocorrect = """    public void onAutoCorrectionOccurred(@NonNull final String originalWord) {
         if (mAiSessionManager != null) {
             mAiSessionManager.showAutocorrectUndoChip(originalWord);
         }
@@ -6212,9 +6210,8 @@ patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
 
     public boolean revertLastAutoCorrection() {
         return mInputLogic != null && mInputLogic.revertAutoCorrection();
-    }
-
-    public void openAiScreenScan() {
+    }"""
+_li_scan = """    public void openAiScreenScan() {
         if (mAiSessionManager != null) mAiSessionManager.dismiss();
         requestHideSelf(0);
         helium314.keyboard.latin.ai.scan.ScreenScanCaptureCoordinator.launchDelayed(this, 340L, true);
@@ -6232,9 +6229,20 @@ patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
                 mInputLogic.mConnection.endBatchEdit();
             }
         }
-    }
+    }"""
+_li_open_panel = "    public void openAiPanel(@NonNull final helium314.keyboard.latin.ai.model.AiActionMode mode) {"
 
-    public void openAiPanel(@NonNull final helium314.keyboard.latin.ai.model.AiActionMode mode) {"""
+_latin_ime_path = base / "app/src/main/java/helium314/keyboard/latin/LatinIME.java"
+_latin_ime_txt = _latin_ime_path.read_text(encoding="utf-8")
+_dup_autocorrect = f"{_li_autocorrect}\n\n{_li_autocorrect}"
+if _dup_autocorrect in _latin_ime_txt:
+    while _dup_autocorrect in _latin_ime_txt:
+        _latin_ime_txt = _latin_ime_txt.replace(_dup_autocorrect, _li_autocorrect)
+    _latin_ime_path.write_text(_latin_ime_txt, encoding="utf-8")
+
+patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
+    [f"{_li_autocorrect}\n\n{_li_open_panel}", _li_open_panel],
+    f"{_li_autocorrect}\n\n{_li_scan}\n\n{_li_open_panel}"
 )
 patch("app/src/main/java/helium314/keyboard/latin/LatinIME.java",
     "        mAiSessionManager = new helium314.keyboard.latin.ai.AiSessionManager(this, () -> mInputLogic.mConnection, () -> { mInputLogic.onAiTextReplaced(); return kotlin.Unit.INSTANCE; }, () -> { setNeutralSuggestionStrip(); return kotlin.Unit.INSTANCE; }, () -> mInputLogic.revertAutoCorrection());\n        mHandler.onCreate();",
