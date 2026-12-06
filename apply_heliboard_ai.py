@@ -9284,7 +9284,7 @@ class ScreenScanFloatingService : Service() {
         }
     }
 
-    private fun launchQuickScanAction(action: ScreenScanStore.ScanQuickAction) {
+    private fun launchQuickScanAction(action: ScanQuickAction) {
         closeRadialMenu(instant = true)
         bubbleView?.visibility = View.GONE
         ScreenScanStore.setPendingQuickAction(action)
@@ -9369,7 +9369,7 @@ class ScreenScanFloatingService : Service() {
                 circleTopColor = Color.parseColor("#7D63FF"),
                 circleBottomColor = Color.parseColor("#4D35BA"),
                 strokeColor = Color.argb(220, 224, 214, 255),
-                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_TRANSLATE) }
+                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_TRANSLATE) }
             ),
             RadialActionItem(
                 iconRes = R.drawable.ic_ai_ocr,
@@ -9377,7 +9377,7 @@ class ScreenScanFloatingService : Service() {
                 circleTopColor = Color.parseColor("#4D8EFF"),
                 circleBottomColor = Color.parseColor("#2A57B8"),
                 strokeColor = Color.argb(215, 204, 225, 255),
-                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_OCR_COPY) }
+                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_OCR_COPY) }
             ),
             RadialActionItem(
                 iconRes = R.drawable.ic_ai_mic,
@@ -9385,7 +9385,7 @@ class ScreenScanFloatingService : Service() {
                 circleTopColor = Color.parseColor("#38B6A8"),
                 circleBottomColor = Color.parseColor("#1D7A72"),
                 strokeColor = Color.argb(215, 200, 255, 248),
-                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_VOICE_ASK) }
+                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_VOICE_ASK) }
             ),
             RadialActionItem(
                 iconRes = R.drawable.ic_ai_lens,
@@ -9393,7 +9393,7 @@ class ScreenScanFloatingService : Service() {
                 circleTopColor = Color.parseColor("#F58B42"),
                 circleBottomColor = Color.parseColor("#BF5617"),
                 strokeColor = Color.argb(220, 255, 228, 204),
-                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_LENS_SHOP) }
+                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_LENS_SHOP) }
             ),
             RadialActionItem(
                 iconRes = R.drawable.ic_ai_settings,
@@ -9405,7 +9405,7 @@ class ScreenScanFloatingService : Service() {
                     closeRadialMenu(instant = true)
                     SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
                     runCatching {
-                        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        startActivity(Intent(this@ScreenScanFloatingService, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
                     scheduleAutoDock()
                 }
@@ -9723,7 +9723,7 @@ class ScreenScanFloatingService : Service() {
                         }
                         scheduleAutoDock()
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
-                        ScreenScanStore.setPendingQuickAction(ScreenScanStore.ScanQuickAction.NONE)
+                        ScreenScanStore.setPendingQuickAction(ScanQuickAction.NONE)
                         v.visibility = View.GONE
                         handler.postDelayed({
                             ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
