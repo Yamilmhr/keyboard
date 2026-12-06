@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug in HeliBoard AI or the Offline Translator Plugin
+about: Report a bug in MHRBoard or the Offline Translator Plugin
 labels: bug
 ---
 

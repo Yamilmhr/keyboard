@@ -1,4 +1,4 @@
-name: Build HeliBoard AI & Translator Plugin
+name: Build MHRBoard & Translator Plugin
 
 on:
   push:
@@ -18,17 +18,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Build HeliBoard + Offline Translator APKs
+      - name: Build MHRBoard + Offline Translator APKs
         run: ./gradlew :app:assembleDebugNoMinify :translator-plugin:assembleDebug
-      - name: Upload HeliBoard APK
+      - name: Upload MHRBoard APK
         uses: actions/upload-artifact@v4
         with:
-          name: HeliBoard-AI-debug
+          name: MHRBoard-debug
           path: app/build/outputs/apk/debugNoMinify/*.apk
       - name: Upload Offline Translator Plugin APK
         uses: actions/upload-artifact@v4
         with:
-          name: HeliBoard-Translator-Plugin-debug
+          name: MHRBoard-Translator-Plugin-debug
           path: translator-plugin/build/outputs/apk/debug/*.apk
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4

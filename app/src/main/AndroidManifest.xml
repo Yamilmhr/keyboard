@@ -259,5 +259,6 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
         <package android:name="org.heliboard.plugin.translator" />
         <package android:name="com.google.android.googlequicksearchbox" />
         <package android:name="com.google.ar.lens" />
+        <package android:name="com.android.chrome" />
     </queries>
 </manifest>

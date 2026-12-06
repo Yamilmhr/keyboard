@@ -158,7 +158,7 @@ class ScreenCaptureService : Service() {
         }, handler)
 
         virtualDisplay = projection.createVirtualDisplay(
-            "HeliBoardAiScreenScan",
+            "MHRBoardScreenScan",
             width,
             height,
             densityDpi,

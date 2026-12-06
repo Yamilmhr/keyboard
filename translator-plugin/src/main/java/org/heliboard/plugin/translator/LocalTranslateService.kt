@@ -31,7 +31,7 @@ class LocalTranslateService : Service() {
             val finalTarget = if (sourceTag == targetTag) (if (sourceTag == TranslateLanguage.PERSIAN) TranslateLanguage.ENGLISH else TranslateLanguage.PERSIAN) else targetTag
 
             ensureDownloaded(sourceTag, finalTarget) { ok, err ->
-                if (!ok) { sendReply(replyTo, null, err ?: "Open HeliBoard Offline Translator to download models."); return@ensureDownloaded }
+                if (!ok) { sendReply(replyTo, null, err ?: "Open MHRBoard Offline Translator to download models."); return@ensureDownloaded }
                 val client = Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(sourceTag).setTargetLanguage(finalTarget).build())
                 client.translate(text)
                     .addOnSuccessListener { client.close(); sendReply(replyTo, it, null) }

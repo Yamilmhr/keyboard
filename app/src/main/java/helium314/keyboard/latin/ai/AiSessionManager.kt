@@ -335,7 +335,7 @@ class AiSessionManager(
                     onExplain = { openAssistPresetQuickAction("explain") },
                     onCopy = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        cm?.setPrimaryClip(ClipData.newPlainText("HeliBoard", selected))
+                        cm?.setPrimaryClip(ClipData.newPlainText("MHRBoard", selected))
                         dismissedSelectionSpanKey = spanKey
                         isShowingAiSelectionStrip = false
                         onRestoreNeutralStrip()

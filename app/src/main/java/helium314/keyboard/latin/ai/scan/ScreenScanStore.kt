@@ -20,6 +20,7 @@ object ScreenScanStore {
     const val PREF_FLOATING_SCAN = "pref_ai_screen_scan_floating"
     const val PREF_FLOATING_Y = "pref_ai_screen_scan_floating_y"
     const val PREF_FLOATING_LEFT = "pref_ai_screen_scan_floating_left"
+    const val PREF_SCAN_TARGET_LANG = "pref_ai_screen_scan_target_lang"
     const val CHANNEL_ID = "ai_screen_scan_channel"
 
     @Volatile
@@ -65,6 +66,13 @@ object ScreenScanStore {
 
     fun setFloatingEnabled(context: Context, enabled: Boolean) {
         context.prefs().edit { putBoolean(PREF_FLOATING_SCAN, enabled) }
+    }
+
+    fun getTargetLanguage(context: Context): String =
+        context.prefs().getString(PREF_SCAN_TARGET_LANG, "فارسی") ?: "فارسی"
+
+    fun setTargetLanguage(context: Context, lang: String) {
+        context.prefs().edit { putString(PREF_SCAN_TARGET_LANG, lang) }
     }
 
     fun canDrawOverlays(context: Context): Boolean =

@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement or new capability for HeliBoard AI
+about: Suggest an improvement or new capability for MHRBoard
 labels: enhancement
 ---
 

@@ -9,11 +9,11 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
     tools:ignore="MissingTranslation">
     <!-- Name of Android spell checker service. The app name should not be translated. -->
-    <string name="spell_checker_service_name">HeliBoard AI Spell Checker</string>
+    <string name="spell_checker_service_name">MHRBoard Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->
-    <string name="ime_settings">HeliBoard AI Settings</string>
+    <string name="ime_settings">MHRBoard Settings</string>
     <!-- Title for the spell checking service settings screen. The app name should not be translated. -->
-    <string name="android_spell_checker_settings">HeliBoard AI Spell Checker Settings</string>
+    <string name="android_spell_checker_settings">MHRBoard Spell Checker Settings</string>
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Vibrate on keypress</string>
     <!-- Option to provide vibrate/haptic feedback on keypress even in do not disturb mode -->
@@ -1411,11 +1411,13 @@ New dictionary:
     <string name="snippet_expansion_hint">Expanded Text</string>
     <string name="snippet_label_hint">Label (optional)</string>
     <string name="snippet_placeholders_hint">Available tags: {date}, {time}, {shamsi}, {clipboard}</string>
+    <string name="ai_tab_assist">Assist</string>
+    <string name="ai_tab_voice">Voice</string>
     <!-- Smart Screen Scan (Circle-to-AI) -->
     <string name="ai_scan">Screen Scan</string>
     <string name="toolbar_ai_scan">Screen Scan</string>
     <string name="spoken_description_ai_scan">Smart screen scan</string>
-    <string name="ai_scan_accessibility_label">HeliBoard AI Screen Scan</string>
+    <string name="ai_scan_accessibility_label">MHRBoard Screen Scan</string>
     <string name="ai_scan_accessibility_desc">Allows instant screen capture without extra permission prompts on Android 11+ or via the Accessibility shortcut.</string>
     <string name="ai_scan_settings_title">Smart Screen Scan (Circle to AI)</string>
     <string name="ai_scan_settings_summary">Select any text or image anywhere on your screen (even in Instagram) for OCR, translation, explanation, or Google Lens search.</string>
@@ -1425,25 +1427,58 @@ New dictionary:
     <string name="ai_scan_test_btn">Test Scan</string>
     <string name="ai_scan_accessibility_enable_btn">Enable Instant Capture (Android 11+ Accessibility)</string>
     <string name="ai_scan_accessibility_active_btn">Instant Capture Active ✓</string>
-    <string name="ai_scan_tips_note">Tip on Android 10: You can trigger Screen Scan anytime without opening the keyboard by enabling the Floating Bubble, setting HeliBoard AI as your Digital Assistant (long-press Home / corner swipe), adding the Screen Scan Quick Settings tile, or tapping Scan in the keyboard toolbar.</string>
+    <string name="ai_scan_tips_note">Tip on Android 10: You can trigger Screen Scan anytime without opening the keyboard by enabling the Floating Bubble, setting MHRBoard as your Digital Assistant (long-press Home / corner swipe), adding the Screen Scan Quick Settings tile, or tapping Scan in the keyboard toolbar.</string>
     <string name="ai_scan_notif_channel">Smart Screen Scan</string>
     <string name="ai_scan_notif_capturing">Capturing screen selection…</string>
     <string name="ai_scan_notif_floating">Smart Screen Scan bubble is active</string>
-    <string name="ai_scan_overlay_hint">Drag corners or edges to resize, or draw a new box</string>
+    <string name="ai_scan_overlay_hint">Circle or drag around anything to scan</string>
     <string name="ai_scan_full_screen">Full Screen</string>
     <string name="ai_scan_action_ocr">Extract Text</string>
     <string name="ai_scan_action_translate">Translate</string>
-    <string name="ai_scan_action_explain">Explain / Ask</string>
+    <string name="ai_scan_action_explain">Explain</string>
+    <string name="ai_scan_action_ask">Ask / Voice</string>
+    <string name="ai_scan_action_shop">Buy / Shops</string>
     <string name="ai_scan_action_lens">Lens / Search</string>
-    <string name="ai_scan_question_hint">Ask anything about this selection…</string>
+    <string name="ai_scan_question_hint">Type or tap mic to ask about this selection…</string>
+    <string name="ai_scan_ask_hint_capsule">Ask or speak about this…</string>
+    <string name="ai_scan_voice_ask">Voice ask</string>
+    <string name="ai_scan_voice_listening">Listening… tap mic to send</string>
+    <string name="ai_scan_voice_denied">Microphone permission is needed for voice questions.</string>
     <string name="ai_scan_analyzing">Analyzing selected area with AI…</string>
+    <string name="ai_scan_analyzing_voice">Understanding your voice question…</string>
+    <string name="ai_scan_searching_shop">Finding product &amp; store links…</string>
     <string name="ai_scan_identifying_search">Identifying selection for Google Search…</string>
     <string name="ai_scan_recrop">Re-select</string>
     <string name="ai_scan_google_web">Google Web</string>
+    <string name="ai_scan_translate_result">Translate Text</string>
+    <string name="ai_scan_share">Share</string>
+    <string name="ai_scan_shop_links_title">Store &amp; Verified Links (Opens in Chrome)</string>
+    <string name="ai_scan_open_chrome">Open in Chrome</string>
+    <string name="ai_scan_drop_to_close">Drop here to close bubble</string>
+    <string name="ai_scan_chip_summarize">Summarize</string>
+    <string name="ai_scan_chip_key_points">Key points</string>
+    <string name="ai_scan_chip_what_product">Product &amp; brand?</string>
+    <string name="ai_scan_chip_reply">Suggest reply</string>
     <string name="ai_scan_share_lens">Search image with Lens / Apps</string>
     <string name="ai_scan_ready_insert">Text copied &amp; ready to insert</string>
     <string name="ai_scan_no_vision_key">Enter your Gemini API key (or multimodal endpoint) in Settings → AI &amp; Translation to analyze screen captures.</string>
     <string name="ai_scan_capture_failed">Screen capture was cancelled or unavailable.</string>
     <string name="ai_scan_lens_unavailable">Opening smart Google web search instead (Google Lens app not found).</string>
+    <!-- MHRBoard Hub -->
+    <string name="ai_hub_readiness_title">System Readiness</string>
+    <string name="ai_hub_step_keyboard">1. MHRBoard Active</string>
+    <string name="ai_hub_step_keyboard_ok">Enabled &amp; set as active keyboard</string>
+    <string name="ai_hub_step_keyboard_enable">Tap to enable MHRBoard</string>
+    <string name="ai_hub_step_keyboard_select">Tap to select MHRBoard</string>
+    <string name="ai_hub_step_scan">2. Scan Bubble &amp; Instant Capture</string>
+    <string name="ai_hub_step_scan_ok">Floating bubble &amp; permissions ready</string>
+    <string name="ai_hub_step_scan_tap">Tap to grant overlay / turn on bubble</string>
+    <string name="ai_hub_step_engine">3. AI Engine or Offline Translator</string>
+    <string name="ai_hub_step_engine_ok">Ready (%1$s)</string>
+    <string name="ai_hub_step_engine_tap">Add an API key below or install Translator</string>
+    <string name="ai_hub_bento_title">MHRBoard Studio</string>
+    <string name="ai_hub_configured">Configured ✓</string>
+    <string name="ai_hub_key_needed">Key needed</string>
+    <string name="ai_hub_snippets_count">%1$d saved shortcuts</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

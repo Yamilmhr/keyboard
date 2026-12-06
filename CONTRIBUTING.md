@@ -1,6 +1,6 @@
-# Contributing to HeliBoard AI
+# Contributing to MHRBoard
 
-Thank you for your interest in contributing to **HeliBoard AI** (`Yamilmhr/keyboard`)!
+Thank you for your interest in contributing to **MHRBoard** (`Yamilmhr/keyboard`)!
 
 ---
 

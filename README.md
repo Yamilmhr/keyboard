@@ -1,11 +1,11 @@
-# HeliBoard AI
+# MHRBoard
 
 [![Build AI APKs](https://github.com/Yamilmhr/keyboard/actions/workflows/build-ai-apks.yml/badge.svg)](https://github.com/Yamilmhr/keyboard/actions/workflows/build-ai-apks.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-**HeliBoard AI** is a privacy-focused, highly customizable open-source Android keyboard forked from [HeliBoard](https://github.com/HeliBorg/HeliBoard) (based on AOSP / OpenBoard).
+**MHRBoard** is a privacy-focused, highly customizable open-source Android keyboard forked from [HeliBoard](https://github.com/HeliBorg/HeliBoard) (based on AOSP / OpenBoard).
 
-It preserves HeliBoard's lightweight typing engine and deep layout customization while integrating an inline **CleverType-style AI toolbar**, an optional **100% offline companion translator plugin**, encrypted **Bring-Your-Own-Key (BYOK)** AI provider support, **ultra-fast Whisper voice dictation**, **dynamic text snippets & Solar Hijri support**, **1-tap autocorrect undo**, **curated designer themes with visual swatches**, and modernized **Material 3 / Material You** defaults.
+It preserves the lightweight typing engine and deep layout customization while integrating an inline **CleverType-style AI toolbar**, an optional **100% offline companion translator plugin**, encrypted **Bring-Your-Own-Key (BYOK)** AI provider support, **ultra-fast Whisper voice dictation**, **dynamic text snippets & Solar Hijri support**, **1-tap autocorrect undo**, **curated designer themes with visual swatches**, and modernized **Material 3 / Material You** defaults.
 
 ---
 
@@ -32,7 +32,7 @@ It preserves HeliBoard's lightweight typing engine and deep layout customization
 * **Terminal & Code Editor Safe Mode:** Automatically suppresses auto-correct inside terminal emulators (Termux, ConnectBot, JuiceSSH, etc.) so shell commands (`ls`, `cd`, `grep`) are never mangled.
 * **Precision Text Navigation D-Pad:** 100% width balanced editing pad with cursor navigation, word jumps, selection modifier (`shift`), start/end of page, copy/cut/paste, and undo/redo.
 * **Word & Character Grammar Diff:** Preview corrections with red strikethrough deletions, bold green underlined additions, and edit counts — plus a one-tap `↩ Undo AI` strip chip.
-* **Smart Selection Quick-Actions & Process Text:** Highlight text anywhere to reveal contextual strip pills (**Translate**, **Grammar**, **Formal**, **Explain**, **Copy**), or use HeliBoard AI right from Android's system text-selection menu (`ACTION_PROCESS_TEXT`).
+* **Smart Selection Quick-Actions & Process Text:** Highlight text anywhere to reveal contextual strip pills (**Translate**, **Grammar**, **Formal**, **Explain**, **Copy**), or use MHRBoard right from Android's system text-selection menu (`ACTION_PROCESS_TEXT`).
 * **Tone, Empty-Field Generation & Prompt Isolation:** Generate text even in empty fields, use *Clarify / Continue / Expand / Polite Reply / Explain / Bullets* presets, toggle automatic Markdown cleanup (`Plain ✓`), and keep untrusted editor text safely isolated inside `<INPUT_TEXT>`.
 * **Offline-First Translator Plugin (`:translator-plugin`):** A separate companion APK (`org.heliboard.plugin.translator`) powered by on-device ML Kit models (Persian, English, German, Arabic, etc.) communicating over Android `Messenger` IPC — works completely offline once language packs are downloaded, with an optional fallback switch to Cloud AI.
 * **Bring Your Own Key (BYOK):** Connect directly to **Gemini**, **Groq**, or local **Ollama / OpenAI-compatible** servers (`127.0.0.1` / `localhost`). Includes an in-app **Test** connection button inside **Settings → AI & Translation**.
@@ -64,10 +64,10 @@ This repository builds two independent Android APKs so the main keyboard remains
 ## Installation & Setup
 
 1. Download the latest build artifacts from [**GitHub Actions**](https://github.com/Yamilmhr/keyboard/actions/workflows/build-ai-apks.yml) (or Releases):
-   * `HeliBoard-AI-debug.apk` — Main keyboard
-   * `HeliBoard-Translator-Plugin-debug.apk` — Optional offline translator plugin
-2. Install **HeliBoard AI** and enable it in Android system keyboard settings.
-3. *(Optional — Offline Translation)* Install **HeliBoard Offline Translator**, open it once, and download your desired language packs (e.g., Persian + English).
+   * `MHRBoard-debug.apk` — Main keyboard
+   * `MHRBoard-Translator-Plugin-debug.apk` — Optional offline translator plugin
+2. Install **MHRBoard** and enable it in Android system keyboard settings.
+3. *(Optional — Offline Translation)* Install **MHRBoard Offline Translator**, open it once, and download your desired language packs (e.g., Persian + English).
 4. *(Optional — Cloud / Local AI & Whisper Voice)* Open **Settings → AI & Translation**, choose **Gemini**, **Groq**, or **Ollama / Custom**, enter your API key / endpoint, tap **Test**, and tap **Save**.
 
 ---
@@ -109,7 +109,7 @@ Contributions, bug reports, and feature ideas are welcome!
 
 ## License & Credits
 
-HeliBoard AI is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (itself a fork of OpenBoard) and is licensed under the **GNU General Public License v3.0**.
+MHRBoard is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (itself a fork of OpenBoard) and is licensed under the **GNU General Public License v3.0**.
 
 > Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights.
 

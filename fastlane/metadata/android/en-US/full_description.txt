@@ -1,4 +1,4 @@
-HeliBoard AI is a privacy-conscious, customizable open-source keyboard forked from HeliBoard (based on AOSP / OpenBoard).
+MHRBoard is a privacy-conscious, customizable open-source keyboard forked from HeliBoard (based on AOSP / OpenBoard).
 
 Features:
 <ul>

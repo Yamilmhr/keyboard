@@ -5,12 +5,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
@@ -30,13 +34,60 @@ import helium314.keyboard.latin.ai.model.DefaultAiPresets
 import helium314.keyboard.latin.ai.model.TonePreset
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
+import java.util.Locale
+import kotlin.math.sin
 
 class MaxHeightScrollView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : ScrollView(context, attrs, defStyleAttr) {
-    private val maxHeightPx = (resources.displayMetrics.density * 114f).toInt()
+    private val maxHeightPx = (resources.displayMetrics.density * 110f).toInt()
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxHeightPx, MeasureSpec.AT_MOST))
+    }
+}
+
+class VoiceWaveformView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+) : View(context, attrs, defStyleAttr) {
+    private val barCount = 16
+    private val bars = FloatArray(barCount) { 0.22f }
+    private val barRect = RectF()
+    private var tick = 0f
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFF8C7DFF.toInt()
+    }
+
+    fun setAccentColor(color: Int) {
+        paint.color = color
+    }
+
+    fun pushAmplitude(amplitude: Float) {
+        tick += 0.55f
+        val norm = amplitude.coerceIn(0.10f, 1.0f)
+        for (i in 0 until barCount - 1) {
+            bars[i] = bars[i + 1] * 0.92f
+        }
+        val wave = 0.22f * kotlin.math.abs(sin(tick.toDouble())).toFloat()
+        bars[barCount - 1] = (norm * 0.85f + wave).coerceIn(0.14f, 1.0f)
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val slotW = w / barCount
+        val barW = (slotW * 0.52f).coerceAtLeast(3f)
+        val radius = barW / 2f
+        val midY = h / 2f
+        for (i in 0 until barCount) {
+            val barH = (h * bars[i]).coerceIn(barW, h)
+            val cx = i * slotW + slotW / 2f
+            barRect.set(cx - barW / 2f, midY - barH / 2f, cx + barW / 2f, midY + barH / 2f)
+            canvas.drawRoundRect(barRect, radius, radius, paint)
+        }
     }
 }
 
@@ -78,6 +129,7 @@ class AiInlinePanelView @JvmOverloads constructor(
     private lateinit var resultCard: LinearLayout
     private lateinit var loadingRow: View
     private lateinit var loadingProgress: ProgressBar
+    private lateinit var voiceWaveform: VoiceWaveformView
     private lateinit var loadingText: TextView
     private lateinit var metaRow: View
     private lateinit var diffSummary: TextView
@@ -138,6 +190,7 @@ class AiInlinePanelView @JvmOverloads constructor(
         resultCard = findViewById(R.id.ai_result_card)
         loadingRow = findViewById(R.id.ai_loading_row)
         loadingProgress = findViewById(R.id.ai_loading_progress)
+        voiceWaveform = findViewById(R.id.ai_voice_waveform)
         loadingText = findViewById(R.id.ai_loading_text)
         metaRow = findViewById(R.id.ai_meta_row)
         diffSummary = findViewById(R.id.ai_diff_summary)
@@ -171,7 +224,7 @@ class AiInlinePanelView @JvmOverloads constructor(
         btnCopy.setOnClickListener {
             if (latestCleanResult.isNotEmpty()) {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                cm?.setPrimaryClip(ClipData.newPlainText("HeliBoard AI", latestCleanResult))
+                cm?.setPrimaryClip(ClipData.newPlainText("MHRBoard AI", latestCleanResult))
                 btnCopy.text = "✓"
                 btnCopy.postDelayed({ btnCopy.text = context.getString(R.string.ai_copy) }, 1200L)
             }
@@ -372,20 +425,36 @@ class AiInlinePanelView @JvmOverloads constructor(
         )
         customPromptRow.isVisible = (mode == AiActionMode.ASSIST)
 
+        val activeColors = Settings.getValues().mColors
+        val activeAccent = readableAccentOn(
+            activeColors.get(ColorType.STRIP_BACKGROUND),
+            activeColors.get(ColorType.ACTION_KEY_BACKGROUND),
+            activeColors.get(ColorType.KEY_TEXT)
+        )
+
         when (state) {
             is AiPanelUiState.VoiceRecording -> {
                 isRecordingVoice = true
                 resultCard.isVisible = true
+                resultCard.background = pillDrawable(
+                    ColorUtils.setAlphaComponent(activeAccent, 22),
+                    ColorUtils.setAlphaComponent(activeAccent, 185),
+                    dpInt(1.5f).coerceAtLeast(1),
+                    14f
+                )
                 loadingRow.isVisible = true
-                val level = (state.amplitude * 6f).toInt().coerceIn(1, 6)
-                val bars = "▮".repeat(level) + "▯".repeat(6 - level)
-                loadingText.text = context.getString(R.string.ai_voice_listening, state.seconds, bars)
+                loadingProgress.isVisible = false
+                voiceWaveform.isVisible = true
+                voiceWaveform.setAccentColor(activeAccent)
+                voiceWaveform.pushAmplitude(state.amplitude)
+                loadingText.text = String.format(Locale.US, "00:%02d", state.seconds)
+                loadingText.setTextColor(activeAccent)
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
                 actionsScroll.isVisible = true
                 btnApply.isVisible = true
-                btnApply.text = context.getString(R.string.ai_voice_done)
+                btnApply.text = context.getString(R.string.ai_voice_done) + " ✓"
                 btnRetry.isVisible = false
                 btnInsert.isVisible = false
                 btnCopy.isVisible = false
@@ -397,6 +466,8 @@ class AiInlinePanelView @JvmOverloads constructor(
                 isRecordingVoice = false
                 resultCard.isVisible = true
                 loadingRow.isVisible = true
+                loadingProgress.isVisible = true
+                voiceWaveform.isVisible = false
                 loadingText.text = state.statusLabel
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
@@ -411,6 +482,8 @@ class AiInlinePanelView @JvmOverloads constructor(
                 refreshPromptBarVisuals()
                 latestCleanResult = ""
                 resultCard.isVisible = false
+                loadingProgress.isVisible = true
+                voiceWaveform.isVisible = false
                 metaRow.isVisible = false
                 actionsScroll.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
@@ -422,6 +495,8 @@ class AiInlinePanelView @JvmOverloads constructor(
                 latestCleanResult = ""
                 resultCard.isVisible = true
                 loadingRow.isVisible = true
+                loadingProgress.isVisible = true
+                voiceWaveform.isVisible = false
                 loadingText.text = state.statusLabel
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
@@ -434,7 +509,15 @@ class AiInlinePanelView @JvmOverloads constructor(
             is AiPanelUiState.Streaming -> {
                 latestCleanResult = state.partialText
                 resultCard.isVisible = true
+                resultCard.background = pillDrawable(
+                    activeColors.get(ColorType.KEY_BACKGROUND),
+                    ColorUtils.setAlphaComponent(activeAccent, 165),
+                    dpInt(1.5f).coerceAtLeast(1),
+                    14f
+                )
                 loadingRow.isVisible = true
+                loadingProgress.isVisible = true
+                voiceWaveform.isVisible = false
                 loadingText.text = state.statusLabel
                 metaRow.isVisible = false
                 previewScroll.isVisible = true
@@ -453,6 +536,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 latestCleanResult = activeText
                 resultCard.isVisible = true
                 loadingRow.isVisible = false
+                voiceWaveform.isVisible = false
                 previewScroll.isVisible = true
                 errorText.isVisible = false
                 actionsScroll.isVisible = true
@@ -507,6 +591,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 latestCleanResult = ""
                 resultCard.isVisible = true
                 loadingRow.isVisible = false
+                voiceWaveform.isVisible = false
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = true
@@ -522,18 +607,61 @@ class AiInlinePanelView @JvmOverloads constructor(
 
     private fun rebuildModeTabs(active: AiActionMode) {
         modeTabsContainer.removeAllViews()
+        data class ModeTab(val mode: AiActionMode, val iconRes: Int, val labelRes: Int)
         listOf(
-            AiActionMode.TRANSLATE to context.getString(R.string.ai_translate),
-            AiActionMode.GRAMMAR to context.getString(R.string.ai_grammar),
-            AiActionMode.TONE to context.getString(R.string.ai_tone),
-            AiActionMode.ASSIST to context.getString(R.string.ai_assist),
-            AiActionMode.SNIPPETS to context.getString(R.string.toolbar_snippets),
-            AiActionMode.VOICE to context.getString(R.string.pref_whisper_voice_title)
-        ).forEach { (tabMode, label) ->
-            addChip(modeTabsContainer, label, selected = (tabMode == active), bold = (tabMode == active)) {
-                if (tabMode != currentMode) callbacks?.onSwitchMode(tabMode)
+            ModeTab(AiActionMode.TRANSLATE, R.drawable.ic_ai_translate, R.string.ai_translate),
+            ModeTab(AiActionMode.GRAMMAR, R.drawable.ic_ai_grammar, R.string.ai_grammar),
+            ModeTab(AiActionMode.TONE, R.drawable.ic_ai_tone, R.string.ai_tone),
+            ModeTab(AiActionMode.ASSIST, R.drawable.ic_ai_assist, R.string.ai_tab_assist),
+            ModeTab(AiActionMode.SNIPPETS, R.drawable.ic_snippets, R.string.toolbar_snippets),
+            ModeTab(AiActionMode.VOICE, R.drawable.ic_ai_mic, R.string.ai_tab_voice)
+        ).forEach { tab ->
+            addModeTab(modeTabsContainer, tab.iconRes, context.getString(tab.labelRes), selected = (tab.mode == active)) {
+                if (tab.mode != currentMode) callbacks?.onSwitchMode(tab.mode)
             }
         }
+    }
+
+    private fun addModeTab(
+        parent: LinearLayout,
+        iconRes: Int,
+        label: String,
+        selected: Boolean,
+        onClick: () -> Unit
+    ) {
+        val colors = Settings.getValues().mColors
+        val textPrimary = colors.get(ColorType.KEY_TEXT)
+        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
+        val fgColor = if (selected) accent else ColorUtils.setAlphaComponent(textPrimary, 215)
+        val fillColor = if (selected) ColorUtils.setAlphaComponent(accent, 34) else colors.get(ColorType.KEY_BACKGROUND)
+        val strokeColor = if (selected) accent else ColorUtils.setAlphaComponent(textPrimary, 34)
+        val strokePx = dpInt(if (selected) 1.4f else 1f).coerceAtLeast(1)
+
+        val pill = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dpInt(10f), dpInt(5f), dpInt(10f), dpInt(5f))
+            background = pillDrawable(fillColor, strokeColor, strokePx, 14f)
+            contentDescription = label
+            setOnClickListener { onClick() }
+        }
+        val icon = ImageView(context).apply {
+            setImageResource(iconRes)
+            setColorFilter(fgColor)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        pill.addView(icon, LayoutParams(dpInt(14f), dpInt(14f)).apply { marginEnd = dpInt(5f) })
+        val tv = TextView(context).apply {
+            text = label
+            textSize = 11.5f
+            maxLines = 1
+            if (selected) setTypeface(typeface, Typeface.BOLD)
+            setTextColor(fgColor)
+        }
+        pill.addView(tv, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        parent.addView(pill, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            marginEnd = dpInt(6f)
+        })
     }
 
     private fun rebuildPresets(mode: AiActionMode) {

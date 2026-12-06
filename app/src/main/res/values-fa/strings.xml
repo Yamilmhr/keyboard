@@ -95,10 +95,10 @@
     <string name="enable_clipboard_history">فعال‌سازی تاریخچه کلیپ‌بورد</string>
     <string name="select_input_method">"انتخاب روش ورودی"</string>
     <string name="settings_category_clipboard_history">تاریخچه کلیپ‌بورد</string>
-    <string name="spell_checker_service_name">غلط‌گیر املایی HeliBoard AI</string>
-    <string name="android_spell_checker_settings">تنظیمات غلط‌گیر املایی HeliBoard AI</string>
+    <string name="spell_checker_service_name">غلط‌گیر املایی MHRBoard</string>
+    <string name="android_spell_checker_settings">تنظیمات غلط‌گیر املایی MHRBoard</string>
     <string name="show_emoji_key">کلید ایموجی</string>
-    <string name="ime_settings">تنظیمات HeliBoard AI</string>
+    <string name="ime_settings">تنظیمات MHRBoard</string>
     <string name="settings_category_additional_keys">کلیدهای بیشتر</string>
     <string name="settings_category_experimental">آزمایشی</string>
     <string name="settings_category_miscellaneous">متفرقه</string>
@@ -546,7 +546,7 @@
     <string name="gesture_data_add_key">افزودن کلید نوار ابزار</string>
     <string name="gesture_data_no_known_dict">جمع‌آوری در پس‌زمینه فقط کلماتی را جمع‌آوری می‌کند که از واژه‌نامه‌های داخلی برنامه یا واژه‌نامه‌های موجود در &lt;a href=%s&gt;مخزن واژه‌نامه‌ها&lt;/a&gt; می‌آیند. در حال حاضر هیچ واژه‌نامه‌ای از این نوع فعال ندارید.</string>
     <string name="gesture_data_swipe_o_scope">ابزار مصورسازی داده‌های اشاره‌ای: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
-    <!-- HeliBoard AI Localization -->
+    <!-- MHRBoard AI Localization -->
     <string name="ai_grammar">دستور زبان</string>
     <string name="ai_tone">لحن</string>
     <string name="ai_translate">ترجمه</string>
@@ -637,7 +637,7 @@
     <string name="ai_scan">اسکن صفحه</string>
     <string name="toolbar_ai_scan">اسکن صفحه</string>
     <string name="spoken_description_ai_scan">اسکن هوشمند صفحه</string>
-    <string name="ai_scan_accessibility_label">اسکن هوشمند صفحه HeliBoard AI</string>
+    <string name="ai_scan_accessibility_label">اسکن هوشمند صفحه MHRBoard</string>
     <string name="ai_scan_accessibility_desc">امکان اسکن فوری صفحه بدون پنجره مجوز در اندروید ۱۱ به بالا یا با دکمه دسترسی‌پذیری</string>
     <string name="ai_scan_settings_title">اسکن هوشمند صفحه (Circle to AI)</string>
     <string name="ai_scan_settings_summary">انتخاب هر متن یا تصویر روی صفحه (حتی اینستاگرام) برای استخراج متن (OCR)، ترجمه، توضیح یا جستجوی گوگل لنز.</string>
@@ -651,20 +651,54 @@
     <string name="ai_scan_notif_channel">اسکن هوشمند صفحه</string>
     <string name="ai_scan_notif_capturing">در حال گرفتن تصویر از صفحه…</string>
     <string name="ai_scan_notif_floating">دکمه شناور اسکن هوشمند فعال است</string>
-    <string name="ai_scan_overlay_hint">گوشه‌ها را بکشید یا یک کادر جدید رسم کنید</string>
+    <string name="ai_scan_overlay_hint">دور هر بخش خط بکشید یا کادر را تنظیم کنید</string>
     <string name="ai_scan_full_screen">تمام صفحه</string>
     <string name="ai_scan_action_ocr">استخراج متن</string>
     <string name="ai_scan_action_translate">ترجمه</string>
-    <string name="ai_scan_action_explain">توضیح / سوال</string>
+    <string name="ai_scan_action_explain">توضیح</string>
+    <string name="ai_scan_action_ask">پرسش / صوتی</string>
+    <string name="ai_scan_action_shop">لینک خرید</string>
     <string name="ai_scan_action_lens">لنز / جستجو</string>
-    <string name="ai_scan_question_hint">هر سوالی درباره این بخش دارید بنویسید…</string>
+    <string name="ai_scan_question_hint">سوال خود را بنویسید یا میکروفون را بزنید…</string>
+    <string name="ai_scan_ask_hint_capsule">سوال بنویسید یا با صدا بپرسید…</string>
+    <string name="ai_scan_voice_ask">سوال صوتی</string>
+    <string name="ai_scan_voice_listening">در حال شنیدن… برای ارسال دوباره بزنید</string>
+    <string name="ai_scan_voice_denied">برای سوال صوتی دسترسی میکروفون لازم است.</string>
     <string name="ai_scan_analyzing">در حال تحلیل کادر انتخاب‌شده با هوش مصنوعی…</string>
+    <string name="ai_scan_analyzing_voice">در حال تحلیل سوال صوتی و تصویر…</string>
+    <string name="ai_scan_searching_shop">در حال یافتن محصول و لینک‌های خرید…</string>
     <string name="ai_scan_identifying_search">در حال شناسایی تصویر برای جستجوی گوگل…</string>
     <string name="ai_scan_recrop">انتخاب مجدد</string>
     <string name="ai_scan_google_web">جستجو در گوگل</string>
+    <string name="ai_scan_translate_result">ترجمه این متن</string>
+    <string name="ai_scan_share">اشتراک‌گذاری</string>
+    <string name="ai_scan_shop_links_title">لینک‌های خرید و سایت‌ها (باز شدن در کروم)</string>
+    <string name="ai_scan_open_chrome">باز کردن در کروم</string>
+    <string name="ai_scan_drop_to_close">برای بستن اینجا رها کنید</string>
+    <string name="ai_scan_chip_summarize">خلاصه کن</string>
+    <string name="ai_scan_chip_key_points">نکات مهم</string>
+    <string name="ai_scan_chip_what_product">مدل و برند چیه؟</string>
+    <string name="ai_scan_chip_reply">پیشنهاد پاسخ</string>
     <string name="ai_scan_share_lens">جستجوی تصویر با گوگل لنز / برنامه‌ها</string>
     <string name="ai_scan_ready_insert">متن کپی شد و آماده درج است</string>
     <string name="ai_scan_no_vision_key">برای تحلیل تصویر صفحه، کلید Gemini API را در تنظیمات ← هوش مصنوعی و ترجمه وارد کنید.</string>
     <string name="ai_scan_capture_failed">گرفتن تصویر صفحه لغو شد یا در دسترس نیست.</string>
     <string name="ai_scan_lens_unavailable">برنامه گوگل لنز پیدا نشد؛ جستجوی هوشمند وب در مرورگر باز می‌شود.</string>
+    <string name="ai_tab_assist">دستیار</string>
+    <string name="ai_tab_voice">صوتی</string>
+    <string name="ai_hub_readiness_title">آماده‌سازی سیستم</string>
+    <string name="ai_hub_step_keyboard">۱. فعال‌سازی کیبورد MHRBoard</string>
+    <string name="ai_hub_step_keyboard_ok">کیبورد فعال و انتخاب شده است ✓</string>
+    <string name="ai_hub_step_keyboard_enable">برای فعال‌سازی کیبورد بزنید</string>
+    <string name="ai_hub_step_keyboard_select">برای انتخاب به‌عنوان پیش‌فرض بزنید</string>
+    <string name="ai_hub_step_scan">۲. حباب اسکن و دسترسی فوری</string>
+    <string name="ai_hub_step_scan_ok">حباب اسکن و دسترسی‌ها آماده است ✓</string>
+    <string name="ai_hub_step_scan_tap">برای مجوز روی صفحه یا حباب اسکن بزنید</string>
+    <string name="ai_hub_step_engine">۳. موتور هوش مصنوعی یا مترجم آفلاین</string>
+    <string name="ai_hub_step_engine_ok">آماده (%1$s)</string>
+    <string name="ai_hub_step_engine_tap">کلید API وارد کنید یا مترجم آفلاین نصب کنید</string>
+    <string name="ai_hub_bento_title">امکانات هوشمند MHRBoard</string>
+    <string name="ai_hub_configured">تنظیم شده ✓</string>
+    <string name="ai_hub_key_needed">نیاز به کلید</string>
+    <string name="ai_hub_snippets_count">%1$d میان‌بر ذخیره شده</string>
 </resources>
