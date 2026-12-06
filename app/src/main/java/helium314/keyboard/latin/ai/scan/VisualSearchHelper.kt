@@ -81,4 +81,16 @@ object VisualSearchHelper {
             StoreLinkOption("Amazon", "https://www.amazon.com/s?k=$encoded")
         )
     }
+
+    fun openStoreSearch(context: Context, storeId: String, query: String): Boolean {
+        val clean = query.trim()
+        if (clean.isEmpty()) return false
+        val encoded = Uri.encode(clean)
+        val url = when (storeId) {
+            "digikala" -> "https://www.digikala.com/search/?q=$encoded"
+            "torob" -> "https://torob.com/search/?query=$encoded"
+            else -> "https://www.google.com/search?tbm=shop&q=$encoded"
+        }
+        return openUrlInChrome(context, url)
+    }
 }

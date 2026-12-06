@@ -14,13 +14,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -299,7 +297,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 }
             }
 
-            // 2. 2x2 Bento Quick Grid
+            // 2. Full-Width Stacked Studio Cards
             Text(
                 text = stringResource(R.string.ai_hub_bento_title),
                 style = MaterialTheme.typography.titleSmall,
@@ -308,150 +306,76 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
-            // Bento Row 1: Screen Scan + Whisper Voice
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            // Studio Card 1: Screen Scan
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_ai_scan),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = floatingScanEnabled && hasOverlayPermission,
-                                    onCheckedChange = { enable ->
-                                        if (enable && !ScreenScanStore.canDrawOverlays(context)) {
-                                            pendingOverlayEnable = true
-                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                                runCatching {
-                                                    context.startActivity(
-                                                        Intent(
-                                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                            Uri.parse("package:${context.packageName}")
-                                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                    )
-                                                }
-                                            }
-                                        } else {
-                                            floatingScanEnabled = enable
-                                            ScreenScanStore.setFloatingEnabled(context, enable)
-                                            ScreenScanFloatingService.syncServiceState(context)
-                                        }
-                                    }
-                                )
-                            }
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_scan),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = stringResource(R.string.ai_scan),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = stringResource(R.string.ai_scan_floating_title),
+                                text = stringResource(R.string.ai_scan_floating_summary),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Button(
-                                onClick = {
-                                    ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.ai_scan_test_btn), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                            }
-                            OutlinedButton(
-                                onClick = { expandScanDetails = !expandScanDetails },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Text(if (expandScanDetails) "▲" else "▼", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
-                }
-
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_ai_mic),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = whisperVoiceEnabled,
-                                    onCheckedChange = {
-                                        whisperVoiceEnabled = it
-                                        prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, it) }
+                        Switch(
+                            checked = floatingScanEnabled && hasOverlayPermission,
+                            onCheckedChange = { enable ->
+                                if (enable && !ScreenScanStore.canDrawOverlays(context)) {
+                                    pendingOverlayEnable = true
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(
+                                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                                    Uri.parse("package:${context.packageName}")
+                                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            )
+                                        }
                                     }
-                                )
+                                } else {
+                                    floatingScanEnabled = enable
+                                    ScreenScanStore.setFloatingEnabled(context, enable)
+                                    ScreenScanFloatingService.syncServiceState(context)
+                                }
                             }
-                            Text(
-                                text = stringResource(R.string.pref_whisper_voice_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = stringResource(R.string.pref_whisper_voice_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
+                            },
+                            modifier = Modifier.weight(1f)
                         ) {
-                            listOf("auto" to "Auto", "fa" to "فارسی", "en" to "EN", "ar" to "AR").forEach { (code, name) ->
-                                FilterChip(
-                                    selected = voiceLanguage == code,
-                                    onClick = {
-                                        voiceLanguage = code
-                                        prefs.edit { putString(AiSessionManager.PREF_VOICE_LANGUAGE, code) }
-                                    },
-                                    label = { Text(name, style = MaterialTheme.typography.labelSmall) }
-                                )
-                            }
+                            Text(stringResource(R.string.ai_scan_test_btn))
+                        }
+                        OutlinedButton(onClick = { expandScanDetails = !expandScanDetails }) {
+                            Text(if (expandScanDetails) "▲" else "▼")
                         }
                     }
                 }
@@ -506,46 +430,91 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 }
             }
 
-            // Bento Row 2: Offline Translator + Smart Snippets
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            // Studio Card 2: Whisper Voice Dictation
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_ai_translate),
-                                    contentDescription = null,
-                                    tint = if (pluginInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = translateFallback,
-                                    onCheckedChange = {
-                                        translateFallback = it
-                                        prefs.edit { putBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, it) }
-                                    }
-                                )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_mic),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.pref_whisper_voice_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = stringResource(R.string.pref_whisper_voice_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = whisperVoiceEnabled,
+                            onCheckedChange = {
+                                whisperVoiceEnabled = it
+                                prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, it) }
                             }
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("auto" to "Auto", "fa" to "فارسی", "en" to "English", "ar" to "العربية").forEach { (code, name) ->
+                            FilterChip(
+                                selected = voiceLanguage == code,
+                                onClick = {
+                                    voiceLanguage = code
+                                    prefs.edit { putString(AiSessionManager.PREF_VOICE_LANGUAGE, code) }
+                                },
+                                label = { Text(name) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Studio Card 3: Offline Translator Plugin
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_translate),
+                            contentDescription = null,
+                            tint = if (pluginInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = stringResource(R.string.ai_offline_plugin_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = stringResource(
@@ -553,91 +522,97 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                     else R.string.ai_offline_plugin_missing
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        if (pluginInstalled) {
-                            OutlinedButton(
-                                onClick = {
-                                    context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
-                                        runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                    }
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(stringResource(R.string.ai_translate_fallback_title), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        } else {
-                            Text(
-                                text = stringResource(R.string.ai_translate_fallback_title),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-                }
-
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_snippets),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = snippetsAutoExpand,
-                                    onCheckedChange = {
-                                        snippetsAutoExpand = it
-                                        prefs.edit { putBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, it) }
-                                    }
-                                )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.ai_translate_fallback_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(R.string.ai_translate_fallback_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = translateFallback,
+                            onCheckedChange = {
+                                translateFallback = it
+                                prefs.edit { putBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, it) }
                             }
+                        )
+                    }
+                    if (pluginInstalled) {
+                        OutlinedButton(
+                            onClick = {
+                                context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
+                                    runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("${stringResource(R.string.ai_hub_open_translator)} ↗")
+                        }
+                    }
+                }
+            }
+
+            // Studio Card 4: Quick Snippets
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_snippets),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = stringResource(R.string.pref_snippets_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = stringResource(R.string.ai_hub_snippets_count, snippetsList.size),
+                                text = "${stringResource(R.string.ai_hub_snippets_count, snippetsList.size)} · ${stringResource(R.string.pref_snippets_auto_expand)}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = { expandSnippetsDrawer = !expandSnippetsDrawer },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = stringResource(R.string.snippets) + if (expandSnippetsDrawer) " ▲" else " ▼",
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1
-                            )
-                        }
+                        Switch(
+                            checked = snippetsAutoExpand,
+                            onCheckedChange = {
+                                snippetsAutoExpand = it
+                                prefs.edit { putBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, it) }
+                            }
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { expandSnippetsDrawer = !expandSnippetsDrawer },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("${stringResource(R.string.snippets)} (${snippetsList.size}) ${if (expandSnippetsDrawer) "▲" else "▼"}")
                     }
                 }
             }

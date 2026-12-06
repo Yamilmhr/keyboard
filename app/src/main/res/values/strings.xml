@@ -1480,5 +1480,13 @@ New dictionary:
     <string name="ai_hub_configured">Configured ✓</string>
     <string name="ai_hub_key_needed">Key needed</string>
     <string name="ai_hub_snippets_count">%1$d saved shortcuts</string>
+    <string name="ai_hub_open_translator">Open Offline Translator</string>
+    <string name="ai_scan_show_menu">Actions ▲</string>
+    <string name="ai_scan_show_result">Result ▲</string>
+    <string name="ai_scan_pill_title">MHRBoard Scan</string>
+    <string name="ai_scan_close_pill">Close</string>
+    <string name="ai_scan_store_digikala">Digikala</string>
+    <string name="ai_scan_store_torob">Torob</string>
+    <string name="ai_scan_store_google_shop">Google Shopping</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

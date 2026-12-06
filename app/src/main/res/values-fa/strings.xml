@@ -701,4 +701,12 @@
     <string name="ai_hub_configured">تنظیم شده ✓</string>
     <string name="ai_hub_key_needed">نیاز به کلید</string>
     <string name="ai_hub_snippets_count">%1$d میان‌بر ذخیره شده</string>
+    <string name="ai_hub_open_translator">باز کردن مترجم آفلاین</string>
+    <string name="ai_scan_show_menu">منو ▲</string>
+    <string name="ai_scan_show_result">نتیجه ▲</string>
+    <string name="ai_scan_pill_title">اسکن MHRBoard</string>
+    <string name="ai_scan_close_pill">بستن</string>
+    <string name="ai_scan_store_digikala">دیجی‌کالا</string>
+    <string name="ai_scan_store_torob">ترب</string>
+    <string name="ai_scan_store_google_shop">گوگل شاپینگ</string>
 </resources>

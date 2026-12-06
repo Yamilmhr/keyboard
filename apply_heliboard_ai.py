@@ -3681,13 +3681,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -3966,7 +3964,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 }
             }
 
-            // 2. 2x2 Bento Quick Grid
+            // 2. Full-Width Stacked Studio Cards
             Text(
                 text = stringResource(R.string.ai_hub_bento_title),
                 style = MaterialTheme.typography.titleSmall,
@@ -3975,150 +3973,76 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
-            // Bento Row 1: Screen Scan + Whisper Voice
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            // Studio Card 1: Screen Scan
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_ai_scan),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = floatingScanEnabled && hasOverlayPermission,
-                                    onCheckedChange = { enable ->
-                                        if (enable && !ScreenScanStore.canDrawOverlays(context)) {
-                                            pendingOverlayEnable = true
-                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                                runCatching {
-                                                    context.startActivity(
-                                                        Intent(
-                                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                            Uri.parse("package:${context.packageName}")
-                                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                    )
-                                                }
-                                            }
-                                        } else {
-                                            floatingScanEnabled = enable
-                                            ScreenScanStore.setFloatingEnabled(context, enable)
-                                            ScreenScanFloatingService.syncServiceState(context)
-                                        }
-                                    }
-                                )
-                            }
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_scan),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = stringResource(R.string.ai_scan),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = stringResource(R.string.ai_scan_floating_title),
+                                text = stringResource(R.string.ai_scan_floating_summary),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Button(
-                                onClick = {
-                                    ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.ai_scan_test_btn), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                            }
-                            OutlinedButton(
-                                onClick = { expandScanDetails = !expandScanDetails },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Text(if (expandScanDetails) "▲" else "▼", style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
-                }
-
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_ai_mic),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = whisperVoiceEnabled,
-                                    onCheckedChange = {
-                                        whisperVoiceEnabled = it
-                                        prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, it) }
+                        Switch(
+                            checked = floatingScanEnabled && hasOverlayPermission,
+                            onCheckedChange = { enable ->
+                                if (enable && !ScreenScanStore.canDrawOverlays(context)) {
+                                    pendingOverlayEnable = true
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(
+                                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                                    Uri.parse("package:${context.packageName}")
+                                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            )
+                                        }
                                     }
-                                )
+                                } else {
+                                    floatingScanEnabled = enable
+                                    ScreenScanStore.setFloatingEnabled(context, enable)
+                                    ScreenScanFloatingService.syncServiceState(context)
+                                }
                             }
-                            Text(
-                                text = stringResource(R.string.pref_whisper_voice_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = stringResource(R.string.pref_whisper_voice_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
+                            },
+                            modifier = Modifier.weight(1f)
                         ) {
-                            listOf("auto" to "Auto", "fa" to "فارسی", "en" to "EN", "ar" to "AR").forEach { (code, name) ->
-                                FilterChip(
-                                    selected = voiceLanguage == code,
-                                    onClick = {
-                                        voiceLanguage = code
-                                        prefs.edit { putString(AiSessionManager.PREF_VOICE_LANGUAGE, code) }
-                                    },
-                                    label = { Text(name, style = MaterialTheme.typography.labelSmall) }
-                                )
-                            }
+                            Text(stringResource(R.string.ai_scan_test_btn))
+                        }
+                        OutlinedButton(onClick = { expandScanDetails = !expandScanDetails }) {
+                            Text(if (expandScanDetails) "▲" else "▼")
                         }
                     }
                 }
@@ -4173,46 +4097,91 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 }
             }
 
-            // Bento Row 2: Offline Translator + Smart Snippets
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            // Studio Card 2: Whisper Voice Dictation
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_ai_translate),
-                                    contentDescription = null,
-                                    tint = if (pluginInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = translateFallback,
-                                    onCheckedChange = {
-                                        translateFallback = it
-                                        prefs.edit { putBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, it) }
-                                    }
-                                )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_mic),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.pref_whisper_voice_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = stringResource(R.string.pref_whisper_voice_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = whisperVoiceEnabled,
+                            onCheckedChange = {
+                                whisperVoiceEnabled = it
+                                prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, it) }
                             }
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("auto" to "Auto", "fa" to "فارسی", "en" to "English", "ar" to "العربية").forEach { (code, name) ->
+                            FilterChip(
+                                selected = voiceLanguage == code,
+                                onClick = {
+                                    voiceLanguage = code
+                                    prefs.edit { putString(AiSessionManager.PREF_VOICE_LANGUAGE, code) }
+                                },
+                                label = { Text(name) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Studio Card 3: Offline Translator Plugin
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_ai_translate),
+                            contentDescription = null,
+                            tint = if (pluginInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = stringResource(R.string.ai_offline_plugin_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = stringResource(
@@ -4220,91 +4189,97 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                     else R.string.ai_offline_plugin_missing
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        if (pluginInstalled) {
-                            OutlinedButton(
-                                onClick = {
-                                    context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
-                                        runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                    }
-                                },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(stringResource(R.string.ai_translate_fallback_title), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        } else {
-                            Text(
-                                text = stringResource(R.string.ai_translate_fallback_title),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-                }
-
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp).fillMaxHeight(),
-                        verticalArrangement = Arrangement.SpaceBetween
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_snippets),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Switch(
-                                    checked = snippetsAutoExpand,
-                                    onCheckedChange = {
-                                        snippetsAutoExpand = it
-                                        prefs.edit { putBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, it) }
-                                    }
-                                )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.ai_translate_fallback_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = stringResource(R.string.ai_translate_fallback_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = translateFallback,
+                            onCheckedChange = {
+                                translateFallback = it
+                                prefs.edit { putBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, it) }
                             }
+                        )
+                    }
+                    if (pluginInstalled) {
+                        OutlinedButton(
+                            onClick = {
+                                context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
+                                    runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("${stringResource(R.string.ai_hub_open_translator)} ↗")
+                        }
+                    }
+                }
+            }
+
+            // Studio Card 4: Quick Snippets
+            ElevatedCard(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_snippets),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 text = stringResource(R.string.pref_snippets_title),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = stringResource(R.string.ai_hub_snippets_count, snippetsList.size),
+                                text = "${stringResource(R.string.ai_hub_snippets_count, snippetsList.size)} · ${stringResource(R.string.pref_snippets_auto_expand)}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = { expandSnippetsDrawer = !expandSnippetsDrawer },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = stringResource(R.string.snippets) + if (expandSnippetsDrawer) " ▲" else " ▼",
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1
-                            )
-                        }
+                        Switch(
+                            checked = snippetsAutoExpand,
+                            onCheckedChange = {
+                                snippetsAutoExpand = it
+                                prefs.edit { putBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, it) }
+                            }
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { expandSnippetsDrawer = !expandSnippetsDrawer },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("${stringResource(R.string.snippets)} (${snippetsList.size}) ${if (expandSnippetsDrawer) "▲" else "▼"}")
                     }
                 }
             }
@@ -5390,9 +5365,17 @@ new_scan_strings = """    <!-- Smart Screen Scan (Circle-to-AI) -->
     <string name="ai_hub_configured">Configured ✓</string>
     <string name="ai_hub_key_needed">Key needed</string>
     <string name="ai_hub_snippets_count">%1$d saved shortcuts</string>
+    <string name="ai_hub_open_translator">Open Offline Translator</string>
+    <string name="ai_scan_show_menu">Actions ▲</string>
+    <string name="ai_scan_show_result">Result ▲</string>
+    <string name="ai_scan_pill_title">MHRBoard Scan</string>
+    <string name="ai_scan_close_pill">Close</string>
+    <string name="ai_scan_store_digikala">Digikala</string>
+    <string name="ai_scan_store_torob">Torob</string>
+    <string name="ai_scan_store_google_shop">Google Shopping</string>
     <!-- new strings should go above the section for gesture data gathering -->"""
 str_txt = p_str_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt:
+if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt or '<string name="ai_scan_pill_title">' not in str_txt:
     _anchor = "    <!-- new strings should go above the section for gesture data gathering -->"
     assert _anchor in str_txt
     if '    <!-- Smart Screen Scan (Circle-to-AI) -->' in str_txt:
@@ -5569,16 +5552,37 @@ fa_ai_strings = """    <!-- MHRBoard AI Localization -->
     <string name="ai_hub_configured">تنظیم شده ✓</string>
     <string name="ai_hub_key_needed">نیاز به کلید</string>
     <string name="ai_hub_snippets_count">%1$d میان‌بر ذخیره شده</string>
+    <string name="ai_hub_open_translator">باز کردن مترجم آفلاین</string>
+    <string name="ai_scan_show_menu">منو ▲</string>
+    <string name="ai_scan_show_result">نتیجه ▲</string>
+    <string name="ai_scan_pill_title">اسکن MHRBoard</string>
+    <string name="ai_scan_close_pill">بستن</string>
+    <string name="ai_scan_store_digikala">دیجی‌کالا</string>
+    <string name="ai_scan_store_torob">ترب</string>
+    <string name="ai_scan_store_google_shop">گوگل شاپینگ</string>
 </resources>"""
 p_fa_file = base / "app/src/main/res/values-fa/strings.xml"
 fa_txt = p_fa_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt:
+if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt or '<string name="ai_scan_pill_title">' not in fa_txt:
     for _old_fa_marker in ("    <!-- MHRBoard AI Localization -->", "    <!-- HeliBoard AI Localization -->"):
         if _old_fa_marker in fa_txt:
             fa_txt = fa_txt.split(_old_fa_marker)[0] + "</resources>"
             break
     assert "</resources>" in fa_txt
     p_fa_file.write_text(fa_txt.replace("</resources>", fa_ai_strings, 1), encoding="utf-8", newline="\n")
+
+_debug_brand_xml = """<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+<resources>
+    <string name="english_ime_name" translatable="false">MHRBoard</string>
+    <string name="spell_checker_service_name" translatable="false">MHRBoard Spell Checker</string>
+    <string name="ime_settings" translatable="false">MHRBoard Settings</string>
+</resources>
+"""
+write("app/src/debug/res/values/strings.xml", _debug_brand_xml)
+write("app/src/debugNoMinify/res/values/strings.xml", _debug_brand_xml)
 
 
 patch("app/src/main/java/helium314/keyboard/keyboard/internal/keyboard_parser/floris/KeyCode.kt",
@@ -7794,6 +7798,39 @@ write("app/src/main/res/drawable/ic_ai_mic.xml", """<vector xmlns:android="http:
 </vector>
 """)
 
+write("app/src/main/res/drawable/ic_ai_ocr.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,7V5c0,-1.1 0.9,-2 2,-2h3v2H6v2H4zM15,3h3c1.1,0 2,0.9 2,2v2h-2V5h-3V3zM4,17h2v2h3v2H6c-1.1,0 -2,-0.9 -2,-2v-2zM18,17h2v2c0,1.1 -0.9,2 -2,2h-3v-2h3v-2zM8,8h8v2h-3v7h-2v-7H8V8z" />
+</vector>
+""")
+
+write("app/src/main/res/drawable/ic_ai_lens.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,7V5c0,-1.1 0.9,-2 2,-2h3v2H6v2H4zM15,3h3c1.1,0 2,0.9 2,2v2h-2V5h-3V3zM4,17h2v2h3v2H6c-1.1,0 -2,-0.9 -2,-2v-2zM18,17h2v2c0,1.1 -0.9,2 -2,2h-3v-2h3v-2zM11.5,7.5a4,4 0 1,0 2.47,7.14l2.19,2.19l1.41,-1.41l-2.19,-2.19A4,4 0 0,0 11.5,7.5zM11.5,9.5a2,2 0 1,1 0,4a2,2 0 0,1 0,-4z" />
+</vector>
+""")
+
+write("app/src/main/res/drawable/ic_ai_shop.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7,18c-1.1,0 -1.99,0.9 -1.99,2S5.9,22 7,22s2,-0.9 2,-2s-0.9,-2 -2,-2zM1,2v2h2l3.6,7.59l-1.35,2.45c-0.16,0.28 -0.25,0.61 -0.25,0.96c0,1.1 0.9,2 2,2h12v-2H7.42c-0.14,0 -0.25,-0.11 -0.25,-0.25l0.03,-0.12l0.9,-1.63h7.45c0.75,0 1.41,-0.41 1.75,-1.03l3.58,-6.49A1,1 0 0,0 20,4H5.21l-0.94,-2H1zM17,18c-1.1,0 -1.99,0.9 -1.99,2s0.89,2 1.99,2s2,-0.9 2,-2s-0.9,-2 -2,-2z" />
+</vector>
+""")
+
 write("app/src/main/res/xml/screen_scan_paths.xml", """<?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="screen_scan_cache" path="screen_scan/" />
@@ -8413,6 +8450,18 @@ object VisualSearchHelper {
             StoreLinkOption("خرید در گوگل", "https://www.google.com/search?q=$encodedBuy"),
             StoreLinkOption("Amazon", "https://www.amazon.com/s?k=$encoded")
         )
+    }
+
+    fun openStoreSearch(context: Context, storeId: String, query: String): Boolean {
+        val clean = query.trim()
+        if (clean.isEmpty()) return false
+        val encoded = Uri.encode(clean)
+        val url = when (storeId) {
+            "digikala" -> "https://www.digikala.com/search/?q=$encoded"
+            "torob" -> "https://torob.com/search/?query=$encoded"
+            else -> "https://www.google.com/search?tbm=shop&q=$encoded"
+        }
+        return openUrlInChrome(context, url)
     }
 }
 """)
@@ -9391,7 +9440,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9413,6 +9464,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -9428,8 +9480,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -9447,10 +9497,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
@@ -9586,6 +9638,8 @@ private fun ScreenScanOverlayContent(
     }
 
     var isLoading by remember { mutableStateOf(false) }
+    var sheetCollapsed by remember { mutableStateOf(false) }
+    var showLanguageDrawer by remember { mutableStateOf(false) }
     var resultText by remember { mutableStateOf<String?>(null) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var providerLabel by remember { mutableStateOf<String?>(null) }
@@ -9629,12 +9683,47 @@ private fun ScreenScanOverlayContent(
         resultQueries = emptyList()
         errorText = null
         resultText = null
+        sheetCollapsed = false
         isLoading = true
         scope.launch {
             val res = visionClient.analyze(context, cropped, action, targetLanguage, questionOverride)
             isLoading = false
             when (res) {
                 is VisionResult.Success -> applyVisionSuccess(action, res)
+                is VisionResult.Error -> errorText = res.message
+            }
+        }
+    }
+
+    fun runStoreQuickSearch(storeId: String) {
+        val existingQuery = resultQueries.firstOrNull() ?: lastSearchQuery
+        if (!existingQuery.isNullOrBlank()) {
+            VisualSearchHelper.openStoreSearch(context, storeId, existingQuery)
+            return
+        }
+        if (isRecordingVoice) {
+            audioRecorder.cancel()
+            isRecordingVoice = false
+        }
+        val cropped = cropSelectedBitmap()
+        croppedPreview = cropped
+        lastAction = ScanAction.SHOPPING_LINKS
+        errorText = null
+        resultText = null
+        sheetCollapsed = false
+        isLoading = true
+        scope.launch {
+            val res = visionClient.analyze(context, cropped, ScanAction.IDENTIFY_FOR_SEARCH, targetLanguage, null)
+            isLoading = false
+            when (res) {
+                is VisionResult.Success -> {
+                    val query = res.searchQueries.firstOrNull() ?: res.text
+                    lastSearchQuery = query
+                    resultText = query
+                    providerLabel = res.providerLabel
+                    resultQueries = listOf(query)
+                    VisualSearchHelper.openStoreSearch(context, storeId, query)
+                }
                 is VisionResult.Error -> errorText = res.message
             }
         }
@@ -9649,6 +9738,7 @@ private fun ScreenScanOverlayContent(
         resultQueries = emptyList()
         errorText = null
         resultText = null
+        sheetCollapsed = false
         isLoading = true
         scope.launch {
             val res = visionClient.analyzeVoiceQuestion(context, cropped, wavBytes)
@@ -9663,6 +9753,7 @@ private fun ScreenScanOverlayContent(
     fun translateCurrentResult(textToTranslate: String) {
         lastAction = ScanAction.TRANSLATE
         errorText = null
+        sheetCollapsed = false
         isLoading = true
         scope.launch {
             val res = visionClient.translateExtractedText(context, textToTranslate, targetLanguage)
@@ -9865,42 +9956,50 @@ private fun ScreenScanOverlayContent(
                 val t = cropBox.top * size.height
                 val r = cropBox.right * size.width
                 val b = cropBox.bottom * size.height
-                val scrim = Color.Black.copy(alpha = 0.58f)
+                val scrim = Color.Black.copy(alpha = 0.54f)
 
                 drawRect(scrim, topLeft = Offset.Zero, size = Size(size.width, t))
                 drawRect(scrim, topLeft = Offset(0f, b), size = Size(size.width, size.height - b))
                 drawRect(scrim, topLeft = Offset(0f, t), size = Size(l, b - t))
                 drawRect(scrim, topLeft = Offset(r, t), size = Size(size.width - r, b - t))
 
-                drawRect(
+                val boxRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx())
+                drawRoundRect(
+                    color = Color(0xFFE0DCFF).copy(alpha = 0.35f),
+                    topLeft = Offset(l, t),
+                    size = Size(r - l, b - t),
+                    cornerRadius = boxRadius,
+                    style = Stroke(width = 6.dp.toPx())
+                )
+                drawRoundRect(
                     color = Color.White,
                     topLeft = Offset(l, t),
                     size = Size(r - l, b - t),
-                    style = Stroke(width = 2.dp.toPx())
+                    cornerRadius = boxRadius,
+                    style = Stroke(width = 2.5.dp.toPx())
                 )
 
-                val handleLen = 18.dp.toPx().coerceAtMost((r - l) / 3f).coerceAtMost((b - t) / 3f)
-                val accent = Color(0xFF9C8CFF)
-                val sw = 4.dp.toPx()
-                // Corner Handles
-                drawLine(accent, Offset(l, t), Offset(l + handleLen, t), sw, StrokeCap.Round)
-                drawLine(accent, Offset(l, t), Offset(l, t + handleLen), sw, StrokeCap.Round)
-                drawLine(accent, Offset(r, t), Offset(r - handleLen, t), sw, StrokeCap.Round)
-                drawLine(accent, Offset(r, t), Offset(r, t + handleLen), sw, StrokeCap.Round)
-                drawLine(accent, Offset(l, b), Offset(l + handleLen, b), sw, StrokeCap.Round)
-                drawLine(accent, Offset(l, b), Offset(l, b - handleLen), sw, StrokeCap.Round)
-                drawLine(accent, Offset(r, b), Offset(r - handleLen, b), sw, StrokeCap.Round)
-                drawLine(accent, Offset(r, b), Offset(r, b - handleLen), sw, StrokeCap.Round)
+                val handleLen = 16.dp.toPx().coerceAtMost((r - l) / 3f).coerceAtMost((b - t) / 3f)
+                val sw = 3.5.dp.toPx()
+                // Crisp White Corner Brackets
+                drawLine(Color.White, Offset(l, t), Offset(l + handleLen, t), sw, StrokeCap.Round)
+                drawLine(Color.White, Offset(l, t), Offset(l, t + handleLen), sw, StrokeCap.Round)
+                drawLine(Color.White, Offset(r, t), Offset(r - handleLen, t), sw, StrokeCap.Round)
+                drawLine(Color.White, Offset(r, t), Offset(r, t + handleLen), sw, StrokeCap.Round)
+                drawLine(Color.White, Offset(l, b), Offset(l + handleLen, b), sw, StrokeCap.Round)
+                drawLine(Color.White, Offset(l, b), Offset(l, b - handleLen), sw, StrokeCap.Round)
+                drawLine(Color.White, Offset(r, b), Offset(r - handleLen, b), sw, StrokeCap.Round)
+                drawLine(Color.White, Offset(r, b), Offset(r, b - handleLen), sw, StrokeCap.Round)
 
                 // Edge Midpoint Pill Handles
                 val midX = (l + r) / 2f
                 val midY = (t + b) / 2f
-                val edgeBarHalf = 11.dp.toPx().coerceAtMost((r - l) / 5f).coerceAtMost((b - t) / 5f)
+                val edgeBarHalf = 10.dp.toPx().coerceAtMost((r - l) / 5f).coerceAtMost((b - t) / 5f)
                 if (edgeBarHalf > 3f) {
-                    drawLine(Color.White, Offset(midX - edgeBarHalf, t), Offset(midX + edgeBarHalf, t), sw, StrokeCap.Round)
-                    drawLine(Color.White, Offset(midX - edgeBarHalf, b), Offset(midX + edgeBarHalf, b), sw, StrokeCap.Round)
-                    drawLine(Color.White, Offset(l, midY - edgeBarHalf), Offset(l, midY + edgeBarHalf), sw, StrokeCap.Round)
-                    drawLine(Color.White, Offset(r, midY - edgeBarHalf), Offset(r, midY + edgeBarHalf), sw, StrokeCap.Round)
+                    drawLine(Color.White.copy(alpha = 0.9f), Offset(midX - edgeBarHalf, t), Offset(midX + edgeBarHalf, t), sw, StrokeCap.Round)
+                    drawLine(Color.White.copy(alpha = 0.9f), Offset(midX - edgeBarHalf, b), Offset(midX + edgeBarHalf, b), sw, StrokeCap.Round)
+                    drawLine(Color.White.copy(alpha = 0.9f), Offset(l, midY - edgeBarHalf), Offset(l, midY + edgeBarHalf), sw, StrokeCap.Round)
+                    drawLine(Color.White.copy(alpha = 0.9f), Offset(r, midY - edgeBarHalf), Offset(r, midY + edgeBarHalf), sw, StrokeCap.Round)
                 }
 
                 // Glowing Circle / Freehand Lasso Trail
@@ -9913,7 +10012,7 @@ private fun ScreenScanOverlayContent(
                     }
                     drawPath(
                         path = path,
-                        color = Color(0xFF9C8CFF).copy(alpha = 0.45f),
+                        color = Color(0xFFE0DCFF).copy(alpha = 0.42f),
                         style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
                     )
                     drawPath(
@@ -9925,73 +10024,102 @@ private fun ScreenScanOverlayContent(
             }
         }
 
-        // Top Bar
-        Row(
+        // Single Frosted Light Top Pill (Mockup Style: MHRBoard Scan • Full Screen • Close)
+        Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = Color(0xFFF3F4FA).copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.65f)),
             modifier = Modifier
-                .fillMaxWidth()
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            Surface(
-                shape = CircleShape,
-                color = Color(0xFF161622).copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
-            ) {
-                IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_close),
-                        contentDescription = stringResource(android.R.string.cancel),
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color(0xFF161622).copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
-                modifier = Modifier.weight(1f, fill = false).padding(horizontal = 6.dp)
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.ai_scan_overlay_hint),
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    text = stringResource(R.string.ai_scan_pill_title),
+                    color = Color(0xFF1A1B26),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
                 )
-            }
-
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color(0xFF161622).copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
-            ) {
-                TextButton(
-                    onClick = {
-                        cropBox = CropBox(0.03f, 0.08f, 0.97f, 0.72f)
-                        resultText = null
-                        errorText = null
-                    },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                ) {
-                    Text(stringResource(R.string.ai_scan_full_screen), color = Color.White, style = MaterialTheme.typography.labelMedium)
-                }
+                Text("•", color = Color(0xFF6B6E82), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = stringResource(R.string.ai_scan_full_screen),
+                    color = Color(0xFF3E34A8),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            cropBox = CropBox(0.03f, 0.08f, 0.97f, 0.92f)
+                            resultText = null
+                            errorText = null
+                        }
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                )
+                Text("•", color = Color(0xFF6B6E82), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = stringResource(R.string.ai_scan_close_pill),
+                    color = Color(0xFF1A1B26),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onClose() }
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                )
             }
         }
 
-        // Frosted 2-Stage Bottom Sheet (Controls or Result)
-        val sheetBg = Color(0xFF161622).copy(alpha = 0.95f)
-        val sheetCardBg = Color(0xFF232336)
+        // Frosted Charcoal Mockup Bottom Sheet (Swipe down or tap handle to collapse)
+        val sheetBg = Color(0xFF282932).copy(alpha = 0.94f)
+        val sheetCardBg = Color(0xFF34353E)
         val sheetAccent = Color(0xFF7B61FF)
         val sheetAccentSoft = Color(0xFF9C8CFF)
 
+        if (sheetCollapsed) {
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = Color(0xFF282932).copy(alpha = 0.94f),
+                border = BorderStroke(1.5.dp, sheetAccentSoft.copy(alpha = 0.70f)),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .clickable { sheetCollapsed = false }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_ai_scan),
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = stringResource(
+                            if (resultText != null || errorText != null) R.string.ai_scan_show_result
+                            else R.string.ai_scan_show_menu
+                        ),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        } else {
         Surface(
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
             color = sheetBg,
             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
             modifier = Modifier
@@ -10002,19 +10130,67 @@ private fun ScreenScanOverlayContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 12.dp),
+                    .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Sheet Handle Pill
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                // Sheet Handle + Language Switcher + Collapse Toggle
+                var handleDragAccum by remember { mutableStateOf(0f) }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pointerInput(Unit) {
+                            detectVerticalDragGestures(
+                                onDragStart = { handleDragAccum = 0f },
+                                onDragEnd = { handleDragAccum = 0f },
+                                onDragCancel = { handleDragAccum = 0f },
+                                onVerticalDrag = { _, dragAmount ->
+                                    handleDragAccum += dragAmount
+                                    if (handleDragAccum > 36f) {
+                                        sheetCollapsed = true
+                                        handleDragAccum = 0f
+                                    }
+                                }
+                            )
+                        }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = Color.White.copy(alpha = 0.08f),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable { showLanguageDrawer = !showLanguageDrawer }
+                    ) {
+                        Text(
+                            text = "$targetLanguage ▾",
+                            color = Color.White.copy(alpha = 0.85f),
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                     Box(
                         modifier = Modifier
-                            .size(width = 36.dp, height = 4.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.28f))
+                            .weight(1f)
+                            .clickable { sheetCollapsed = true }
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 40.dp, height = 4.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.36f))
+                        )
+                    }
+                    Text(
+                        text = "▼",
+                        color = Color.White.copy(alpha = 0.60f),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { sheetCollapsed = true }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
 
@@ -10290,141 +10466,87 @@ private fun ScreenScanOverlayContent(
                         }
                     }
                 } else {
-                    // Stage 1: Target Language Row
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        listOf("فارسی", "English", "العربية", "Deutsch").forEach { lang ->
-                            val isSelected = targetLanguage == lang
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = {
-                                    targetLanguage = lang
-                                    ScreenScanStore.setTargetLanguage(context, lang)
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = sheetCardBg,
-                                    labelColor = Color.White.copy(alpha = 0.85f),
-                                    selectedContainerColor = sheetAccent,
-                                    selectedLabelColor = Color.White
-                                ),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (isSelected) sheetAccentSoft else Color.White.copy(alpha = 0.20f)
-                                ),
-                                label = {
-                                    Text(
-                                        text = lang,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                }
-                            )
+                    // Optional compact language & quick-prompts drawer (toggled from handle bar)
+                    if (showLanguageDrawer) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            listOf("فارسی", "English", "العربية", "Deutsch").forEach { lang ->
+                                val isSelected = targetLanguage == lang
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = {
+                                        targetLanguage = lang
+                                        ScreenScanStore.setTargetLanguage(context, lang)
+                                        showLanguageDrawer = false
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        containerColor = sheetCardBg,
+                                        labelColor = Color.White.copy(alpha = 0.85f),
+                                        selectedContainerColor = sheetAccent,
+                                        selectedLabelColor = Color.White
+                                    ),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isSelected) sheetAccentSoft else Color.White.copy(alpha = 0.18f)
+                                    ),
+                                    label = { Text(lang, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium) }
+                                )
+                            }
                         }
                     }
 
-                    // 2x2 Primary Action Grid
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = { runVision(ScanAction.OCR) },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.ai_scan_action_ocr),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        Button(
-                            onClick = { runVision(ScanAction.TRANSLATE) },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = "${stringResource(R.string.ai_scan_action_translate)} → $targetLanguage",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
+                    // 2x2 Mockup Action Tiles (Icon above centered label)
+                    val shortLang = when (targetLanguage) {
+                        "فارسی" -> "FA"
+                        "English" -> "EN"
+                        "العربية" -> "AR"
+                        "Deutsch" -> "DE"
+                        else -> targetLanguage
                     }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = { triggerVisualSearch() },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = sheetCardBg,
-                                contentColor = Color.White
-                            ),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.ai_scan_action_lens),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { runVision(ScanAction.SHOPPING_LINKS) },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = sheetCardBg,
-                                contentColor = Color.White
-                            ),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.ai_scan_action_shop),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        ScanTile(
+                            iconRes = R.drawable.ic_ai_ocr,
+                            label = stringResource(R.string.ai_scan_action_ocr),
+                            tileColor = sheetCardBg,
+                            modifier = Modifier.weight(1f),
+                            onClick = { runVision(ScanAction.OCR) }
+                        )
+                        ScanTile(
+                            iconRes = R.drawable.ic_ai_translate,
+                            label = "${stringResource(R.string.ai_scan_action_translate)} → $shortLang",
+                            tileColor = sheetCardBg,
+                            modifier = Modifier.weight(1f),
+                            onClick = { runVision(ScanAction.TRANSLATE) }
+                        )
                     }
 
-                    // Compact Explain + Quick Prompts Row
-                    val quickPrompts = listOf(
-                        stringResource(R.string.ai_scan_action_explain) to null,
-                        stringResource(R.string.ai_scan_chip_summarize) to stringResource(R.string.ai_scan_chip_summarize),
-                        stringResource(R.string.ai_scan_chip_key_points) to stringResource(R.string.ai_scan_chip_key_points),
-                        stringResource(R.string.ai_scan_chip_what_product) to stringResource(R.string.ai_scan_chip_what_product),
-                        stringResource(R.string.ai_scan_chip_reply) to stringResource(R.string.ai_scan_chip_reply)
-                    )
                     Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        quickPrompts.forEach { (label, promptOverride) ->
-                            FilterChip(
-                                selected = false,
-                                onClick = { runVision(ScanAction.EXPLAIN, promptOverride) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = sheetCardBg.copy(alpha = 0.8f),
-                                    labelColor = Color(0xFFD8D6F2)
-                                ),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
-                                label = { Text(label, style = MaterialTheme.typography.labelMedium) }
-                            )
-                        }
+                        ScanTile(
+                            iconRes = R.drawable.ic_ai_lens,
+                            label = stringResource(R.string.ai_scan_action_lens),
+                            tileColor = sheetCardBg,
+                            modifier = Modifier.weight(1f),
+                            onClick = { triggerVisualSearch() }
+                        )
+                        ScanTile(
+                            iconRes = R.drawable.ic_ai_shop,
+                            label = stringResource(R.string.ai_scan_action_shop),
+                            tileColor = sheetCardBg,
+                            modifier = Modifier.weight(1f),
+                            onClick = { runVision(ScanAction.SHOPPING_LINKS) }
+                        )
                     }
 
-                    // Always-Visible Ask-or-Speak Capsule Bar
+                    // Bright Frosted White Capsule Ask-or-Speak Bar (Mockup Style)
                     val hintStr = stringResource(R.string.ai_scan_ask_hint_capsule)
                     val inputDir = if (containsRtlChars(customQuestion) || (customQuestion.isEmpty() && containsRtlChars(hintStr))) {
                         LayoutDirection.Rtl
@@ -10433,17 +10555,17 @@ private fun ScreenScanOverlayContent(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = sheetCardBg,
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (isRecordingVoice) Color(0xFF3A1F24) else Color(0xFFF3F4FA),
                         border = BorderStroke(
                             1.dp,
-                            if (isRecordingVoice) Color(0xFFFF6B6B) else sheetAccentSoft.copy(alpha = 0.45f)
+                            if (isRecordingVoice) Color(0xFFFF6B6B) else Color.White.copy(alpha = 0.7f)
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         if (isRecordingVoice) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -10463,80 +10585,172 @@ private fun ScreenScanOverlayContent(
                             }
                         } else {
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = sheetAccent
-                                ) {
-                                    IconButton(
-                                        onClick = { toggleVoiceRecording() },
-                                        modifier = Modifier.size(38.dp)
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_ai_mic),
-                                            contentDescription = stringResource(R.string.ai_scan_voice_ask),
-                                            tint = Color.White,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
                                 CompositionLocalProvider(LocalLayoutDirection provides inputDir) {
-                                    OutlinedTextField(
-                                        value = customQuestion,
-                                        onValueChange = { customQuestion = it },
-                                        placeholder = {
+                                    Box(
+                                        modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
+                                        if (customQuestion.isEmpty()) {
                                             Text(
                                                 text = hintStr,
-                                                color = Color.White.copy(alpha = 0.55f),
-                                                style = MaterialTheme.typography.bodySmall,
+                                                color = Color(0xFF5A5D70),
+                                                style = MaterialTheme.typography.bodyMedium,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 textAlign = TextAlign.Start,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
-                                        },
-                                        colors = OutlinedTextFieldDefaults.colors(
-                                            focusedTextColor = Color.White,
-                                            unfocusedTextColor = Color.White,
-                                            cursorColor = sheetAccentSoft,
-                                            focusedBorderColor = Color.Transparent,
-                                            unfocusedBorderColor = Color.Transparent
-                                        ),
-                                        textStyle = LocalTextStyle.current.copy(
-                                            color = Color.White,
-                                            textDirection = TextDirection.Content,
-                                            textAlign = TextAlign.Start
-                                        ),
-                                        singleLine = true,
-                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                                        keyboardActions = KeyboardActions(
-                                            onSend = {
-                                                if (customQuestion.isNotBlank()) {
-                                                    runVision(ScanAction.EXPLAIN, customQuestion)
+                                        }
+                                        BasicTextField(
+                                            value = customQuestion,
+                                            onValueChange = { customQuestion = it },
+                                            singleLine = true,
+                                            cursorBrush = SolidColor(Color(0xFF5D46E8)),
+                                            textStyle = LocalTextStyle.current.copy(
+                                                color = Color(0xFF1A1B26),
+                                                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                                                textDirection = TextDirection.Content,
+                                                textAlign = TextAlign.Start
+                                            ),
+                                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                                            keyboardActions = KeyboardActions(
+                                                onSend = {
+                                                    if (customQuestion.isNotBlank()) {
+                                                        runVision(ScanAction.EXPLAIN, customQuestion)
+                                                    }
                                                 }
-                                            }
-                                        ),
-                                        modifier = Modifier.weight(1f)
-                                    )
+                                            ),
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
                                 }
                                 if (customQuestion.isNotBlank()) {
                                     Button(
                                         onClick = { runVision(ScanAction.EXPLAIN, customQuestion) },
-                                        shape = RoundedCornerShape(18.dp),
+                                        shape = RoundedCornerShape(999.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                     ) {
                                         Text(stringResource(R.string.ai_run), style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
+                                IconButton(
+                                    onClick = { toggleVoiceRecording() },
+                                    modifier = Modifier.size(38.dp)
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ai_mic),
+                                        contentDescription = stringResource(R.string.ai_scan_voice_ask),
+                                        tint = Color(0xFF1A1B26),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Bottom Store & Quick Prompt Pills Row (Mockup Style)
+                    val quickPrompts = listOf(
+                        stringResource(R.string.ai_scan_action_explain) to null,
+                        stringResource(R.string.ai_scan_chip_summarize) to stringResource(R.string.ai_scan_chip_summarize),
+                        stringResource(R.string.ai_scan_chip_key_points) to stringResource(R.string.ai_scan_chip_key_points),
+                        stringResource(R.string.ai_scan_chip_what_product) to stringResource(R.string.ai_scan_chip_what_product),
+                        stringResource(R.string.ai_scan_chip_reply) to stringResource(R.string.ai_scan_chip_reply)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(
+                            "digikala" to stringResource(R.string.ai_scan_store_digikala),
+                            "torob" to stringResource(R.string.ai_scan_store_torob),
+                            "google" to stringResource(R.string.ai_scan_store_google_shop)
+                        ).forEach { (storeId, label) ->
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = sheetCardBg,
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .clickable { runStoreQuickSearch(storeId) }
+                            ) {
+                                Text(
+                                    text = label,
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
+                                )
+                            }
+                        }
+                        quickPrompts.forEach { (label, promptOverride) ->
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = sheetCardBg.copy(alpha = 0.78f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .clickable { runVision(ScanAction.EXPLAIN, promptOverride) }
+                            ) {
+                                Text(
+                                    text = label,
+                                    color = Color(0xFFD8D6F2),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                                )
                             }
                         }
                     }
                 }
             }
+        }
+        }
+    }
+}
+
+@Composable
+private fun ScanTile(
+    iconRes: Int,
+    label: String,
+    tileColor: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = tileColor,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
+        modifier = modifier
+            .height(74.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = label,
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
