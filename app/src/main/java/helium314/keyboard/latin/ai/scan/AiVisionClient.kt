@@ -221,9 +221,9 @@ class AiVisionClient {
                 }
             }
             ScanAction.SHOPPING_LINKS ->
-                "Identify the product shown in this cropped image (brand, exact model name, type, color/edition). Search for where to buy it online (including Iranian stores such as Digikala / Torob / Emalls when relevant, and official or global retailers) and approximate price range. Write a clean summary in Persian (فارسی) describing the product and buying info. At the very end on a new line output ONLY: SEARCH_QUERY: <concise 2 to 6 word product brand & model for store search>"
+                "Inspect the product in this cropped image closely (visible brand/logo/printed text, exact item type, material like ceramic/glass/steel/plastic, primary & secondary color/finish, pattern or artwork, and shape). Search online for matching products (prioritizing Iranian marketplaces like Torob / Digikala when relevant, plus global stores) and price range. Write a clean summary in Persian (فارسی) describing those exact visual details and shopping options. At the very end on a new line output ONLY: SEARCH_QUERY: <specific 3 to 7 word search query combining type, brand or text, color, material, and distinctive design for store search>"
             ScanAction.IDENTIFY_FOR_SEARCH ->
-                "Identify the primary object, product name, brand, person, landmark, or core phrase shown in this image as a concise 2-to-7-word web search query. Output ONLY the search query."
+                "Inspect this image closely and create a specific 3-to-7-word search query capturing the exact brand/text (if visible), object type, material, color, and distinctive pattern or style (for example: 'ماگ سرامیکی سفید طرح گل آبی' or exact product model). Output ONLY the search query."
         }
         return sys to usr
     }

@@ -12,28 +12,50 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.SettingsDestination
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 
 class ScreenScanFloatingService : Service() {
     private var windowManager: WindowManager? = null
     private var bubbleView: ImageView? = null
     private var closeTargetView: ImageView? = null
+    private var radialOverlayView: FrameLayout? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private val handler = Handler(Looper.getMainLooper())
     private var isDocked = false
+    private var isRadialOpen = false
     private val idleDockRunnable = Runnable { dockToEdge() }
+
+    private data class RadialActionItem(
+        val iconRes: Int,
+        val labelRes: Int,
+        val circleTopColor: Int,
+        val circleBottomColor: Int,
+        val strokeColor: Int,
+        val onClick: () -> Unit
+    )
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -76,7 +98,15 @@ class ScreenScanFloatingService : Service() {
         }
     }
 
+    private fun overlayWindowType(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+    } else {
+        @Suppress("DEPRECATION")
+        WindowManager.LayoutParams.TYPE_PHONE
+    }
+
     private fun scheduleAutoDock() {
+        if (isRadialOpen) return
         handler.removeCallbacks(idleDockRunnable)
         handler.postDelayed(idleDockRunnable, 3500L)
     }
@@ -85,9 +115,9 @@ class ScreenScanFloatingService : Service() {
         val v = bubbleView ?: return
         val lp = layoutParams ?: return
         val wm = windowManager ?: return
-        if (v.visibility != View.VISIBLE || isDocked) return
+        if (v.visibility != View.VISIBLE || isDocked || isRadialOpen) return
         val density = resources.displayMetrics.density
-        val sizePx = lp.width.takeIf { it > 0 } ?: (46 * density).toInt()
+        val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
         val curW = resources.displayMetrics.widthPixels
         val isLeft = lp.x + sizePx / 2 < curW / 2
         lp.x = if (isLeft) -(sizePx * 0.42f).toInt() else curW - (sizePx * 0.58f).toInt()
@@ -105,7 +135,7 @@ class ScreenScanFloatingService : Service() {
         v.alpha = 1f
         if (isDocked) {
             val density = resources.displayMetrics.density
-            val sizePx = lp.width.takeIf { it > 0 } ?: (46 * density).toInt()
+            val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
             val curW = resources.displayMetrics.widthPixels
             val marginPx = (6 * density).toInt()
             val isLeft = lp.x + sizePx / 2 < curW / 2
@@ -115,11 +145,283 @@ class ScreenScanFloatingService : Service() {
         }
     }
 
+    private fun launchQuickScanAction(action: ScreenScanStore.ScanQuickAction) {
+        closeRadialMenu(instant = true)
+        bubbleView?.visibility = View.GONE
+        ScreenScanStore.setPendingQuickAction(action)
+        handler.postDelayed({
+            ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
+        }, 90L)
+    }
+
+    private fun stopFloatingServiceCompletely() {
+        closeRadialMenu(instant = true)
+        ScreenScanStore.setFloatingEnabled(applicationContext, false)
+        removeOverlayViews()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        stopSelf()
+    }
+
+    private fun openRadialMenu() {
+        if (isRadialOpen) return
+        val wm = windowManager ?: return
+        val lp = layoutParams ?: return
+        val bubble = bubbleView ?: return
+
+        isRadialOpen = true
+        handler.removeCallbacks(idleDockRunnable)
+
+        val density = resources.displayMetrics.density
+        val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
+        val curW = resources.displayMetrics.widthPixels
+        val curH = resources.displayMetrics.heightPixels
+
+        val cx = (lp.x + sizePx / 2f).coerceIn(28f * density, curW - 28f * density)
+        val cy = (lp.y + sizePx / 2f).coerceIn(48f * density, curH - 48f * density)
+
+        val overlayLp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            overlayWindowType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+        }
+
+        val root = FrameLayout(this).apply {
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setBackgroundColor(Color.argb(115, 10, 11, 20))
+            alpha = 0f
+            isClickable = true
+            setOnClickListener { closeRadialMenu(instant = false) }
+        }
+
+        val hubSizePx = (52 * density).toInt()
+        val hubView = ImageView(this).apply {
+            setImageResource(R.drawable.ic_docker_orb)
+            val pad = (10 * density).toInt()
+            setPadding(pad, pad, pad, pad)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#8C6EFF"), Color.parseColor("#5C42D6"), Color.parseColor("#321F8A"))
+            ).apply {
+                shape = GradientDrawable.OVAL
+                setStroke((2f * density).toInt().coerceAtLeast(1), Color.WHITE)
+            }
+            elevation = 14f * density
+            setOnClickListener { closeRadialMenu(instant = false) }
+        }
+        val hubLp = FrameLayout.LayoutParams(hubSizePx, hubSizePx, Gravity.TOP or Gravity.START).apply {
+            leftMargin = (cx - hubSizePx / 2f).toInt()
+            topMargin = (cy - hubSizePx / 2f).toInt()
+        }
+        root.addView(hubView, hubLp)
+
+        val actions = listOf(
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_translate,
+                labelRes = R.string.ai_radial_translate,
+                circleTopColor = Color.parseColor("#7D63FF"),
+                circleBottomColor = Color.parseColor("#4D35BA"),
+                strokeColor = Color.argb(220, 224, 214, 255),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_TRANSLATE) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_ocr,
+                labelRes = R.string.ai_radial_ocr,
+                circleTopColor = Color.parseColor("#4D8EFF"),
+                circleBottomColor = Color.parseColor("#2A57B8"),
+                strokeColor = Color.argb(215, 204, 225, 255),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_OCR_COPY) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_mic,
+                labelRes = R.string.ai_radial_voice,
+                circleTopColor = Color.parseColor("#38B6A8"),
+                circleBottomColor = Color.parseColor("#1D7A72"),
+                strokeColor = Color.argb(215, 200, 255, 248),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_VOICE_ASK) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_lens,
+                labelRes = R.string.ai_radial_shop,
+                circleTopColor = Color.parseColor("#F58B42"),
+                circleBottomColor = Color.parseColor("#BF5617"),
+                strokeColor = Color.argb(220, 255, 228, 204),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_LENS_SHOP) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_settings,
+                labelRes = R.string.ai_radial_settings,
+                circleTopColor = Color.parseColor("#424557"),
+                circleBottomColor = Color.parseColor("#252734"),
+                strokeColor = Color.argb(190, 255, 255, 255),
+                onClick = {
+                    closeRadialMenu(instant = true)
+                    SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
+                    runCatching {
+                        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                    scheduleAutoDock()
+                }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_close,
+                labelRes = R.string.ai_radial_close,
+                circleTopColor = Color.parseColor("#E34E55"),
+                circleBottomColor = Color.parseColor("#A3252C"),
+                strokeColor = Color.argb(215, 255, 210, 210),
+                onClick = { stopFloatingServiceCompletely() }
+            )
+        )
+
+        val onLeftEdge = cx < curW / 2f
+        val startDeg = if (onLeftEdge) -78.0 else 102.0
+        val sweepDeg = 156.0
+        val radiusPx = (118f * density).coerceAtMost(curW * 0.44f)
+
+        val orbPx = (46 * density).toInt()
+        val itemWidthPx = (78 * density).toInt()
+        val itemHeightPx = (72 * density).toInt()
+        val orbCenterYOffset = orbPx / 2f
+
+        val minX = (10 * density).toInt()
+        val maxX = (curW - itemWidthPx - (10 * density).toInt()).coerceAtLeast(minX)
+        val minY = (28 * density).toInt()
+        val maxY = (curH - itemHeightPx - (22 * density).toInt()).coerceAtLeast(minY)
+
+        val interpolator = OvershootInterpolator(1.22f)
+        val count = actions.size
+        actions.forEachIndexed { idx, item ->
+            val deg = if (count > 1) {
+                val fraction = idx.toDouble() / (count - 1).toDouble()
+                val mapped = if (onLeftEdge) startDeg + fraction * sweepDeg else (startDeg + sweepDeg) - fraction * sweepDeg
+                mapped
+            } else 0.0
+            val rad = Math.toRadians(deg)
+            val rawX = cx + radiusPx * cos(rad).toFloat()
+            val rawY = cy + radiusPx * sin(rad).toFloat()
+
+            val targetLeft = (rawX - itemWidthPx / 2f).toInt().coerceIn(minX, maxX)
+            val targetTop = (rawY - orbCenterYOffset).toInt().coerceIn(minY, maxY)
+
+            val container = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                isClickable = true
+                isFocusable = false
+                setOnClickListener { item.onClick() }
+            }
+
+            val iconBtn = ImageView(this).apply {
+                setImageResource(item.iconRes)
+                setColorFilter(Color.WHITE)
+                val iPad = (11 * density).toInt()
+                setPadding(iPad, iPad, iPad, iPad)
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(item.circleTopColor, item.circleBottomColor)
+                ).apply {
+                    shape = GradientDrawable.OVAL
+                    setStroke((1.5f * density).toInt().coerceAtLeast(1), item.strokeColor)
+                }
+                elevation = 10f * density
+            }
+            container.addView(iconBtn, LinearLayout.LayoutParams(orbPx, orbPx))
+
+            val labelPill = TextView(this).apply {
+                text = getString(item.labelRes)
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
+                setPadding((6 * density).toInt(), (2 * density).toInt(), (6 * density).toInt(), (2 * density).toInt())
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f * density
+                    setColor(Color.argb(220, 22, 24, 34))
+                    setStroke((0.8f * density).toInt().coerceAtLeast(1), Color.argb(70, 255, 255, 255))
+                }
+            }
+            val labelLp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (4 * density).toInt()
+            }
+            container.addView(labelPill, labelLp)
+
+            val itemLp = FrameLayout.LayoutParams(itemWidthPx, itemHeightPx, Gravity.TOP or Gravity.START).apply {
+                leftMargin = targetLeft
+                topMargin = targetTop
+            }
+            root.addView(container, itemLp)
+
+            val startOffsetX = (cx - (targetLeft + itemWidthPx / 2f))
+            val startOffsetY = (cy - (targetTop + orbCenterYOffset))
+            container.translationX = startOffsetX
+            container.translationY = startOffsetY
+            container.scaleX = 0.3f
+            container.scaleY = 0.3f
+            container.alpha = 0f
+
+            container.animate()
+                .translationX(0f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setStartDelay(idx * 24L)
+                .setDuration(240L)
+                .setInterpolator(interpolator)
+                .start()
+        }
+
+        radialOverlayView = root
+        bubble.visibility = View.INVISIBLE
+        runCatching { wm.addView(root, overlayLp) }
+        root.animate().alpha(1f).setDuration(180L).start()
+    }
+
+    private fun closeRadialMenu(instant: Boolean) {
+        if (!isRadialOpen && radialOverlayView == null) return
+        isRadialOpen = false
+        val overlay = radialOverlayView
+        radialOverlayView = null
+        if (overlay != null) {
+            if (instant) {
+                runCatching { windowManager?.removeViewImmediate(overlay) }
+            } else {
+                overlay.animate()
+                    .alpha(0f)
+                    .setDuration(140L)
+                    .withEndAction {
+                        runCatching { windowManager?.removeViewImmediate(overlay) }
+                    }
+                    .start()
+            }
+        }
+        bubbleView?.let { b ->
+            if (ScreenScanStore.isFloatingEnabled(this)) {
+                b.visibility = View.VISIBLE
+                b.alpha = 1f
+                if (!instant) scheduleAutoDock()
+            }
+        }
+    }
+
     private fun createBubble() {
         val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
         windowManager = wm
         val density = resources.displayMetrics.density
-        val sizePx = (46 * density).toInt()
+        val sizePx = (48 * density).toInt()
         val closeSizePx = (52 * density).toInt()
         val closeBottomMarginPx = (44 * density).toInt()
         val prefs = prefs()
@@ -128,12 +430,7 @@ class ScreenScanFloatingService : Service() {
         val savedLeft = prefs.getBoolean(ScreenScanStore.PREF_FLOATING_LEFT, false)
         val savedY = prefs.getInt(ScreenScanStore.PREF_FLOATING_Y, defaultY)
 
-        val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
-        }
+        val windowType = overlayWindowType()
 
         val closeLp = WindowManager.LayoutParams(
             closeSizePx,
@@ -182,27 +479,42 @@ class ScreenScanFloatingService : Service() {
         layoutParams = lp
 
         val view = ImageView(this).apply {
-            setImageResource(R.drawable.ic_ai_scan)
-            setColorFilter(Color.WHITE)
-            val pad = (11 * density).toInt()
+            setImageResource(R.drawable.ic_docker_orb)
+            val pad = (9 * density).toInt()
             setPadding(pad, pad, pad, pad)
-            background = GradientDrawable().apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor("#8C6EFF"),
+                    Color.parseColor("#5C42D6"),
+                    Color.parseColor("#321F8A")
+                )
+            ).apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.argb(228, 92, 74, 210))
-                setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.argb(200, 255, 255, 255))
+                setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.argb(220, 255, 255, 255))
             }
-            elevation = 8f * density
+            elevation = 10f * density
             contentDescription = getString(R.string.ai_scan)
         }
 
         val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         val dismissRadiusPx = 62f * density
+        val longPressTimeoutMs = 380L
         var startX = 0
         var startY = 0
         var downRawX = 0f
         var downRawY = 0f
         var moved = false
         var overDismissZone = false
+        var longPressTriggered = false
+
+        val longPressRunnable = Runnable {
+            if (!moved && !isRadialOpen) {
+                longPressTriggered = true
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                openRadialMenu()
+            }
+        }
 
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
@@ -214,13 +526,18 @@ class ScreenScanFloatingService : Service() {
                     downRawY = event.rawY
                     moved = false
                     overDismissZone = false
+                    longPressTriggered = false
+                    handler.removeCallbacks(longPressRunnable)
+                    handler.postDelayed(longPressRunnable, longPressTimeoutMs)
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    if (longPressTriggered) return@setOnTouchListener true
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
                     if (!moved && (abs(dx) > touchSlop || abs(dy) > touchSlop)) {
                         moved = true
+                        handler.removeCallbacks(longPressRunnable)
                         closeTarget.visibility = View.VISIBLE
                     }
                     if (moved) {
@@ -245,20 +562,17 @@ class ScreenScanFloatingService : Service() {
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(longPressRunnable)
                     closeTarget.visibility = View.GONE
                     closeTarget.background = closeBgNormal
                     closeTarget.scaleX = 1.0f
                     closeTarget.scaleY = 1.0f
+                    if (longPressTriggered) {
+                        overDismissZone = false
+                        return@setOnTouchListener true
+                    }
                     if (moved && event.actionMasked == MotionEvent.ACTION_UP && overDismissZone) {
-                        ScreenScanStore.setFloatingEnabled(applicationContext, false)
-                        removeOverlayViews()
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                            stopForeground(STOP_FOREGROUND_REMOVE)
-                        } else {
-                            @Suppress("DEPRECATION")
-                            stopForeground(true)
-                        }
-                        stopSelf()
+                        stopFloatingServiceCompletely()
                     } else if (moved) {
                         val curW = resources.displayMetrics.widthPixels
                         val snapLeft = lp.x + sizePx / 2 < curW / 2
@@ -270,6 +584,7 @@ class ScreenScanFloatingService : Service() {
                         }
                         scheduleAutoDock()
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        ScreenScanStore.setPendingQuickAction(ScreenScanStore.ScanQuickAction.NONE)
                         v.visibility = View.GONE
                         handler.postDelayed({
                             ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
@@ -292,6 +607,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun removeOverlayViews() {
         handler.removeCallbacks(idleDockRunnable)
+        closeRadialMenu(instant = true)
         bubbleView?.let { v -> runCatching { windowManager?.removeViewImmediate(v) } }
         bubbleView = null
         closeTargetView?.let { v -> runCatching { windowManager?.removeViewImmediate(v) } }
@@ -300,6 +616,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun setBubbleVisible(visible: Boolean) {
         handler.post {
+            if (!visible) closeRadialMenu(instant = true)
             bubbleView?.visibility = if (visible) View.VISIBLE else View.GONE
             if (visible) {
                 wakeFromDock()

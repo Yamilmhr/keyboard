@@ -148,6 +148,7 @@ class ScreenScanOverlayActivity : ComponentActivity() {
         }
 
         val bitmap = ScreenScanStore.getBitmap() ?: ScreenScanStore.loadLastCaptureFallback(this)
+        val quickAction = ScreenScanStore.consumeQuickAction()
         if (bitmap == null) {
             Toast.makeText(this, R.string.ai_scan_capture_failed, Toast.LENGTH_SHORT).show()
             finish()
@@ -160,6 +161,7 @@ class ScreenScanOverlayActivity : ComponentActivity() {
                 ScreenScanOverlayContent(
                     bitmap = bitmap,
                     fromKeyboard = fromKeyboard,
+                    quickAction = quickAction,
                     onRequestMicPermission = { cb ->
                         pendingPermissionCallback = cb
                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -187,6 +189,7 @@ class ScreenScanOverlayActivity : ComponentActivity() {
 private fun ScreenScanOverlayContent(
     bitmap: Bitmap,
     fromKeyboard: Boolean,
+    quickAction: ScanQuickAction,
     onRequestMicPermission: ((Boolean) -> Unit) -> Unit,
     onClose: () -> Unit,
     onOpenSettings: () -> Unit
@@ -197,7 +200,16 @@ private fun ScreenScanOverlayContent(
     val visionClient = remember { AiVisionClient() }
     val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
 
-    var cropBox by remember { mutableStateOf(CropBox(0.10f, 0.24f, 0.90f, 0.50f)) }
+    var cropBox by remember {
+        mutableStateOf(
+            when (quickAction) {
+                ScanQuickAction.QUICK_TRANSLATE,
+                ScanQuickAction.QUICK_OCR_COPY -> CropBox(0.03f, 0.08f, 0.97f, 0.92f)
+                ScanQuickAction.QUICK_LENS_SHOP -> CropBox(0.15f, 0.24f, 0.85f, 0.66f)
+                else -> CropBox(0.10f, 0.24f, 0.90f, 0.50f)
+            }
+        )
+    }
     var targetLanguage by remember { mutableStateOf(ScreenScanStore.getTargetLanguage(context)) }
     var customQuestion by remember { mutableStateOf("") }
 
@@ -218,6 +230,7 @@ private fun ScreenScanOverlayContent(
     }
 
     var isLoading by remember { mutableStateOf(false) }
+    var autoCopyOcrPending by remember { mutableStateOf(quickAction == ScanQuickAction.QUICK_OCR_COPY) }
     var sheetCollapsed by remember { mutableStateOf(false) }
     var showLanguageDrawer by remember { mutableStateOf(false) }
     var resultText by remember { mutableStateOf<String?>(null) }
@@ -258,6 +271,9 @@ private fun ScreenScanOverlayContent(
         val cropped = cropSelectedBitmap()
         croppedPreview = cropped
         lastAction = action
+        if (action != ScanAction.OCR) {
+            autoCopyOcrPending = false
+        }
         lastSearchQuery = null
         resultLinks = emptyList()
         resultQueries = emptyList()
@@ -401,6 +417,24 @@ private fun ScreenScanOverlayContent(
         val chooser = Intent.createChooser(shareIntent, context.getString(R.string.ai_scan_share))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(chooser) }
+    }
+
+    LaunchedEffect(quickAction) {
+        when (quickAction) {
+            ScanQuickAction.QUICK_TRANSLATE -> runVision(ScanAction.TRANSLATE)
+            ScanQuickAction.QUICK_OCR_COPY -> runVision(ScanAction.OCR)
+            ScanQuickAction.QUICK_VOICE_ASK -> toggleVoiceRecording()
+            else -> Unit
+        }
+    }
+
+    LaunchedEffect(resultText, lastAction) {
+        val out = resultText
+        if (autoCopyOcrPending && lastAction == ScanAction.OCR && !out.isNullOrBlank()) {
+            autoCopyOcrPending = false
+            copyToClipboard(out)
+            Toast.makeText(context, R.string.ai_scan_ocr_copied, Toast.LENGTH_SHORT).show()
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
@@ -919,6 +953,33 @@ private fun ScreenScanOverlayContent(
                                         color = sheetAccentSoft,
                                         modifier = Modifier.fillMaxWidth()
                                     )
+                                }
+                                if (lastAction == ScanAction.SHOPPING_LINKS) {
+                                    Button(
+                                        onClick = {
+                                            val thumb = croppedPreview ?: cropSelectedBitmap()
+                                            VisualSearchHelper.openLensOrImageShare(context, thumb)
+                                        },
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF4737A8),
+                                            contentColor = Color.White
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_ai_lens),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = stringResource(R.string.ai_scan_visual_lens_btn),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
                                 if (resultLinks.isNotEmpty()) {
                                     Row(

@@ -16,6 +16,10 @@ import helium314.keyboard.latin.utils.prefs
 import java.io.File
 import java.io.FileOutputStream
 
+enum class ScanQuickAction {
+    NONE, QUICK_TRANSLATE, QUICK_OCR_COPY, QUICK_VOICE_ASK, QUICK_LENS_SHOP
+}
+
 object ScreenScanStore {
     const val PREF_FLOATING_SCAN = "pref_ai_screen_scan_floating"
     const val PREF_FLOATING_Y = "pref_ai_screen_scan_floating_y"
@@ -33,6 +37,9 @@ object ScreenScanStore {
     @Volatile
     private var pendingInsertText: String? = null
 
+    @Volatile
+    private var pendingQuickAction: ScanQuickAction = ScanQuickAction.NONE
+
     @Synchronized
     fun setBitmap(bitmap: Bitmap?, fromKeyboard: Boolean) {
         currentBitmap = bitmap
@@ -45,6 +52,18 @@ object ScreenScanStore {
     @Synchronized
     fun clearBitmap() {
         currentBitmap = null
+    }
+
+    @Synchronized
+    fun setPendingQuickAction(action: ScanQuickAction) {
+        pendingQuickAction = action
+    }
+
+    @Synchronized
+    fun consumeQuickAction(): ScanQuickAction {
+        val action = pendingQuickAction
+        pendingQuickAction = ScanQuickAction.NONE
+        return action
     }
 
     @JvmStatic

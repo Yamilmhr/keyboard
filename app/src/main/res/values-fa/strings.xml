@@ -709,4 +709,12 @@
     <string name="ai_scan_store_digikala">دیجی‌کالا</string>
     <string name="ai_scan_store_torob">ترب</string>
     <string name="ai_scan_store_google_shop">گوگل شاپینگ</string>
+    <string name="ai_radial_translate">ترجمه فوری</string>
+    <string name="ai_radial_ocr">کپی متن</string>
+    <string name="ai_radial_voice">سوال صوتی</string>
+    <string name="ai_radial_shop">لنز / خرید</string>
+    <string name="ai_radial_settings">تنظیمات AI</string>
+    <string name="ai_radial_close">بستن</string>
+    <string name="ai_scan_ocr_copied">متن استخراج و کپی شد</string>
+    <string name="ai_scan_visual_lens_btn">جستجوی دقیق با تصویر (گوگل لنز)</string>
 </resources>

@@ -5373,9 +5373,17 @@ new_scan_strings = """    <!-- Smart Screen Scan (Circle-to-AI) -->
     <string name="ai_scan_store_digikala">Digikala</string>
     <string name="ai_scan_store_torob">Torob</string>
     <string name="ai_scan_store_google_shop">Google Shopping</string>
+    <string name="ai_radial_translate">Translate</string>
+    <string name="ai_radial_ocr">Copy Text</string>
+    <string name="ai_radial_voice">Voice Ask</string>
+    <string name="ai_radial_shop">Lens / Shop</string>
+    <string name="ai_radial_settings">Settings</string>
+    <string name="ai_radial_close">Close</string>
+    <string name="ai_scan_ocr_copied">Text extracted &amp; copied</string>
+    <string name="ai_scan_visual_lens_btn">Visual Match Search (Google Lens)</string>
     <!-- new strings should go above the section for gesture data gathering -->"""
 str_txt = p_str_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt or '<string name="ai_scan_pill_title">' not in str_txt:
+if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt or '<string name="ai_scan_pill_title">' not in str_txt or '<string name="ai_radial_translate">' not in str_txt:
     _anchor = "    <!-- new strings should go above the section for gesture data gathering -->"
     assert _anchor in str_txt
     if '    <!-- Smart Screen Scan (Circle-to-AI) -->' in str_txt:
@@ -5560,10 +5568,18 @@ fa_ai_strings = """    <!-- MHRBoard AI Localization -->
     <string name="ai_scan_store_digikala">دیجی‌کالا</string>
     <string name="ai_scan_store_torob">ترب</string>
     <string name="ai_scan_store_google_shop">گوگل شاپینگ</string>
+    <string name="ai_radial_translate">ترجمه فوری</string>
+    <string name="ai_radial_ocr">کپی متن</string>
+    <string name="ai_radial_voice">سوال صوتی</string>
+    <string name="ai_radial_shop">لنز / خرید</string>
+    <string name="ai_radial_settings">تنظیمات AI</string>
+    <string name="ai_radial_close">بستن</string>
+    <string name="ai_scan_ocr_copied">متن استخراج و کپی شد</string>
+    <string name="ai_scan_visual_lens_btn">جستجوی دقیق با تصویر (گوگل لنز)</string>
 </resources>"""
 p_fa_file = base / "app/src/main/res/values-fa/strings.xml"
 fa_txt = p_fa_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt or '<string name="ai_scan_pill_title">' not in fa_txt:
+if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt or '<string name="ai_scan_pill_title">' not in fa_txt or '<string name="ai_radial_translate">' not in fa_txt:
     for _old_fa_marker in ("    <!-- MHRBoard AI Localization -->", "    <!-- HeliBoard AI Localization -->"):
         if _old_fa_marker in fa_txt:
             fa_txt = fa_txt.split(_old_fa_marker)[0] + "</resources>"
@@ -7831,6 +7847,43 @@ write("app/src/main/res/drawable/ic_ai_shop.xml", """<vector xmlns:android="http
 </vector>
 """)
 
+write("app/src/main/res/drawable/ic_docker_orb.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M12,3.2A8.8,8.8 0 0,1 20.8,12" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M12,20.8A8.8,8.8 0 0,1 3.2,12" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,5.6L13.7,10.3L18.4,12L13.7,13.7L12,18.4L10.3,13.7L5.6,12L10.3,10.3Z" />
+    <path
+        android:fillColor="#FFE2DCFF"
+        android:pathData="M18.2,4.4L18.8,6.0L20.4,6.6L18.8,7.2L18.2,8.8L17.6,7.2L16.0,6.6L17.6,6.0Z" />
+</vector>
+""")
+
+write("app/src/main/res/drawable/ic_ai_settings.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94s-0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z" />
+</vector>
+""")
+
 write("app/src/main/res/xml/screen_scan_paths.xml", """<?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="screen_scan_cache" path="screen_scan/" />
@@ -7885,6 +7938,10 @@ import helium314.keyboard.latin.utils.prefs
 import java.io.File
 import java.io.FileOutputStream
 
+enum class ScanQuickAction {
+    NONE, QUICK_TRANSLATE, QUICK_OCR_COPY, QUICK_VOICE_ASK, QUICK_LENS_SHOP
+}
+
 object ScreenScanStore {
     const val PREF_FLOATING_SCAN = "pref_ai_screen_scan_floating"
     const val PREF_FLOATING_Y = "pref_ai_screen_scan_floating_y"
@@ -7902,6 +7959,9 @@ object ScreenScanStore {
     @Volatile
     private var pendingInsertText: String? = null
 
+    @Volatile
+    private var pendingQuickAction: ScanQuickAction = ScanQuickAction.NONE
+
     @Synchronized
     fun setBitmap(bitmap: Bitmap?, fromKeyboard: Boolean) {
         currentBitmap = bitmap
@@ -7914,6 +7974,18 @@ object ScreenScanStore {
     @Synchronized
     fun clearBitmap() {
         currentBitmap = null
+    }
+
+    @Synchronized
+    fun setPendingQuickAction(action: ScanQuickAction) {
+        pendingQuickAction = action
+    }
+
+    @Synchronized
+    fun consumeQuickAction(): ScanQuickAction {
+        val action = pendingQuickAction
+        pendingQuickAction = ScanQuickAction.NONE
+        return action
     }
 
     @JvmStatic
@@ -8216,9 +8288,9 @@ class AiVisionClient {
                 }
             }
             ScanAction.SHOPPING_LINKS ->
-                "Identify the product shown in this cropped image (brand, exact model name, type, color/edition). Search for where to buy it online (including Iranian stores such as Digikala / Torob / Emalls when relevant, and official or global retailers) and approximate price range. Write a clean summary in Persian (فارسی) describing the product and buying info. At the very end on a new line output ONLY: SEARCH_QUERY: <concise 2 to 6 word product brand & model for store search>"
+                "Inspect the product in this cropped image closely (visible brand/logo/printed text, exact item type, material like ceramic/glass/steel/plastic, primary & secondary color/finish, pattern or artwork, and shape). Search online for matching products (prioritizing Iranian marketplaces like Torob / Digikala when relevant, plus global stores) and price range. Write a clean summary in Persian (فارسی) describing those exact visual details and shopping options. At the very end on a new line output ONLY: SEARCH_QUERY: <specific 3 to 7 word search query combining type, brand or text, color, material, and distinctive design for store search>"
             ScanAction.IDENTIFY_FOR_SEARCH ->
-                "Identify the primary object, product name, brand, person, landmark, or core phrase shown in this image as a concise 2-to-7-word web search query. Output ONLY the search query."
+                "Inspect this image closely and create a specific 3-to-7-word search query capturing the exact brand/text (if visible), object type, material, color, and distinctive pattern or style (for example: 'ماگ سرامیکی سفید طرح گل آبی' or exact product model). Output ONLY the search query."
         }
         return sys to usr
     }
@@ -9079,28 +9151,50 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.SettingsDestination
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 
 class ScreenScanFloatingService : Service() {
     private var windowManager: WindowManager? = null
     private var bubbleView: ImageView? = null
     private var closeTargetView: ImageView? = null
+    private var radialOverlayView: FrameLayout? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private val handler = Handler(Looper.getMainLooper())
     private var isDocked = false
+    private var isRadialOpen = false
     private val idleDockRunnable = Runnable { dockToEdge() }
+
+    private data class RadialActionItem(
+        val iconRes: Int,
+        val labelRes: Int,
+        val circleTopColor: Int,
+        val circleBottomColor: Int,
+        val strokeColor: Int,
+        val onClick: () -> Unit
+    )
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -9143,7 +9237,15 @@ class ScreenScanFloatingService : Service() {
         }
     }
 
+    private fun overlayWindowType(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+    } else {
+        @Suppress("DEPRECATION")
+        WindowManager.LayoutParams.TYPE_PHONE
+    }
+
     private fun scheduleAutoDock() {
+        if (isRadialOpen) return
         handler.removeCallbacks(idleDockRunnable)
         handler.postDelayed(idleDockRunnable, 3500L)
     }
@@ -9152,9 +9254,9 @@ class ScreenScanFloatingService : Service() {
         val v = bubbleView ?: return
         val lp = layoutParams ?: return
         val wm = windowManager ?: return
-        if (v.visibility != View.VISIBLE || isDocked) return
+        if (v.visibility != View.VISIBLE || isDocked || isRadialOpen) return
         val density = resources.displayMetrics.density
-        val sizePx = lp.width.takeIf { it > 0 } ?: (46 * density).toInt()
+        val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
         val curW = resources.displayMetrics.widthPixels
         val isLeft = lp.x + sizePx / 2 < curW / 2
         lp.x = if (isLeft) -(sizePx * 0.42f).toInt() else curW - (sizePx * 0.58f).toInt()
@@ -9172,7 +9274,7 @@ class ScreenScanFloatingService : Service() {
         v.alpha = 1f
         if (isDocked) {
             val density = resources.displayMetrics.density
-            val sizePx = lp.width.takeIf { it > 0 } ?: (46 * density).toInt()
+            val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
             val curW = resources.displayMetrics.widthPixels
             val marginPx = (6 * density).toInt()
             val isLeft = lp.x + sizePx / 2 < curW / 2
@@ -9182,11 +9284,283 @@ class ScreenScanFloatingService : Service() {
         }
     }
 
+    private fun launchQuickScanAction(action: ScreenScanStore.ScanQuickAction) {
+        closeRadialMenu(instant = true)
+        bubbleView?.visibility = View.GONE
+        ScreenScanStore.setPendingQuickAction(action)
+        handler.postDelayed({
+            ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
+        }, 90L)
+    }
+
+    private fun stopFloatingServiceCompletely() {
+        closeRadialMenu(instant = true)
+        ScreenScanStore.setFloatingEnabled(applicationContext, false)
+        removeOverlayViews()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        stopSelf()
+    }
+
+    private fun openRadialMenu() {
+        if (isRadialOpen) return
+        val wm = windowManager ?: return
+        val lp = layoutParams ?: return
+        val bubble = bubbleView ?: return
+
+        isRadialOpen = true
+        handler.removeCallbacks(idleDockRunnable)
+
+        val density = resources.displayMetrics.density
+        val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
+        val curW = resources.displayMetrics.widthPixels
+        val curH = resources.displayMetrics.heightPixels
+
+        val cx = (lp.x + sizePx / 2f).coerceIn(28f * density, curW - 28f * density)
+        val cy = (lp.y + sizePx / 2f).coerceIn(48f * density, curH - 48f * density)
+
+        val overlayLp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            overlayWindowType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+        }
+
+        val root = FrameLayout(this).apply {
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setBackgroundColor(Color.argb(115, 10, 11, 20))
+            alpha = 0f
+            isClickable = true
+            setOnClickListener { closeRadialMenu(instant = false) }
+        }
+
+        val hubSizePx = (52 * density).toInt()
+        val hubView = ImageView(this).apply {
+            setImageResource(R.drawable.ic_docker_orb)
+            val pad = (10 * density).toInt()
+            setPadding(pad, pad, pad, pad)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#8C6EFF"), Color.parseColor("#5C42D6"), Color.parseColor("#321F8A"))
+            ).apply {
+                shape = GradientDrawable.OVAL
+                setStroke((2f * density).toInt().coerceAtLeast(1), Color.WHITE)
+            }
+            elevation = 14f * density
+            setOnClickListener { closeRadialMenu(instant = false) }
+        }
+        val hubLp = FrameLayout.LayoutParams(hubSizePx, hubSizePx, Gravity.TOP or Gravity.START).apply {
+            leftMargin = (cx - hubSizePx / 2f).toInt()
+            topMargin = (cy - hubSizePx / 2f).toInt()
+        }
+        root.addView(hubView, hubLp)
+
+        val actions = listOf(
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_translate,
+                labelRes = R.string.ai_radial_translate,
+                circleTopColor = Color.parseColor("#7D63FF"),
+                circleBottomColor = Color.parseColor("#4D35BA"),
+                strokeColor = Color.argb(220, 224, 214, 255),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_TRANSLATE) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_ocr,
+                labelRes = R.string.ai_radial_ocr,
+                circleTopColor = Color.parseColor("#4D8EFF"),
+                circleBottomColor = Color.parseColor("#2A57B8"),
+                strokeColor = Color.argb(215, 204, 225, 255),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_OCR_COPY) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_mic,
+                labelRes = R.string.ai_radial_voice,
+                circleTopColor = Color.parseColor("#38B6A8"),
+                circleBottomColor = Color.parseColor("#1D7A72"),
+                strokeColor = Color.argb(215, 200, 255, 248),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_VOICE_ASK) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_lens,
+                labelRes = R.string.ai_radial_shop,
+                circleTopColor = Color.parseColor("#F58B42"),
+                circleBottomColor = Color.parseColor("#BF5617"),
+                strokeColor = Color.argb(220, 255, 228, 204),
+                onClick = { launchQuickScanAction(ScreenScanStore.ScanQuickAction.QUICK_LENS_SHOP) }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_ai_settings,
+                labelRes = R.string.ai_radial_settings,
+                circleTopColor = Color.parseColor("#424557"),
+                circleBottomColor = Color.parseColor("#252734"),
+                strokeColor = Color.argb(190, 255, 255, 255),
+                onClick = {
+                    closeRadialMenu(instant = true)
+                    SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
+                    runCatching {
+                        startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                    scheduleAutoDock()
+                }
+            ),
+            RadialActionItem(
+                iconRes = R.drawable.ic_close,
+                labelRes = R.string.ai_radial_close,
+                circleTopColor = Color.parseColor("#E34E55"),
+                circleBottomColor = Color.parseColor("#A3252C"),
+                strokeColor = Color.argb(215, 255, 210, 210),
+                onClick = { stopFloatingServiceCompletely() }
+            )
+        )
+
+        val onLeftEdge = cx < curW / 2f
+        val startDeg = if (onLeftEdge) -78.0 else 102.0
+        val sweepDeg = 156.0
+        val radiusPx = (118f * density).coerceAtMost(curW * 0.44f)
+
+        val orbPx = (46 * density).toInt()
+        val itemWidthPx = (78 * density).toInt()
+        val itemHeightPx = (72 * density).toInt()
+        val orbCenterYOffset = orbPx / 2f
+
+        val minX = (10 * density).toInt()
+        val maxX = (curW - itemWidthPx - (10 * density).toInt()).coerceAtLeast(minX)
+        val minY = (28 * density).toInt()
+        val maxY = (curH - itemHeightPx - (22 * density).toInt()).coerceAtLeast(minY)
+
+        val interpolator = OvershootInterpolator(1.22f)
+        val count = actions.size
+        actions.forEachIndexed { idx, item ->
+            val deg = if (count > 1) {
+                val fraction = idx.toDouble() / (count - 1).toDouble()
+                val mapped = if (onLeftEdge) startDeg + fraction * sweepDeg else (startDeg + sweepDeg) - fraction * sweepDeg
+                mapped
+            } else 0.0
+            val rad = Math.toRadians(deg)
+            val rawX = cx + radiusPx * cos(rad).toFloat()
+            val rawY = cy + radiusPx * sin(rad).toFloat()
+
+            val targetLeft = (rawX - itemWidthPx / 2f).toInt().coerceIn(minX, maxX)
+            val targetTop = (rawY - orbCenterYOffset).toInt().coerceIn(minY, maxY)
+
+            val container = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                isClickable = true
+                isFocusable = false
+                setOnClickListener { item.onClick() }
+            }
+
+            val iconBtn = ImageView(this).apply {
+                setImageResource(item.iconRes)
+                setColorFilter(Color.WHITE)
+                val iPad = (11 * density).toInt()
+                setPadding(iPad, iPad, iPad, iPad)
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(item.circleTopColor, item.circleBottomColor)
+                ).apply {
+                    shape = GradientDrawable.OVAL
+                    setStroke((1.5f * density).toInt().coerceAtLeast(1), item.strokeColor)
+                }
+                elevation = 10f * density
+            }
+            container.addView(iconBtn, LinearLayout.LayoutParams(orbPx, orbPx))
+
+            val labelPill = TextView(this).apply {
+                text = getString(item.labelRes)
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
+                setPadding((6 * density).toInt(), (2 * density).toInt(), (6 * density).toInt(), (2 * density).toInt())
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f * density
+                    setColor(Color.argb(220, 22, 24, 34))
+                    setStroke((0.8f * density).toInt().coerceAtLeast(1), Color.argb(70, 255, 255, 255))
+                }
+            }
+            val labelLp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (4 * density).toInt()
+            }
+            container.addView(labelPill, labelLp)
+
+            val itemLp = FrameLayout.LayoutParams(itemWidthPx, itemHeightPx, Gravity.TOP or Gravity.START).apply {
+                leftMargin = targetLeft
+                topMargin = targetTop
+            }
+            root.addView(container, itemLp)
+
+            val startOffsetX = (cx - (targetLeft + itemWidthPx / 2f))
+            val startOffsetY = (cy - (targetTop + orbCenterYOffset))
+            container.translationX = startOffsetX
+            container.translationY = startOffsetY
+            container.scaleX = 0.3f
+            container.scaleY = 0.3f
+            container.alpha = 0f
+
+            container.animate()
+                .translationX(0f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setStartDelay(idx * 24L)
+                .setDuration(240L)
+                .setInterpolator(interpolator)
+                .start()
+        }
+
+        radialOverlayView = root
+        bubble.visibility = View.INVISIBLE
+        runCatching { wm.addView(root, overlayLp) }
+        root.animate().alpha(1f).setDuration(180L).start()
+    }
+
+    private fun closeRadialMenu(instant: Boolean) {
+        if (!isRadialOpen && radialOverlayView == null) return
+        isRadialOpen = false
+        val overlay = radialOverlayView
+        radialOverlayView = null
+        if (overlay != null) {
+            if (instant) {
+                runCatching { windowManager?.removeViewImmediate(overlay) }
+            } else {
+                overlay.animate()
+                    .alpha(0f)
+                    .setDuration(140L)
+                    .withEndAction {
+                        runCatching { windowManager?.removeViewImmediate(overlay) }
+                    }
+                    .start()
+            }
+        }
+        bubbleView?.let { b ->
+            if (ScreenScanStore.isFloatingEnabled(this)) {
+                b.visibility = View.VISIBLE
+                b.alpha = 1f
+                if (!instant) scheduleAutoDock()
+            }
+        }
+    }
+
     private fun createBubble() {
         val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
         windowManager = wm
         val density = resources.displayMetrics.density
-        val sizePx = (46 * density).toInt()
+        val sizePx = (48 * density).toInt()
         val closeSizePx = (52 * density).toInt()
         val closeBottomMarginPx = (44 * density).toInt()
         val prefs = prefs()
@@ -9195,12 +9569,7 @@ class ScreenScanFloatingService : Service() {
         val savedLeft = prefs.getBoolean(ScreenScanStore.PREF_FLOATING_LEFT, false)
         val savedY = prefs.getInt(ScreenScanStore.PREF_FLOATING_Y, defaultY)
 
-        val windowType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
-        }
+        val windowType = overlayWindowType()
 
         val closeLp = WindowManager.LayoutParams(
             closeSizePx,
@@ -9249,27 +9618,42 @@ class ScreenScanFloatingService : Service() {
         layoutParams = lp
 
         val view = ImageView(this).apply {
-            setImageResource(R.drawable.ic_ai_scan)
-            setColorFilter(Color.WHITE)
-            val pad = (11 * density).toInt()
+            setImageResource(R.drawable.ic_docker_orb)
+            val pad = (9 * density).toInt()
             setPadding(pad, pad, pad, pad)
-            background = GradientDrawable().apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor("#8C6EFF"),
+                    Color.parseColor("#5C42D6"),
+                    Color.parseColor("#321F8A")
+                )
+            ).apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.argb(228, 92, 74, 210))
-                setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.argb(200, 255, 255, 255))
+                setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.argb(220, 255, 255, 255))
             }
-            elevation = 8f * density
+            elevation = 10f * density
             contentDescription = getString(R.string.ai_scan)
         }
 
         val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         val dismissRadiusPx = 62f * density
+        val longPressTimeoutMs = 380L
         var startX = 0
         var startY = 0
         var downRawX = 0f
         var downRawY = 0f
         var moved = false
         var overDismissZone = false
+        var longPressTriggered = false
+
+        val longPressRunnable = Runnable {
+            if (!moved && !isRadialOpen) {
+                longPressTriggered = true
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                openRadialMenu()
+            }
+        }
 
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
@@ -9281,13 +9665,18 @@ class ScreenScanFloatingService : Service() {
                     downRawY = event.rawY
                     moved = false
                     overDismissZone = false
+                    longPressTriggered = false
+                    handler.removeCallbacks(longPressRunnable)
+                    handler.postDelayed(longPressRunnable, longPressTimeoutMs)
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    if (longPressTriggered) return@setOnTouchListener true
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
                     if (!moved && (abs(dx) > touchSlop || abs(dy) > touchSlop)) {
                         moved = true
+                        handler.removeCallbacks(longPressRunnable)
                         closeTarget.visibility = View.VISIBLE
                     }
                     if (moved) {
@@ -9312,20 +9701,17 @@ class ScreenScanFloatingService : Service() {
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(longPressRunnable)
                     closeTarget.visibility = View.GONE
                     closeTarget.background = closeBgNormal
                     closeTarget.scaleX = 1.0f
                     closeTarget.scaleY = 1.0f
+                    if (longPressTriggered) {
+                        overDismissZone = false
+                        return@setOnTouchListener true
+                    }
                     if (moved && event.actionMasked == MotionEvent.ACTION_UP && overDismissZone) {
-                        ScreenScanStore.setFloatingEnabled(applicationContext, false)
-                        removeOverlayViews()
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                            stopForeground(STOP_FOREGROUND_REMOVE)
-                        } else {
-                            @Suppress("DEPRECATION")
-                            stopForeground(true)
-                        }
-                        stopSelf()
+                        stopFloatingServiceCompletely()
                     } else if (moved) {
                         val curW = resources.displayMetrics.widthPixels
                         val snapLeft = lp.x + sizePx / 2 < curW / 2
@@ -9337,6 +9723,7 @@ class ScreenScanFloatingService : Service() {
                         }
                         scheduleAutoDock()
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        ScreenScanStore.setPendingQuickAction(ScreenScanStore.ScanQuickAction.NONE)
                         v.visibility = View.GONE
                         handler.postDelayed({
                             ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
@@ -9359,6 +9746,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun removeOverlayViews() {
         handler.removeCallbacks(idleDockRunnable)
+        closeRadialMenu(instant = true)
         bubbleView?.let { v -> runCatching { windowManager?.removeViewImmediate(v) } }
         bubbleView = null
         closeTargetView?.let { v -> runCatching { windowManager?.removeViewImmediate(v) } }
@@ -9367,6 +9755,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun setBubbleVisible(visible: Boolean) {
         handler.post {
+            if (!visible) closeRadialMenu(instant = true)
             bubbleView?.visibility = if (visible) View.VISIBLE else View.GONE
             if (visible) {
                 wakeFromDock()
@@ -9568,6 +9957,7 @@ class ScreenScanOverlayActivity : ComponentActivity() {
         }
 
         val bitmap = ScreenScanStore.getBitmap() ?: ScreenScanStore.loadLastCaptureFallback(this)
+        val quickAction = ScreenScanStore.consumeQuickAction()
         if (bitmap == null) {
             Toast.makeText(this, R.string.ai_scan_capture_failed, Toast.LENGTH_SHORT).show()
             finish()
@@ -9580,6 +9970,7 @@ class ScreenScanOverlayActivity : ComponentActivity() {
                 ScreenScanOverlayContent(
                     bitmap = bitmap,
                     fromKeyboard = fromKeyboard,
+                    quickAction = quickAction,
                     onRequestMicPermission = { cb ->
                         pendingPermissionCallback = cb
                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -9607,6 +9998,7 @@ class ScreenScanOverlayActivity : ComponentActivity() {
 private fun ScreenScanOverlayContent(
     bitmap: Bitmap,
     fromKeyboard: Boolean,
+    quickAction: ScanQuickAction,
     onRequestMicPermission: ((Boolean) -> Unit) -> Unit,
     onClose: () -> Unit,
     onOpenSettings: () -> Unit
@@ -9617,7 +10009,16 @@ private fun ScreenScanOverlayContent(
     val visionClient = remember { AiVisionClient() }
     val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
 
-    var cropBox by remember { mutableStateOf(CropBox(0.10f, 0.24f, 0.90f, 0.50f)) }
+    var cropBox by remember {
+        mutableStateOf(
+            when (quickAction) {
+                ScanQuickAction.QUICK_TRANSLATE,
+                ScanQuickAction.QUICK_OCR_COPY -> CropBox(0.03f, 0.08f, 0.97f, 0.92f)
+                ScanQuickAction.QUICK_LENS_SHOP -> CropBox(0.15f, 0.24f, 0.85f, 0.66f)
+                else -> CropBox(0.10f, 0.24f, 0.90f, 0.50f)
+            }
+        )
+    }
     var targetLanguage by remember { mutableStateOf(ScreenScanStore.getTargetLanguage(context)) }
     var customQuestion by remember { mutableStateOf("") }
 
@@ -9638,6 +10039,7 @@ private fun ScreenScanOverlayContent(
     }
 
     var isLoading by remember { mutableStateOf(false) }
+    var autoCopyOcrPending by remember { mutableStateOf(quickAction == ScanQuickAction.QUICK_OCR_COPY) }
     var sheetCollapsed by remember { mutableStateOf(false) }
     var showLanguageDrawer by remember { mutableStateOf(false) }
     var resultText by remember { mutableStateOf<String?>(null) }
@@ -9678,6 +10080,9 @@ private fun ScreenScanOverlayContent(
         val cropped = cropSelectedBitmap()
         croppedPreview = cropped
         lastAction = action
+        if (action != ScanAction.OCR) {
+            autoCopyOcrPending = false
+        }
         lastSearchQuery = null
         resultLinks = emptyList()
         resultQueries = emptyList()
@@ -9821,6 +10226,24 @@ private fun ScreenScanOverlayContent(
         val chooser = Intent.createChooser(shareIntent, context.getString(R.string.ai_scan_share))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(chooser) }
+    }
+
+    LaunchedEffect(quickAction) {
+        when (quickAction) {
+            ScanQuickAction.QUICK_TRANSLATE -> runVision(ScanAction.TRANSLATE)
+            ScanQuickAction.QUICK_OCR_COPY -> runVision(ScanAction.OCR)
+            ScanQuickAction.QUICK_VOICE_ASK -> toggleVoiceRecording()
+            else -> Unit
+        }
+    }
+
+    LaunchedEffect(resultText, lastAction) {
+        val out = resultText
+        if (autoCopyOcrPending && lastAction == ScanAction.OCR && !out.isNullOrBlank()) {
+            autoCopyOcrPending = false
+            copyToClipboard(out)
+            Toast.makeText(context, R.string.ai_scan_ocr_copied, Toast.LENGTH_SHORT).show()
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
@@ -10339,6 +10762,33 @@ private fun ScreenScanOverlayContent(
                                         color = sheetAccentSoft,
                                         modifier = Modifier.fillMaxWidth()
                                     )
+                                }
+                                if (lastAction == ScanAction.SHOPPING_LINKS) {
+                                    Button(
+                                        onClick = {
+                                            val thumb = croppedPreview ?: cropSelectedBitmap()
+                                            VisualSearchHelper.openLensOrImageShare(context, thumb)
+                                        },
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF4737A8),
+                                            contentColor = Color.White
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_ai_lens),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(
+                                            text = stringResource(R.string.ai_scan_visual_lens_btn),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
                                 if (resultLinks.isNotEmpty()) {
                                     Row(
