@@ -72,6 +72,8 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.ai.AiSessionManager
 import helium314.keyboard.latin.ai.network.AiCallResult
 import helium314.keyboard.latin.ai.network.AiTextClient
+import helium314.keyboard.latin.ai.scan.DockerTriggerMode
+import helium314.keyboard.latin.ai.scan.ObjectDetectionMode
 import helium314.keyboard.latin.ai.scan.ScreenScanAccessibilityService
 import helium314.keyboard.latin.ai.scan.ScreenScanCaptureCoordinator
 import helium314.keyboard.latin.ai.scan.ScreenScanFloatingService
@@ -113,6 +115,8 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     var floatingScanEnabled by remember { mutableStateOf(ScreenScanStore.isFloatingEnabled(context)) }
     var accessibilityScanReady by remember { mutableStateOf(ScreenScanAccessibilityService.isAvailable()) }
     var pendingOverlayEnable by remember { mutableStateOf(false) }
+    var dockerTriggerMode by remember { mutableStateOf(ScreenScanStore.getDockerTriggerMode(context)) }
+    var objectDetectionMode by remember { mutableStateOf(ScreenScanStore.getObjectDetectionMode(context)) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -377,6 +381,69 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                         OutlinedButton(onClick = { expandScanDetails = !expandScanDetails }) {
                             Text(if (expandScanDetails) "▲" else "▼")
                         }
+                    }
+                    HorizontalDivider()
+                    Text(
+                        text = stringResource(R.string.ai_scan_trigger_mode_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = dockerTriggerMode == DockerTriggerMode.SECOND_LONG_PRESS,
+                            onClick = {
+                                dockerTriggerMode = DockerTriggerMode.SECOND_LONG_PRESS
+                                ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SECOND_LONG_PRESS)
+                                ScreenScanFloatingService.refreshBubbleAppearance()
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_trigger_second_lp)) }
+                        )
+                        FilterChip(
+                            selected = dockerTriggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED,
+                            onClick = {
+                                dockerTriggerMode = DockerTriggerMode.SINGLE_TAP_WHEN_ARMED
+                                ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SINGLE_TAP_WHEN_ARMED)
+                                ScreenScanFloatingService.refreshBubbleAppearance()
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_trigger_single_tap)) }
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.ai_scan_object_mode_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = objectDetectionMode == ObjectDetectionMode.MLKIT_OFFLINE,
+                            onClick = {
+                                objectDetectionMode = ObjectDetectionMode.MLKIT_OFFLINE
+                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MLKIT_OFFLINE)
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_object_mlkit)) }
+                        )
+                        FilterChip(
+                            selected = objectDetectionMode == ObjectDetectionMode.GEMINI_AI,
+                            onClick = {
+                                objectDetectionMode = ObjectDetectionMode.GEMINI_AI
+                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.GEMINI_AI)
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_object_gemini)) }
+                        )
+                        FilterChip(
+                            selected = objectDetectionMode == ObjectDetectionMode.MANUAL,
+                            onClick = {
+                                objectDetectionMode = ObjectDetectionMode.MANUAL
+                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MANUAL)
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_object_manual)) }
+                        )
                     }
                 }
             }

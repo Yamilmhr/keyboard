@@ -27,6 +27,14 @@ enum class ScanAction { OCR, TRANSLATE, EXPLAIN, ASK_VOICE, SHOPPING_LINKS, IDEN
 
 data class GroundedLink(val title: String, val uri: String, val domain: String)
 
+data class DetectedObjectBox(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+    val label: String = ""
+)
+
 sealed interface VisionResult {
     data class Success(
         val text: String,
@@ -163,6 +171,62 @@ class AiVisionClient {
             is AiCallResult.Error -> VisionResult.Error(res.message)
         }
     }
+
+    suspend fun detectObjects(context: Context, fullBitmap: Bitmap): List<DetectedObjectBox> = withContext(Dispatchers.IO) {
+        val keyStore = ByokKeyStore(context)
+        val config = resolveVisionConfig(keyStore) ?: return@withContext emptyList()
+        val isIncognito = Settings.getValues()?.mIncognitoModeEnabled == true
+        val isLocal = config.baseUrl.contains("127.0.0.1") || config.baseUrl.contains("localhost")
+        if (isIncognito && !isLocal) return@withContext emptyList()
+
+        val scaled = scaleBitmapIfNeeded(fullBitmap, maxDimension = 1080)
+        val jpegBytes = ByteArrayOutputStream().use { baos ->
+            scaled.compress(Bitmap.CompressFormat.JPEG, 82, baos)
+            baos.toByteArray()
+        }
+        val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+        val sys = "You are a computer vision object localization assistant. Return ONLY valid JSON with no markdown code fences or prose."
+        val usr = "Detect the 1 to 4 most prominent foreground products, objects, or distinct subjects in this image. Return a JSON array where each element has \"box_2d\":[ymin,xmin,ymax,xmax] as integers normalized 0..1000 and \"label\":\"short name\". Exclude tiny UI icons and full-screen backgrounds. Output ONLY the JSON array."
+        val res = when (config.provider) {
+            AiProviderType.GEMINI -> callGeminiVision(config, sys, usr, b64, audioWavBase64 = null, enableGoogleSearch = false)
+            AiProviderType.CUSTOM_OPENAI, AiProviderType.GROQ -> callOpenAiVision(config, sys, usr, b64)
+        }
+        if (res !is VisionResult.Success) return@withContext emptyList()
+        parseDetectedObjectsJson(res.text)
+    }
+
+    private fun parseDetectedObjectsJson(raw: String): List<DetectedObjectBox> = runCatching {
+        val start = raw.indexOf('[')
+        val end = raw.lastIndexOf(']')
+        if (start < 0 || end <= start) return emptyList()
+        val arr = JSONArray(raw.substring(start, end + 1))
+        val list = mutableListOf<DetectedObjectBox>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val box = obj.optJSONArray("box_2d") ?: continue
+            if (box.length() < 4) continue
+            val ymin = (box.optDouble(0, -1.0) / 1000.0).toFloat()
+            val xmin = (box.optDouble(1, -1.0) / 1000.0).toFloat()
+            val ymax = (box.optDouble(2, -1.0) / 1000.0).toFloat()
+            val xmax = (box.optDouble(3, -1.0) / 1000.0).toFloat()
+            val l = xmin.coerceIn(0.02f, 0.91f)
+            val t = ymin.coerceIn(0.02f, 0.91f)
+            val r = xmax.coerceIn((l + 0.05f).coerceAtMost(0.98f), 0.98f)
+            val b = ymax.coerceIn((t + 0.05f).coerceAtMost(0.98f), 0.98f)
+            val w = r - l
+            val h = b - t
+            if (w >= 0.06f && h >= 0.06f && !(w > 0.93f && h > 0.93f)) {
+                list.add(DetectedObjectBox(l, t, r, b, obj.optString("label", "")))
+            }
+        }
+        list.sortedByDescending { item ->
+            val cx = (item.left + item.right) / 2f
+            val cy = (item.top + item.bottom) / 2f
+            val dist = kotlin.math.hypot((cx - 0.5f).toDouble(), (cy - 0.45f).toDouble())
+            val area = ((item.right - item.left) * (item.bottom - item.top)).toDouble()
+            area.coerceAtMost(0.45) - dist * 0.65
+        }
+    }.getOrDefault(emptyList())
 
     private fun extractShoppingQuery(res: VisionResult.Success): VisionResult.Success {
         val lines = res.text.lines().toMutableList()

@@ -3739,6 +3739,8 @@ import helium314.keyboard.latin.R
 import helium314.keyboard.latin.ai.AiSessionManager
 import helium314.keyboard.latin.ai.network.AiCallResult
 import helium314.keyboard.latin.ai.network.AiTextClient
+import helium314.keyboard.latin.ai.scan.DockerTriggerMode
+import helium314.keyboard.latin.ai.scan.ObjectDetectionMode
 import helium314.keyboard.latin.ai.scan.ScreenScanAccessibilityService
 import helium314.keyboard.latin.ai.scan.ScreenScanCaptureCoordinator
 import helium314.keyboard.latin.ai.scan.ScreenScanFloatingService
@@ -3780,6 +3782,8 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     var floatingScanEnabled by remember { mutableStateOf(ScreenScanStore.isFloatingEnabled(context)) }
     var accessibilityScanReady by remember { mutableStateOf(ScreenScanAccessibilityService.isAvailable()) }
     var pendingOverlayEnable by remember { mutableStateOf(false) }
+    var dockerTriggerMode by remember { mutableStateOf(ScreenScanStore.getDockerTriggerMode(context)) }
+    var objectDetectionMode by remember { mutableStateOf(ScreenScanStore.getObjectDetectionMode(context)) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -4044,6 +4048,69 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                         OutlinedButton(onClick = { expandScanDetails = !expandScanDetails }) {
                             Text(if (expandScanDetails) "▲" else "▼")
                         }
+                    }
+                    HorizontalDivider()
+                    Text(
+                        text = stringResource(R.string.ai_scan_trigger_mode_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = dockerTriggerMode == DockerTriggerMode.SECOND_LONG_PRESS,
+                            onClick = {
+                                dockerTriggerMode = DockerTriggerMode.SECOND_LONG_PRESS
+                                ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SECOND_LONG_PRESS)
+                                ScreenScanFloatingService.refreshBubbleAppearance()
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_trigger_second_lp)) }
+                        )
+                        FilterChip(
+                            selected = dockerTriggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED,
+                            onClick = {
+                                dockerTriggerMode = DockerTriggerMode.SINGLE_TAP_WHEN_ARMED
+                                ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SINGLE_TAP_WHEN_ARMED)
+                                ScreenScanFloatingService.refreshBubbleAppearance()
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_trigger_single_tap)) }
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.ai_scan_object_mode_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = objectDetectionMode == ObjectDetectionMode.MLKIT_OFFLINE,
+                            onClick = {
+                                objectDetectionMode = ObjectDetectionMode.MLKIT_OFFLINE
+                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MLKIT_OFFLINE)
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_object_mlkit)) }
+                        )
+                        FilterChip(
+                            selected = objectDetectionMode == ObjectDetectionMode.GEMINI_AI,
+                            onClick = {
+                                objectDetectionMode = ObjectDetectionMode.GEMINI_AI
+                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.GEMINI_AI)
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_object_gemini)) }
+                        )
+                        FilterChip(
+                            selected = objectDetectionMode == ObjectDetectionMode.MANUAL,
+                            onClick = {
+                                objectDetectionMode = ObjectDetectionMode.MANUAL
+                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MANUAL)
+                            },
+                            label = { Text(stringResource(R.string.ai_scan_object_manual)) }
+                        )
                     }
                 }
             }
@@ -5040,8 +5107,22 @@ class MainActivity : AppCompatActivity() {
 
 # 6. Patch existing files
 patch("settings.gradle", "include ':tools:make-emoji-keys'", "include ':tools:make-emoji-keys'\ninclude ':translator-plugin'")
-patch("app/build.gradle.kts", '    implementation("androidx.viewpager2:viewpager2:1.1.0")', '    implementation("androidx.viewpager2:viewpager2:1.1.0")\n    implementation("androidx.security:security-crypto:1.1.0-alpha06")')
-patch("app/proguard-rules.pro", "-dontobfuscate", "-dontobfuscate\n\n-keep class helium314.keyboard.latin.ai.network.AiTextClient$** { *; }\n-keep class androidx.security.crypto.** { *; }")
+patch("app/build.gradle.kts",
+    [
+        '    implementation("androidx.viewpager2:viewpager2:1.1.0")\n    implementation("androidx.security:security-crypto:1.1.0-alpha06")\n    implementation("com.google.mlkit:object-detection:17.0.2")',
+        '    implementation("androidx.viewpager2:viewpager2:1.1.0")\n    implementation("androidx.security:security-crypto:1.1.0-alpha06")',
+        '    implementation("androidx.viewpager2:viewpager2:1.1.0")',
+    ],
+    '    implementation("androidx.viewpager2:viewpager2:1.1.0")\n    implementation("androidx.security:security-crypto:1.1.0-alpha06")\n    implementation("com.google.mlkit:object-detection:17.0.2")'
+)
+patch("app/proguard-rules.pro",
+    [
+        "-dontobfuscate\n\n-keep class helium314.keyboard.latin.ai.network.AiTextClient$** { *; }\n-keep class androidx.security.crypto.** { *; }\n-dontwarn com.google.mlkit.**",
+        "-dontobfuscate\n\n-keep class helium314.keyboard.latin.ai.network.AiTextClient$** { *; }\n-keep class androidx.security.crypto.** { *; }",
+        "-dontobfuscate",
+    ],
+    "-dontobfuscate\n\n-keep class helium314.keyboard.latin.ai.network.AiTextClient$** { *; }\n-keep class androidx.security.crypto.** { *; }\n-dontwarn com.google.mlkit.**"
+)
 patch("app/src/main/AndroidManifest.xml", '    <uses-permission android:name="android.permission.READ_CONTACTS" />', '    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.INTERNET" />')
 patch("app/src/main/AndroidManifest.xml",
     [
@@ -5381,9 +5462,25 @@ new_scan_strings = """    <!-- Smart Screen Scan (Circle-to-AI) -->
     <string name="ai_radial_close">Close</string>
     <string name="ai_scan_ocr_copied">Text extracted &amp; copied</string>
     <string name="ai_scan_visual_lens_btn">Visual Match Search (Google Lens)</string>
+    <string name="ai_scan_confirm_action">Confirm ✓</string>
+    <string name="ai_scan_mode_lens">Google Lens</string>
+    <string name="ai_scan_mode_translate">Quick Translate</string>
+    <string name="ai_scan_mode_ocr">Extract &amp; Copy</string>
+    <string name="ai_scan_mode_voice">Voice Ask</string>
+    <string name="ai_scan_detecting_objects">Detecting objects…</string>
+    <string name="ai_scan_arm_second_lp_hint">%1$s armed — navigate &amp; long-press bubble to run (tap = menu)</string>
+    <string name="ai_scan_arm_single_tap_hint">%1$s armed — navigate &amp; tap bubble to run (long-press = menu)</string>
+    <string name="ai_scan_arm_cleared">Armed mode cancelled</string>
+    <string name="ai_scan_trigger_mode_title">Armed Docker Trigger</string>
+    <string name="ai_scan_trigger_second_lp">2nd Long-Press</string>
+    <string name="ai_scan_trigger_single_tap">Single Tap</string>
+    <string name="ai_scan_object_mode_title">Auto Object Detection</string>
+    <string name="ai_scan_object_mlkit">Offline (ML Kit)</string>
+    <string name="ai_scan_object_gemini">AI (Gemini)</string>
+    <string name="ai_scan_object_manual">Manual</string>
     <!-- new strings should go above the section for gesture data gathering -->"""
 str_txt = p_str_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt or '<string name="ai_scan_pill_title">' not in str_txt or '<string name="ai_radial_translate">' not in str_txt:
+if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt or '<string name="ai_scan_pill_title">' not in str_txt or '<string name="ai_radial_translate">' not in str_txt or '<string name="ai_scan_confirm_action">' not in str_txt:
     _anchor = "    <!-- new strings should go above the section for gesture data gathering -->"
     assert _anchor in str_txt
     if '    <!-- Smart Screen Scan (Circle-to-AI) -->' in str_txt:
@@ -5576,10 +5673,26 @@ fa_ai_strings = """    <!-- MHRBoard AI Localization -->
     <string name="ai_radial_close">بستن</string>
     <string name="ai_scan_ocr_copied">متن استخراج و کپی شد</string>
     <string name="ai_scan_visual_lens_btn">جستجوی دقیق با تصویر (گوگل لنز)</string>
+    <string name="ai_scan_confirm_action">تایید ✓</string>
+    <string name="ai_scan_mode_lens">لنز تصویری</string>
+    <string name="ai_scan_mode_translate">ترجمه فوری</string>
+    <string name="ai_scan_mode_ocr">کپی متن</string>
+    <string name="ai_scan_mode_voice">سوال صوتی</string>
+    <string name="ai_scan_detecting_objects">در حال تشخیص آبجکت…</string>
+    <string name="ai_scan_arm_second_lp_hint">حالت «%1$s» آماده شد؛ به صفحه دلخواه بروید و دوباره لانگ‌پرس کنید (تک‌کلیک = تغییر/لغو)</string>
+    <string name="ai_scan_arm_single_tap_hint">حالت «%1$s» آماده شد؛ به صفحه دلخواه بروید و روی حباب بزنید (لانگ‌پرس = تغییر/لغو)</string>
+    <string name="ai_scan_arm_cleared">حالت آماده‌باش لغو شد</string>
+    <string name="ai_scan_trigger_mode_title">نحوه اجرای داکر آماده‌باش</string>
+    <string name="ai_scan_trigger_second_lp">لانگ‌پرس بعدی</string>
+    <string name="ai_scan_trigger_single_tap">تک‌کلیک</string>
+    <string name="ai_scan_object_mode_title">تشخیص خودکار آبجکت</string>
+    <string name="ai_scan_object_mlkit">سریع آفلاین (ML Kit)</string>
+    <string name="ai_scan_object_gemini">هوش مصنوعی (Gemini)</string>
+    <string name="ai_scan_object_manual">دستی (بدون تشخیص)</string>
 </resources>"""
 p_fa_file = base / "app/src/main/res/values-fa/strings.xml"
 fa_txt = p_fa_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt or '<string name="ai_scan_pill_title">' not in fa_txt or '<string name="ai_radial_translate">' not in fa_txt:
+if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt or '<string name="ai_scan_pill_title">' not in fa_txt or '<string name="ai_radial_translate">' not in fa_txt or '<string name="ai_scan_confirm_action">' not in fa_txt:
     for _old_fa_marker in ("    <!-- MHRBoard AI Localization -->", "    <!-- HeliBoard AI Localization -->"):
         if _old_fa_marker in fa_txt:
             fa_txt = fa_txt.split(_old_fa_marker)[0] + "</resources>"
@@ -7942,11 +8055,34 @@ enum class ScanQuickAction {
     NONE, QUICK_TRANSLATE, QUICK_OCR_COPY, QUICK_VOICE_ASK, QUICK_LENS_SHOP
 }
 
+enum class DockerTriggerMode(val prefValue: String) {
+    SECOND_LONG_PRESS("second_long_press"),
+    SINGLE_TAP_WHEN_ARMED("single_tap_when_armed");
+
+    companion object {
+        fun fromPref(value: String?): DockerTriggerMode =
+            entries.firstOrNull { it.prefValue == value } ?: SECOND_LONG_PRESS
+    }
+}
+
+enum class ObjectDetectionMode(val prefValue: String) {
+    MLKIT_OFFLINE("mlkit_offline"),
+    GEMINI_AI("gemini_ai"),
+    MANUAL("manual");
+
+    companion object {
+        fun fromPref(value: String?): ObjectDetectionMode =
+            entries.firstOrNull { it.prefValue == value } ?: MLKIT_OFFLINE
+    }
+}
+
 object ScreenScanStore {
     const val PREF_FLOATING_SCAN = "pref_ai_screen_scan_floating"
     const val PREF_FLOATING_Y = "pref_ai_screen_scan_floating_y"
     const val PREF_FLOATING_LEFT = "pref_ai_screen_scan_floating_left"
     const val PREF_SCAN_TARGET_LANG = "pref_ai_screen_scan_target_lang"
+    const val PREF_DOCKER_TRIGGER_MODE = "pref_ai_docker_trigger_mode"
+    const val PREF_OBJECT_DETECTION_MODE = "pref_ai_object_detection_mode"
     const val CHANNEL_ID = "ai_screen_scan_channel"
 
     @Volatile
@@ -7961,6 +8097,9 @@ object ScreenScanStore {
 
     @Volatile
     private var pendingQuickAction: ScanQuickAction = ScanQuickAction.NONE
+
+    @Volatile
+    private var armedQuickAction: ScanQuickAction = ScanQuickAction.NONE
 
     @Synchronized
     fun setBitmap(bitmap: Bitmap?, fromKeyboard: Boolean) {
@@ -7986,6 +8125,14 @@ object ScreenScanStore {
         val action = pendingQuickAction
         pendingQuickAction = ScanQuickAction.NONE
         return action
+    }
+
+    @Synchronized
+    fun getArmedQuickAction(): ScanQuickAction = armedQuickAction
+
+    @Synchronized
+    fun setArmedQuickAction(action: ScanQuickAction) {
+        armedQuickAction = action
     }
 
     @JvmStatic
@@ -8014,6 +8161,20 @@ object ScreenScanStore {
 
     fun setTargetLanguage(context: Context, lang: String) {
         context.prefs().edit { putString(PREF_SCAN_TARGET_LANG, lang) }
+    }
+
+    fun getDockerTriggerMode(context: Context): DockerTriggerMode =
+        DockerTriggerMode.fromPref(context.prefs().getString(PREF_DOCKER_TRIGGER_MODE, DockerTriggerMode.SECOND_LONG_PRESS.prefValue))
+
+    fun setDockerTriggerMode(context: Context, mode: DockerTriggerMode) {
+        context.prefs().edit { putString(PREF_DOCKER_TRIGGER_MODE, mode.prefValue) }
+    }
+
+    fun getObjectDetectionMode(context: Context): ObjectDetectionMode =
+        ObjectDetectionMode.fromPref(context.prefs().getString(PREF_OBJECT_DETECTION_MODE, ObjectDetectionMode.MLKIT_OFFLINE.prefValue))
+
+    fun setObjectDetectionMode(context: Context, mode: ObjectDetectionMode) {
+        context.prefs().edit { putString(PREF_OBJECT_DETECTION_MODE, mode.prefValue) }
     }
 
     fun canDrawOverlays(context: Context): Boolean =
@@ -8093,6 +8254,14 @@ import java.net.URL
 enum class ScanAction { OCR, TRANSLATE, EXPLAIN, ASK_VOICE, SHOPPING_LINKS, IDENTIFY_FOR_SEARCH }
 
 data class GroundedLink(val title: String, val uri: String, val domain: String)
+
+data class DetectedObjectBox(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+    val label: String = ""
+)
 
 sealed interface VisionResult {
     data class Success(
@@ -8230,6 +8399,62 @@ class AiVisionClient {
             is AiCallResult.Error -> VisionResult.Error(res.message)
         }
     }
+
+    suspend fun detectObjects(context: Context, fullBitmap: Bitmap): List<DetectedObjectBox> = withContext(Dispatchers.IO) {
+        val keyStore = ByokKeyStore(context)
+        val config = resolveVisionConfig(keyStore) ?: return@withContext emptyList()
+        val isIncognito = Settings.getValues()?.mIncognitoModeEnabled == true
+        val isLocal = config.baseUrl.contains("127.0.0.1") || config.baseUrl.contains("localhost")
+        if (isIncognito && !isLocal) return@withContext emptyList()
+
+        val scaled = scaleBitmapIfNeeded(fullBitmap, maxDimension = 1080)
+        val jpegBytes = ByteArrayOutputStream().use { baos ->
+            scaled.compress(Bitmap.CompressFormat.JPEG, 82, baos)
+            baos.toByteArray()
+        }
+        val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+        val sys = "You are a computer vision object localization assistant. Return ONLY valid JSON with no markdown code fences or prose."
+        val usr = "Detect the 1 to 4 most prominent foreground products, objects, or distinct subjects in this image. Return a JSON array where each element has \"box_2d\":[ymin,xmin,ymax,xmax] as integers normalized 0..1000 and \"label\":\"short name\". Exclude tiny UI icons and full-screen backgrounds. Output ONLY the JSON array."
+        val res = when (config.provider) {
+            AiProviderType.GEMINI -> callGeminiVision(config, sys, usr, b64, audioWavBase64 = null, enableGoogleSearch = false)
+            AiProviderType.CUSTOM_OPENAI, AiProviderType.GROQ -> callOpenAiVision(config, sys, usr, b64)
+        }
+        if (res !is VisionResult.Success) return@withContext emptyList()
+        parseDetectedObjectsJson(res.text)
+    }
+
+    private fun parseDetectedObjectsJson(raw: String): List<DetectedObjectBox> = runCatching {
+        val start = raw.indexOf('[')
+        val end = raw.lastIndexOf(']')
+        if (start < 0 || end <= start) return emptyList()
+        val arr = JSONArray(raw.substring(start, end + 1))
+        val list = mutableListOf<DetectedObjectBox>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val box = obj.optJSONArray("box_2d") ?: continue
+            if (box.length() < 4) continue
+            val ymin = (box.optDouble(0, -1.0) / 1000.0).toFloat()
+            val xmin = (box.optDouble(1, -1.0) / 1000.0).toFloat()
+            val ymax = (box.optDouble(2, -1.0) / 1000.0).toFloat()
+            val xmax = (box.optDouble(3, -1.0) / 1000.0).toFloat()
+            val l = xmin.coerceIn(0.02f, 0.91f)
+            val t = ymin.coerceIn(0.02f, 0.91f)
+            val r = xmax.coerceIn((l + 0.05f).coerceAtMost(0.98f), 0.98f)
+            val b = ymax.coerceIn((t + 0.05f).coerceAtMost(0.98f), 0.98f)
+            val w = r - l
+            val h = b - t
+            if (w >= 0.06f && h >= 0.06f && !(w > 0.93f && h > 0.93f)) {
+                list.add(DetectedObjectBox(l, t, r, b, obj.optString("label", "")))
+            }
+        }
+        list.sortedByDescending { item ->
+            val cx = (item.left + item.right) / 2f
+            val cy = (item.top + item.bottom) / 2f
+            val dist = kotlin.math.hypot((cx - 0.5f).toDouble(), (cy - 0.45f).toDouble())
+            val area = ((item.right - item.left) * (item.bottom - item.top)).toDouble()
+            area.coerceAtMost(0.45) - dist * 0.65
+        }
+    }.getOrDefault(emptyList())
 
     private fun extractShoppingQuery(res: VisionResult.Success): VisionResult.Success {
         val lines = res.text.lines().toMutableList()
@@ -8435,6 +8660,89 @@ class AiVisionClient {
             VisionResult.Error(e.localizedMessage ?: "Network error during image analysis.")
         } finally {
             conn.disconnect()
+        }
+    }
+}
+""")
+
+write("app/src/main/java/helium314/keyboard/latin/ai/scan/ScreenScanObjectDetector.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.ai.scan
+
+import android.content.Context
+import android.graphics.Bitmap
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.objects.ObjectDetection
+import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.math.hypot
+
+object ScreenScanObjectDetector {
+    suspend fun detect(
+        context: Context,
+        fullBitmap: Bitmap,
+        mode: ObjectDetectionMode,
+        visionClient: AiVisionClient
+    ): List<DetectedObjectBox> = when (mode) {
+        ObjectDetectionMode.MANUAL -> emptyList()
+        ObjectDetectionMode.GEMINI_AI -> runCatching { visionClient.detectObjects(context, fullBitmap) }.getOrDefault(emptyList())
+        ObjectDetectionMode.MLKIT_OFFLINE -> detectWithMlKit(fullBitmap)
+    }
+
+    private suspend fun detectWithMlKit(fullBitmap: Bitmap): List<DetectedObjectBox> = withContext(Dispatchers.Default) {
+        val maxSide = maxOf(fullBitmap.width, fullBitmap.height)
+        val scaled = if (maxSide > 1080 && maxSide > 0) {
+            val ratio = 1080f / maxSide.toFloat()
+            val w = (fullBitmap.width * ratio).toInt().coerceAtLeast(32)
+            val h = (fullBitmap.height * ratio).toInt().coerceAtLeast(32)
+            Bitmap.createScaledBitmap(fullBitmap, w, h, true)
+        } else {
+            fullBitmap
+        }
+        val imgW = scaled.width.toFloat().coerceAtLeast(1f)
+        val imgH = scaled.height.toFloat().coerceAtLeast(1f)
+
+        suspendCancellableCoroutine { cont ->
+            val options = ObjectDetectorOptions.Builder()
+                .setDetectorMode(ObjectDetectorOptions.SINGLE_IMAGE_MODE)
+                .enableMultipleObjects()
+                .build()
+            val detector = ObjectDetection.getClient(options)
+            cont.invokeOnCancellation {
+                runCatching { detector.close() }
+            }
+            val inputImage = InputImage.fromBitmap(scaled, 0)
+            detector.process(inputImage)
+                .addOnSuccessListener { results ->
+                    runCatching { detector.close() }
+                    val boxes = results.mapNotNull { obj ->
+                        val rect = obj.boundingBox
+                        val l = (rect.left / imgW).coerceIn(0.02f, 0.91f)
+                        val t = (rect.top / imgH).coerceIn(0.02f, 0.91f)
+                        val r = (rect.right / imgW).coerceIn((l + 0.05f).coerceAtMost(0.98f), 0.98f)
+                        val b = (rect.bottom / imgH).coerceIn((t + 0.05f).coerceAtMost(0.98f), 0.98f)
+                        val w = r - l
+                        val h = b - t
+                        if (w >= 0.06f && h >= 0.06f && !(w > 0.93f && h > 0.93f)) {
+                            DetectedObjectBox(l, t, r, b, obj.labels.firstOrNull()?.text.orEmpty())
+                        } else {
+                            null
+                        }
+                    }.sortedByDescending { item ->
+                        val cx = (item.left + item.right) / 2f
+                        val cy = (item.top + item.bottom) / 2f
+                        val dist = hypot((cx - 0.5f).toDouble(), (cy - 0.45f).toDouble())
+                        val area = ((item.right - item.left) * (item.bottom - item.top)).toDouble()
+                        area.coerceAtMost(0.45) - dist * 0.65
+                    }
+                    if (cont.isActive) cont.resume(boxes)
+                }
+                .addOnFailureListener {
+                    runCatching { detector.close() }
+                    if (cont.isActive) cont.resume(emptyList())
+                }
         }
     }
 }
@@ -9164,6 +9472,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -9188,6 +9497,7 @@ class ScreenScanFloatingService : Service() {
     private val idleDockRunnable = Runnable { dockToEdge() }
 
     private data class RadialActionItem(
+        val quickAction: ScanQuickAction?,
         val iconRes: Int,
         val labelRes: Int,
         val circleTopColor: Int,
@@ -9215,7 +9525,11 @@ class ScreenScanFloatingService : Service() {
             return START_NOT_STICKY
         }
         startAsForeground()
-        if (bubbleView == null) createBubble()
+        if (bubbleView == null) {
+            createBubble()
+        } else {
+            updateBubbleAppearance()
+        }
         return START_STICKY
     }
 
@@ -9247,7 +9561,8 @@ class ScreenScanFloatingService : Service() {
     private fun scheduleAutoDock() {
         if (isRadialOpen) return
         handler.removeCallbacks(idleDockRunnable)
-        handler.postDelayed(idleDockRunnable, 3500L)
+        val delay = if (ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE) 5500L else 3500L
+        handler.postDelayed(idleDockRunnable, delay)
     }
 
     private fun dockToEdge() {
@@ -9259,10 +9574,11 @@ class ScreenScanFloatingService : Service() {
         val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
         val curW = resources.displayMetrics.widthPixels
         val isLeft = lp.x + sizePx / 2 < curW / 2
-        lp.x = if (isLeft) -(sizePx * 0.42f).toInt() else curW - (sizePx * 0.58f).toInt()
+        val armed = ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE
+        lp.x = if (isLeft) -(sizePx * if (armed) 0.22f else 0.42f).toInt() else curW - (sizePx * if (armed) 0.78f else 0.58f).toInt()
         isDocked = true
         runCatching { wm.updateViewLayout(v, lp) }
-        v.animate().alpha(0.54f).setDuration(260L).start()
+        v.animate().alpha(if (armed) 0.85f else 0.54f).setDuration(260L).start()
     }
 
     private fun wakeFromDock() {
@@ -9284,8 +9600,85 @@ class ScreenScanFloatingService : Service() {
         }
     }
 
+    private fun styleColorsForAction(action: ScanQuickAction): IntArray = when (action) {
+        ScanQuickAction.QUICK_TRANSLATE -> intArrayOf(Color.parseColor("#7D63FF"), Color.parseColor("#4D35BA"))
+        ScanQuickAction.QUICK_OCR_COPY -> intArrayOf(Color.parseColor("#4D8EFF"), Color.parseColor("#2A57B8"))
+        ScanQuickAction.QUICK_VOICE_ASK -> intArrayOf(Color.parseColor("#38B6A8"), Color.parseColor("#1D7A72"))
+        ScanQuickAction.QUICK_LENS_SHOP -> intArrayOf(Color.parseColor("#F58B42"), Color.parseColor("#BF5617"))
+        ScanQuickAction.NONE -> intArrayOf(
+            Color.parseColor("#8C6EFF"),
+            Color.parseColor("#5C42D6"),
+            Color.parseColor("#321F8A")
+        )
+    }
+
+    private fun iconResForAction(action: ScanQuickAction): Int = when (action) {
+        ScanQuickAction.QUICK_TRANSLATE -> R.drawable.ic_ai_translate
+        ScanQuickAction.QUICK_OCR_COPY -> R.drawable.ic_ai_ocr
+        ScanQuickAction.QUICK_VOICE_ASK -> R.drawable.ic_ai_mic
+        ScanQuickAction.QUICK_LENS_SHOP -> R.drawable.ic_ai_lens
+        ScanQuickAction.NONE -> R.drawable.ic_docker_orb
+    }
+
+    private fun labelResForAction(action: ScanQuickAction): Int = when (action) {
+        ScanQuickAction.QUICK_TRANSLATE -> R.string.ai_radial_translate
+        ScanQuickAction.QUICK_OCR_COPY -> R.string.ai_radial_ocr
+        ScanQuickAction.QUICK_VOICE_ASK -> R.string.ai_radial_voice
+        ScanQuickAction.QUICK_LENS_SHOP -> R.string.ai_radial_shop
+        ScanQuickAction.NONE -> R.string.ai_scan
+    }
+
+    private fun updateBubbleAppearance() {
+        val v = bubbleView ?: return
+        val density = resources.displayMetrics.density
+        val armed = ScreenScanStore.getArmedQuickAction()
+        v.setImageResource(iconResForAction(armed))
+        if (armed == ScanQuickAction.NONE) {
+            v.clearColorFilter()
+            val pad = (9 * density).toInt()
+            v.setPadding(pad, pad, pad, pad)
+        } else {
+            v.setColorFilter(Color.WHITE)
+            val pad = (11 * density).toInt()
+            v.setPadding(pad, pad, pad, pad)
+        }
+        val strokeColor = if (armed == ScanQuickAction.NONE) Color.argb(220, 255, 255, 255) else Color.parseColor("#FFE58F")
+        val strokeWidth = if (armed == ScanQuickAction.NONE) (1.5f * density).toInt().coerceAtLeast(1) else (2.4f * density).toInt().coerceAtLeast(2)
+        v.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            styleColorsForAction(armed)
+        ).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(strokeWidth, strokeColor)
+        }
+    }
+
+    private fun armQuickScanAction(action: ScanQuickAction) {
+        val current = ScreenScanStore.getArmedQuickAction()
+        closeRadialMenu(instant = true)
+        if (current == action) {
+            ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+            updateBubbleAppearance()
+            Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
+            scheduleAutoDock()
+            return
+        }
+        ScreenScanStore.setArmedQuickAction(action)
+        updateBubbleAppearance()
+        val actionName = getString(labelResForAction(action))
+        val hintRes = if (ScreenScanStore.getDockerTriggerMode(this) == DockerTriggerMode.SECOND_LONG_PRESS) {
+            R.string.ai_scan_arm_second_lp_hint
+        } else {
+            R.string.ai_scan_arm_single_tap_hint
+        }
+        Toast.makeText(applicationContext, getString(hintRes, actionName), Toast.LENGTH_LONG).show()
+        scheduleAutoDock()
+    }
+
     private fun launchQuickScanAction(action: ScanQuickAction) {
         closeRadialMenu(instant = true)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+        updateBubbleAppearance()
         bubbleView?.visibility = View.GONE
         ScreenScanStore.setPendingQuickAction(action)
         handler.postDelayed({
@@ -9295,6 +9688,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun stopFloatingServiceCompletely() {
         closeRadialMenu(instant = true)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
         ScreenScanStore.setFloatingEnabled(applicationContext, false)
         removeOverlayViews()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -9341,20 +9735,37 @@ class ScreenScanFloatingService : Service() {
             setOnClickListener { closeRadialMenu(instant = false) }
         }
 
+        val armed = ScreenScanStore.getArmedQuickAction()
         val hubSizePx = (52 * density).toInt()
         val hubView = ImageView(this).apply {
-            setImageResource(R.drawable.ic_docker_orb)
-            val pad = (10 * density).toInt()
-            setPadding(pad, pad, pad, pad)
+            setImageResource(iconResForAction(armed))
+            if (armed == ScanQuickAction.NONE) {
+                val pad = (10 * density).toInt()
+                setPadding(pad, pad, pad, pad)
+            } else {
+                setColorFilter(Color.WHITE)
+                val pad = (12 * density).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#8C6EFF"), Color.parseColor("#5C42D6"), Color.parseColor("#321F8A"))
+                styleColorsForAction(armed)
             ).apply {
                 shape = GradientDrawable.OVAL
-                setStroke((2f * density).toInt().coerceAtLeast(1), Color.WHITE)
+                setStroke(
+                    (2f * density).toInt().coerceAtLeast(1),
+                    if (armed == ScanQuickAction.NONE) Color.WHITE else Color.parseColor("#FFE58F")
+                )
             }
             elevation = 14f * density
-            setOnClickListener { closeRadialMenu(instant = false) }
+            setOnClickListener {
+                if (armed != ScanQuickAction.NONE) {
+                    ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+                    updateBubbleAppearance()
+                    Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
+                }
+                closeRadialMenu(instant = false)
+            }
         }
         val hubLp = FrameLayout.LayoutParams(hubSizePx, hubSizePx, Gravity.TOP or Gravity.START).apply {
             leftMargin = (cx - hubSizePx / 2f).toInt()
@@ -9364,38 +9775,43 @@ class ScreenScanFloatingService : Service() {
 
         val actions = listOf(
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_TRANSLATE,
                 iconRes = R.drawable.ic_ai_translate,
                 labelRes = R.string.ai_radial_translate,
                 circleTopColor = Color.parseColor("#7D63FF"),
                 circleBottomColor = Color.parseColor("#4D35BA"),
                 strokeColor = Color.argb(220, 224, 214, 255),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_TRANSLATE) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_TRANSLATE) }
             ),
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_OCR_COPY,
                 iconRes = R.drawable.ic_ai_ocr,
                 labelRes = R.string.ai_radial_ocr,
                 circleTopColor = Color.parseColor("#4D8EFF"),
                 circleBottomColor = Color.parseColor("#2A57B8"),
                 strokeColor = Color.argb(215, 204, 225, 255),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_OCR_COPY) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_OCR_COPY) }
             ),
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_VOICE_ASK,
                 iconRes = R.drawable.ic_ai_mic,
                 labelRes = R.string.ai_radial_voice,
                 circleTopColor = Color.parseColor("#38B6A8"),
                 circleBottomColor = Color.parseColor("#1D7A72"),
                 strokeColor = Color.argb(215, 200, 255, 248),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_VOICE_ASK) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_VOICE_ASK) }
             ),
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_LENS_SHOP,
                 iconRes = R.drawable.ic_ai_lens,
                 labelRes = R.string.ai_radial_shop,
                 circleTopColor = Color.parseColor("#F58B42"),
                 circleBottomColor = Color.parseColor("#BF5617"),
                 strokeColor = Color.argb(220, 255, 228, 204),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_LENS_SHOP) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_LENS_SHOP) }
             ),
             RadialActionItem(
+                quickAction = null,
                 iconRes = R.drawable.ic_ai_settings,
                 labelRes = R.string.ai_radial_settings,
                 circleTopColor = Color.parseColor("#424557"),
@@ -9411,6 +9827,7 @@ class ScreenScanFloatingService : Service() {
                 }
             ),
             RadialActionItem(
+                quickAction = null,
                 iconRes = R.drawable.ic_close,
                 labelRes = R.string.ai_radial_close,
                 circleTopColor = Color.parseColor("#E34E55"),
@@ -9458,6 +9875,7 @@ class ScreenScanFloatingService : Service() {
                 setOnClickListener { item.onClick() }
             }
 
+            val isItemArmed = item.quickAction != null && item.quickAction == armed
             val iconBtn = ImageView(this).apply {
                 setImageResource(item.iconRes)
                 setColorFilter(Color.WHITE)
@@ -9468,7 +9886,10 @@ class ScreenScanFloatingService : Service() {
                     intArrayOf(item.circleTopColor, item.circleBottomColor)
                 ).apply {
                     shape = GradientDrawable.OVAL
-                    setStroke((1.5f * density).toInt().coerceAtLeast(1), item.strokeColor)
+                    setStroke(
+                        if (isItemArmed) (2.5f * density).toInt().coerceAtLeast(2) else (1.5f * density).toInt().coerceAtLeast(1),
+                        if (isItemArmed) Color.parseColor("#FFE58F") else item.strokeColor
+                    )
                 }
                 elevation = 10f * density
             }
@@ -9476,7 +9897,7 @@ class ScreenScanFloatingService : Service() {
 
             val labelPill = TextView(this).apply {
                 text = getString(item.labelRes)
-                setTextColor(Color.WHITE)
+                setTextColor(if (isItemArmed) Color.parseColor("#FFE58F") else Color.WHITE)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
@@ -9486,7 +9907,10 @@ class ScreenScanFloatingService : Service() {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 999f * density
                     setColor(Color.argb(220, 22, 24, 34))
-                    setStroke((0.8f * density).toInt().coerceAtLeast(1), Color.argb(70, 255, 255, 255))
+                    setStroke(
+                        (0.8f * density).toInt().coerceAtLeast(1),
+                        if (isItemArmed) Color.parseColor("#FFE58F") else Color.argb(70, 255, 255, 255)
+                    )
                 }
             }
             val labelLp = LinearLayout.LayoutParams(
@@ -9551,6 +9975,7 @@ class ScreenScanFloatingService : Service() {
             if (ScreenScanStore.isFloatingEnabled(this)) {
                 b.visibility = View.VISIBLE
                 b.alpha = 1f
+                updateBubbleAppearance()
                 if (!instant) scheduleAutoDock()
             }
         }
@@ -9618,23 +10043,11 @@ class ScreenScanFloatingService : Service() {
         layoutParams = lp
 
         val view = ImageView(this).apply {
-            setImageResource(R.drawable.ic_docker_orb)
-            val pad = (9 * density).toInt()
-            setPadding(pad, pad, pad, pad)
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.parseColor("#8C6EFF"),
-                    Color.parseColor("#5C42D6"),
-                    Color.parseColor("#321F8A")
-                )
-            ).apply {
-                shape = GradientDrawable.OVAL
-                setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.argb(220, 255, 255, 255))
-            }
             elevation = 10f * density
             contentDescription = getString(R.string.ai_scan)
         }
+        bubbleView = view
+        updateBubbleAppearance()
 
         val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         val dismissRadiusPx = 62f * density
@@ -9651,7 +10064,13 @@ class ScreenScanFloatingService : Service() {
             if (!moved && !isRadialOpen) {
                 longPressTriggered = true
                 view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                openRadialMenu()
+                val armed = ScreenScanStore.getArmedQuickAction()
+                val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
+                if (armed != ScanQuickAction.NONE && triggerMode == DockerTriggerMode.SECOND_LONG_PRESS) {
+                    launchQuickScanAction(armed)
+                } else {
+                    openRadialMenu()
+                }
             }
         }
 
@@ -9723,11 +10142,18 @@ class ScreenScanFloatingService : Service() {
                         }
                         scheduleAutoDock()
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
-                        ScreenScanStore.setPendingQuickAction(ScanQuickAction.NONE)
-                        v.visibility = View.GONE
-                        handler.postDelayed({
-                            ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
-                        }, 90L)
+                        val armed = ScreenScanStore.getArmedQuickAction()
+                        val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
+                        if (armed != ScanQuickAction.NONE) {
+                            if (triggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED) {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                launchQuickScanAction(armed)
+                            } else {
+                                openRadialMenu()
+                            }
+                        } else {
+                            launchQuickScanAction(ScanQuickAction.NONE)
+                        }
                     } else {
                         scheduleAutoDock()
                     }
@@ -9738,7 +10164,6 @@ class ScreenScanFloatingService : Service() {
             }
         }
 
-        bubbleView = view
         isDocked = false
         runCatching { wm.addView(view, lp) }
         scheduleAutoDock()
@@ -9758,6 +10183,7 @@ class ScreenScanFloatingService : Service() {
             if (!visible) closeRadialMenu(instant = true)
             bubbleView?.visibility = if (visible) View.VISIBLE else View.GONE
             if (visible) {
+                updateBubbleAppearance()
                 wakeFromDock()
                 scheduleAutoDock()
             } else {
@@ -9789,6 +10215,13 @@ class ScreenScanFloatingService : Service() {
                 }
             } else {
                 runCatching { appCtx.stopService(Intent(appCtx, ScreenScanFloatingService::class.java)) }
+            }
+        }
+
+        @JvmStatic
+        fun refreshBubbleAppearance() {
+            activeInstance?.handler?.post {
+                activeInstance?.updateBubbleAppearance()
             }
         }
 
@@ -9831,6 +10264,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -10008,6 +10442,11 @@ private fun ScreenScanOverlayContent(
     val density = LocalDensity.current
     val visionClient = remember { AiVisionClient() }
     val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+
+    val detectionMode = remember { ScreenScanStore.getObjectDetectionMode(context) }
+    var userModifiedCrop by remember { mutableStateOf(false) }
+    var detectedObjects by remember { mutableStateOf<List<DetectedObjectBox>>(emptyList()) }
+    var isDetectingObjects by remember { mutableStateOf(false) }
 
     var cropBox by remember {
         mutableStateOf(
@@ -10228,12 +10667,19 @@ private fun ScreenScanOverlayContent(
         runCatching { context.startActivity(chooser) }
     }
 
-    LaunchedEffect(quickAction) {
-        when (quickAction) {
-            ScanQuickAction.QUICK_TRANSLATE -> runVision(ScanAction.TRANSLATE)
-            ScanQuickAction.QUICK_OCR_COPY -> runVision(ScanAction.OCR)
-            ScanQuickAction.QUICK_VOICE_ASK -> toggleVoiceRecording()
-            else -> Unit
+    LaunchedEffect(bitmap, quickAction, detectionMode) {
+        val shouldDetect = detectionMode != ObjectDetectionMode.MANUAL &&
+            quickAction != ScanQuickAction.QUICK_TRANSLATE &&
+            quickAction != ScanQuickAction.QUICK_OCR_COPY
+        if (shouldDetect) {
+            isDetectingObjects = true
+            val boxes = ScreenScanObjectDetector.detect(context, bitmap, detectionMode, visionClient)
+            isDetectingObjects = false
+            detectedObjects = boxes
+            if (boxes.isNotEmpty() && !userModifiedCrop) {
+                val primary = boxes[0]
+                cropBox = CropBox(primary.left, primary.top, primary.right, primary.bottom)
+            }
         }
     }
 
@@ -10267,6 +10713,25 @@ private fun ScreenScanOverlayContent(
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
+                    .pointerInput(detectedObjects, resultText, isLoading, errorText) {
+                        detectTapGestures { pos ->
+                            if (isLoading || resultText != null || errorText != null || detectedObjects.isEmpty()) return@detectTapGestures
+                            val tapRadius = hitRadiusPx * 1.35f
+                            val hit = detectedObjects.minByOrNull { obj ->
+                                val ox = ((obj.left + obj.right) / 2f) * canvasWidthPx
+                                val oy = ((obj.top + obj.bottom) / 2f) * canvasHeightPx
+                                kotlin.math.hypot((pos.x - ox).toDouble(), (pos.y - oy).toDouble())
+                            }
+                            if (hit != null) {
+                                val ox = ((hit.left + hit.right) / 2f) * canvasWidthPx
+                                val oy = ((hit.top + hit.bottom) / 2f) * canvasHeightPx
+                                if (kotlin.math.hypot((pos.x - ox).toDouble(), (pos.y - oy).toDouble()) <= tapRadius) {
+                                    userModifiedCrop = true
+                                    cropBox = CropBox(hit.left, hit.top, hit.right, hit.bottom)
+                                }
+                            }
+                        }
+                    }
                     .pointerInput(resultText, isLoading, errorText) {
                         detectDragGestures(
                             onDragStart = { pos ->
@@ -10274,6 +10739,7 @@ private fun ScreenScanOverlayContent(
                                     activeDrag = DragMode.NONE
                                     return@detectDragGestures
                                 }
+                                userModifiedCrop = true
                                 val l = cropBox.left * canvasWidthPx
                                 val t = cropBox.top * canvasHeightPx
                                 val r = cropBox.right * canvasWidthPx
@@ -10444,18 +10910,41 @@ private fun ScreenScanOverlayContent(
                         style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
                     )
                 }
+
+                // Multi-object selector dots when multiple objects detected
+                if (detectedObjects.size > 1 && !isLoading && resultText == null && errorText == null) {
+                    detectedObjects.forEach { obj ->
+                        val ox = ((obj.left + obj.right) / 2f) * size.width
+                        val oy = ((obj.top + obj.bottom) / 2f) * size.height
+                        val isCurrent = abs(cropBox.left - obj.left) < 0.02f && abs(cropBox.top - obj.top) < 0.02f
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.85f),
+                            radius = if (isCurrent) 11.dp.toPx() else 8.dp.toPx(),
+                            center = Offset(ox, oy)
+                        )
+                        drawCircle(
+                            color = if (isCurrent) Color(0xFFF58B42) else Color(0xFF7B61FF),
+                            radius = if (isCurrent) 7.dp.toPx() else 5.dp.toPx(),
+                            center = Offset(ox, oy)
+                        )
+                    }
+                }
             }
         }
 
-        // Single Frosted Light Top Pill (Mockup Style: MHRBoard Scan • Full Screen • Close)
-        Surface(
-            shape = RoundedCornerShape(999.dp),
-            color = Color(0xFFF3F4FA).copy(alpha = 0.94f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.65f)),
+        // Single Frosted Light Top Pill + Optional Object Detection Status Chip
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+        Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = Color(0xFFF3F4FA).copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.65f))
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
@@ -10479,6 +10968,7 @@ private fun ScreenScanOverlayContent(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable {
+                            userModifiedCrop = true
                             cropBox = CropBox(0.03f, 0.08f, 0.97f, 0.92f)
                             resultText = null
                             errorText = null
@@ -10498,6 +10988,31 @@ private fun ScreenScanOverlayContent(
                         .padding(horizontal = 4.dp, vertical = 2.dp)
                 )
             }
+        }
+        if (isDetectingObjects && resultText == null && errorText == null && !isLoading) {
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = Color(0xFF1F202B).copy(alpha = 0.88f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    CircularProgressIndicator(
+                        color = Color(0xFF9C8CFF),
+                        modifier = Modifier.size(12.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Text(
+                        text = stringResource(R.string.ai_scan_detecting_objects),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
         }
 
         // Frosted Charcoal Mockup Bottom Sheet (Swipe down or tap handle to collapse)
@@ -10947,6 +11462,112 @@ private fun ScreenScanOverlayContent(
                         }
                     }
 
+                    if (quickAction != ScanQuickAction.NONE) {
+                        val modeLabelRes = when (quickAction) {
+                            ScanQuickAction.QUICK_LENS_SHOP -> R.string.ai_scan_mode_lens
+                            ScanQuickAction.QUICK_TRANSLATE -> R.string.ai_scan_mode_translate
+                            ScanQuickAction.QUICK_OCR_COPY -> R.string.ai_scan_mode_ocr
+                            ScanQuickAction.QUICK_VOICE_ASK -> R.string.ai_scan_mode_voice
+                            ScanQuickAction.NONE -> R.string.ai_scan
+                        }
+                        val confirmBtnColor = when (quickAction) {
+                            ScanQuickAction.QUICK_LENS_SHOP -> Color(0xFFF58B42)
+                            ScanQuickAction.QUICK_OCR_COPY -> Color(0xFF3E7BFA)
+                            ScanQuickAction.QUICK_VOICE_ASK -> Color(0xFF2AA89B)
+                            else -> sheetAccent
+                        }
+                        if (isRecordingVoice) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = Color(0xFF3A1F24),
+                                border = BorderStroke(1.dp, Color(0xFFFF6B6B)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "${stringResource(R.string.ai_scan_voice_listening)} (00:${recordingSeconds.toString().padStart(2, '0')})",
+                                        color = Color(0xFFFF8A80),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Button(
+                                        onClick = { toggleVoiceRecording() },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935), contentColor = Color.White)
+                                    ) {
+                                        Text(stringResource(R.string.ai_voice_done))
+                                    }
+                                }
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = sheetCardBg,
+                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(
+                                                when (quickAction) {
+                                                    ScanQuickAction.QUICK_LENS_SHOP -> R.drawable.ic_ai_lens
+                                                    ScanQuickAction.QUICK_OCR_COPY -> R.drawable.ic_ai_ocr
+                                                    ScanQuickAction.QUICK_VOICE_ASK -> R.drawable.ic_ai_mic
+                                                    else -> R.drawable.ic_ai_translate
+                                                }
+                                            ),
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(modeLabelRes),
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                                Button(
+                                    onClick = {
+                                        when (quickAction) {
+                                            ScanQuickAction.QUICK_LENS_SHOP -> triggerVisualSearch()
+                                            ScanQuickAction.QUICK_TRANSLATE -> runVision(ScanAction.TRANSLATE)
+                                            ScanQuickAction.QUICK_OCR_COPY -> {
+                                                autoCopyOcrPending = true
+                                                runVision(ScanAction.OCR)
+                                            }
+                                            ScanQuickAction.QUICK_VOICE_ASK -> toggleVoiceRecording()
+                                            ScanQuickAction.NONE -> Unit
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = confirmBtnColor, contentColor = Color.White),
+                                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.ai_scan_confirm_action),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    } else {
                     // 2x2 Mockup Action Tiles (Icon above centered label)
                     val shortLang = when (targetLanguage) {
                         "فارسی" -> "FA"
@@ -11156,6 +11777,7 @@ private fun ScreenScanOverlayContent(
                                 )
                             }
                         }
+                    }
                     }
                 }
             }

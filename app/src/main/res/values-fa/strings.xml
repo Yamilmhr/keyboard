@@ -717,4 +717,20 @@
     <string name="ai_radial_close">بستن</string>
     <string name="ai_scan_ocr_copied">متن استخراج و کپی شد</string>
     <string name="ai_scan_visual_lens_btn">جستجوی دقیق با تصویر (گوگل لنز)</string>
+    <string name="ai_scan_confirm_action">تایید ✓</string>
+    <string name="ai_scan_mode_lens">لنز تصویری</string>
+    <string name="ai_scan_mode_translate">ترجمه فوری</string>
+    <string name="ai_scan_mode_ocr">کپی متن</string>
+    <string name="ai_scan_mode_voice">سوال صوتی</string>
+    <string name="ai_scan_detecting_objects">در حال تشخیص آبجکت…</string>
+    <string name="ai_scan_arm_second_lp_hint">حالت «%1$s» آماده شد؛ به صفحه دلخواه بروید و دوباره لانگ‌پرس کنید (تک‌کلیک = تغییر/لغو)</string>
+    <string name="ai_scan_arm_single_tap_hint">حالت «%1$s» آماده شد؛ به صفحه دلخواه بروید و روی حباب بزنید (لانگ‌پرس = تغییر/لغو)</string>
+    <string name="ai_scan_arm_cleared">حالت آماده‌باش لغو شد</string>
+    <string name="ai_scan_trigger_mode_title">نحوه اجرای داکر آماده‌باش</string>
+    <string name="ai_scan_trigger_second_lp">لانگ‌پرس بعدی</string>
+    <string name="ai_scan_trigger_single_tap">تک‌کلیک</string>
+    <string name="ai_scan_object_mode_title">تشخیص خودکار آبجکت</string>
+    <string name="ai_scan_object_mlkit">سریع آفلاین (ML Kit)</string>
+    <string name="ai_scan_object_gemini">هوش مصنوعی (Gemini)</string>
+    <string name="ai_scan_object_manual">دستی (بدون تشخیص)</string>
 </resources>

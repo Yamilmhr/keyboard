@@ -22,6 +22,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -199,6 +200,11 @@ private fun ScreenScanOverlayContent(
     val density = LocalDensity.current
     val visionClient = remember { AiVisionClient() }
     val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+
+    val detectionMode = remember { ScreenScanStore.getObjectDetectionMode(context) }
+    var userModifiedCrop by remember { mutableStateOf(false) }
+    var detectedObjects by remember { mutableStateOf<List<DetectedObjectBox>>(emptyList()) }
+    var isDetectingObjects by remember { mutableStateOf(false) }
 
     var cropBox by remember {
         mutableStateOf(
@@ -419,12 +425,19 @@ private fun ScreenScanOverlayContent(
         runCatching { context.startActivity(chooser) }
     }
 
-    LaunchedEffect(quickAction) {
-        when (quickAction) {
-            ScanQuickAction.QUICK_TRANSLATE -> runVision(ScanAction.TRANSLATE)
-            ScanQuickAction.QUICK_OCR_COPY -> runVision(ScanAction.OCR)
-            ScanQuickAction.QUICK_VOICE_ASK -> toggleVoiceRecording()
-            else -> Unit
+    LaunchedEffect(bitmap, quickAction, detectionMode) {
+        val shouldDetect = detectionMode != ObjectDetectionMode.MANUAL &&
+            quickAction != ScanQuickAction.QUICK_TRANSLATE &&
+            quickAction != ScanQuickAction.QUICK_OCR_COPY
+        if (shouldDetect) {
+            isDetectingObjects = true
+            val boxes = ScreenScanObjectDetector.detect(context, bitmap, detectionMode, visionClient)
+            isDetectingObjects = false
+            detectedObjects = boxes
+            if (boxes.isNotEmpty() && !userModifiedCrop) {
+                val primary = boxes[0]
+                cropBox = CropBox(primary.left, primary.top, primary.right, primary.bottom)
+            }
         }
     }
 
@@ -458,6 +471,25 @@ private fun ScreenScanOverlayContent(
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
+                    .pointerInput(detectedObjects, resultText, isLoading, errorText) {
+                        detectTapGestures { pos ->
+                            if (isLoading || resultText != null || errorText != null || detectedObjects.isEmpty()) return@detectTapGestures
+                            val tapRadius = hitRadiusPx * 1.35f
+                            val hit = detectedObjects.minByOrNull { obj ->
+                                val ox = ((obj.left + obj.right) / 2f) * canvasWidthPx
+                                val oy = ((obj.top + obj.bottom) / 2f) * canvasHeightPx
+                                kotlin.math.hypot((pos.x - ox).toDouble(), (pos.y - oy).toDouble())
+                            }
+                            if (hit != null) {
+                                val ox = ((hit.left + hit.right) / 2f) * canvasWidthPx
+                                val oy = ((hit.top + hit.bottom) / 2f) * canvasHeightPx
+                                if (kotlin.math.hypot((pos.x - ox).toDouble(), (pos.y - oy).toDouble()) <= tapRadius) {
+                                    userModifiedCrop = true
+                                    cropBox = CropBox(hit.left, hit.top, hit.right, hit.bottom)
+                                }
+                            }
+                        }
+                    }
                     .pointerInput(resultText, isLoading, errorText) {
                         detectDragGestures(
                             onDragStart = { pos ->
@@ -465,6 +497,7 @@ private fun ScreenScanOverlayContent(
                                     activeDrag = DragMode.NONE
                                     return@detectDragGestures
                                 }
+                                userModifiedCrop = true
                                 val l = cropBox.left * canvasWidthPx
                                 val t = cropBox.top * canvasHeightPx
                                 val r = cropBox.right * canvasWidthPx
@@ -635,18 +668,41 @@ private fun ScreenScanOverlayContent(
                         style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
                     )
                 }
+
+                // Multi-object selector dots when multiple objects detected
+                if (detectedObjects.size > 1 && !isLoading && resultText == null && errorText == null) {
+                    detectedObjects.forEach { obj ->
+                        val ox = ((obj.left + obj.right) / 2f) * size.width
+                        val oy = ((obj.top + obj.bottom) / 2f) * size.height
+                        val isCurrent = abs(cropBox.left - obj.left) < 0.02f && abs(cropBox.top - obj.top) < 0.02f
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.85f),
+                            radius = if (isCurrent) 11.dp.toPx() else 8.dp.toPx(),
+                            center = Offset(ox, oy)
+                        )
+                        drawCircle(
+                            color = if (isCurrent) Color(0xFFF58B42) else Color(0xFF7B61FF),
+                            radius = if (isCurrent) 7.dp.toPx() else 5.dp.toPx(),
+                            center = Offset(ox, oy)
+                        )
+                    }
+                }
             }
         }
 
-        // Single Frosted Light Top Pill (Mockup Style: MHRBoard Scan • Full Screen • Close)
-        Surface(
-            shape = RoundedCornerShape(999.dp),
-            color = Color(0xFFF3F4FA).copy(alpha = 0.94f),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.65f)),
+        // Single Frosted Light Top Pill + Optional Object Detection Status Chip
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+        Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = Color(0xFFF3F4FA).copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.65f))
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
@@ -670,6 +726,7 @@ private fun ScreenScanOverlayContent(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable {
+                            userModifiedCrop = true
                             cropBox = CropBox(0.03f, 0.08f, 0.97f, 0.92f)
                             resultText = null
                             errorText = null
@@ -689,6 +746,31 @@ private fun ScreenScanOverlayContent(
                         .padding(horizontal = 4.dp, vertical = 2.dp)
                 )
             }
+        }
+        if (isDetectingObjects && resultText == null && errorText == null && !isLoading) {
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = Color(0xFF1F202B).copy(alpha = 0.88f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    CircularProgressIndicator(
+                        color = Color(0xFF9C8CFF),
+                        modifier = Modifier.size(12.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Text(
+                        text = stringResource(R.string.ai_scan_detecting_objects),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
         }
 
         // Frosted Charcoal Mockup Bottom Sheet (Swipe down or tap handle to collapse)
@@ -1138,6 +1220,112 @@ private fun ScreenScanOverlayContent(
                         }
                     }
 
+                    if (quickAction != ScanQuickAction.NONE) {
+                        val modeLabelRes = when (quickAction) {
+                            ScanQuickAction.QUICK_LENS_SHOP -> R.string.ai_scan_mode_lens
+                            ScanQuickAction.QUICK_TRANSLATE -> R.string.ai_scan_mode_translate
+                            ScanQuickAction.QUICK_OCR_COPY -> R.string.ai_scan_mode_ocr
+                            ScanQuickAction.QUICK_VOICE_ASK -> R.string.ai_scan_mode_voice
+                            ScanQuickAction.NONE -> R.string.ai_scan
+                        }
+                        val confirmBtnColor = when (quickAction) {
+                            ScanQuickAction.QUICK_LENS_SHOP -> Color(0xFFF58B42)
+                            ScanQuickAction.QUICK_OCR_COPY -> Color(0xFF3E7BFA)
+                            ScanQuickAction.QUICK_VOICE_ASK -> Color(0xFF2AA89B)
+                            else -> sheetAccent
+                        }
+                        if (isRecordingVoice) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = Color(0xFF3A1F24),
+                                border = BorderStroke(1.dp, Color(0xFFFF6B6B)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "${stringResource(R.string.ai_scan_voice_listening)} (00:${recordingSeconds.toString().padStart(2, '0')})",
+                                        color = Color(0xFFFF8A80),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Button(
+                                        onClick = { toggleVoiceRecording() },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935), contentColor = Color.White)
+                                    ) {
+                                        Text(stringResource(R.string.ai_voice_done))
+                                    }
+                                }
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = sheetCardBg,
+                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(
+                                                when (quickAction) {
+                                                    ScanQuickAction.QUICK_LENS_SHOP -> R.drawable.ic_ai_lens
+                                                    ScanQuickAction.QUICK_OCR_COPY -> R.drawable.ic_ai_ocr
+                                                    ScanQuickAction.QUICK_VOICE_ASK -> R.drawable.ic_ai_mic
+                                                    else -> R.drawable.ic_ai_translate
+                                                }
+                                            ),
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(modeLabelRes),
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                                Button(
+                                    onClick = {
+                                        when (quickAction) {
+                                            ScanQuickAction.QUICK_LENS_SHOP -> triggerVisualSearch()
+                                            ScanQuickAction.QUICK_TRANSLATE -> runVision(ScanAction.TRANSLATE)
+                                            ScanQuickAction.QUICK_OCR_COPY -> {
+                                                autoCopyOcrPending = true
+                                                runVision(ScanAction.OCR)
+                                            }
+                                            ScanQuickAction.QUICK_VOICE_ASK -> toggleVoiceRecording()
+                                            ScanQuickAction.NONE -> Unit
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = confirmBtnColor, contentColor = Color.White),
+                                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.ai_scan_confirm_action),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    } else {
                     // 2x2 Mockup Action Tiles (Icon above centered label)
                     val shortLang = when (targetLanguage) {
                         "فارسی" -> "FA"
@@ -1347,6 +1535,7 @@ private fun ScreenScanOverlayContent(
                                 )
                             }
                         }
+                    }
                     }
                 }
             }

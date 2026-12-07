@@ -25,6 +25,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -49,6 +50,7 @@ class ScreenScanFloatingService : Service() {
     private val idleDockRunnable = Runnable { dockToEdge() }
 
     private data class RadialActionItem(
+        val quickAction: ScanQuickAction?,
         val iconRes: Int,
         val labelRes: Int,
         val circleTopColor: Int,
@@ -76,7 +78,11 @@ class ScreenScanFloatingService : Service() {
             return START_NOT_STICKY
         }
         startAsForeground()
-        if (bubbleView == null) createBubble()
+        if (bubbleView == null) {
+            createBubble()
+        } else {
+            updateBubbleAppearance()
+        }
         return START_STICKY
     }
 
@@ -108,7 +114,8 @@ class ScreenScanFloatingService : Service() {
     private fun scheduleAutoDock() {
         if (isRadialOpen) return
         handler.removeCallbacks(idleDockRunnable)
-        handler.postDelayed(idleDockRunnable, 3500L)
+        val delay = if (ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE) 5500L else 3500L
+        handler.postDelayed(idleDockRunnable, delay)
     }
 
     private fun dockToEdge() {
@@ -120,10 +127,11 @@ class ScreenScanFloatingService : Service() {
         val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
         val curW = resources.displayMetrics.widthPixels
         val isLeft = lp.x + sizePx / 2 < curW / 2
-        lp.x = if (isLeft) -(sizePx * 0.42f).toInt() else curW - (sizePx * 0.58f).toInt()
+        val armed = ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE
+        lp.x = if (isLeft) -(sizePx * if (armed) 0.22f else 0.42f).toInt() else curW - (sizePx * if (armed) 0.78f else 0.58f).toInt()
         isDocked = true
         runCatching { wm.updateViewLayout(v, lp) }
-        v.animate().alpha(0.54f).setDuration(260L).start()
+        v.animate().alpha(if (armed) 0.85f else 0.54f).setDuration(260L).start()
     }
 
     private fun wakeFromDock() {
@@ -145,8 +153,85 @@ class ScreenScanFloatingService : Service() {
         }
     }
 
+    private fun styleColorsForAction(action: ScanQuickAction): IntArray = when (action) {
+        ScanQuickAction.QUICK_TRANSLATE -> intArrayOf(Color.parseColor("#7D63FF"), Color.parseColor("#4D35BA"))
+        ScanQuickAction.QUICK_OCR_COPY -> intArrayOf(Color.parseColor("#4D8EFF"), Color.parseColor("#2A57B8"))
+        ScanQuickAction.QUICK_VOICE_ASK -> intArrayOf(Color.parseColor("#38B6A8"), Color.parseColor("#1D7A72"))
+        ScanQuickAction.QUICK_LENS_SHOP -> intArrayOf(Color.parseColor("#F58B42"), Color.parseColor("#BF5617"))
+        ScanQuickAction.NONE -> intArrayOf(
+            Color.parseColor("#8C6EFF"),
+            Color.parseColor("#5C42D6"),
+            Color.parseColor("#321F8A")
+        )
+    }
+
+    private fun iconResForAction(action: ScanQuickAction): Int = when (action) {
+        ScanQuickAction.QUICK_TRANSLATE -> R.drawable.ic_ai_translate
+        ScanQuickAction.QUICK_OCR_COPY -> R.drawable.ic_ai_ocr
+        ScanQuickAction.QUICK_VOICE_ASK -> R.drawable.ic_ai_mic
+        ScanQuickAction.QUICK_LENS_SHOP -> R.drawable.ic_ai_lens
+        ScanQuickAction.NONE -> R.drawable.ic_docker_orb
+    }
+
+    private fun labelResForAction(action: ScanQuickAction): Int = when (action) {
+        ScanQuickAction.QUICK_TRANSLATE -> R.string.ai_radial_translate
+        ScanQuickAction.QUICK_OCR_COPY -> R.string.ai_radial_ocr
+        ScanQuickAction.QUICK_VOICE_ASK -> R.string.ai_radial_voice
+        ScanQuickAction.QUICK_LENS_SHOP -> R.string.ai_radial_shop
+        ScanQuickAction.NONE -> R.string.ai_scan
+    }
+
+    private fun updateBubbleAppearance() {
+        val v = bubbleView ?: return
+        val density = resources.displayMetrics.density
+        val armed = ScreenScanStore.getArmedQuickAction()
+        v.setImageResource(iconResForAction(armed))
+        if (armed == ScanQuickAction.NONE) {
+            v.clearColorFilter()
+            val pad = (9 * density).toInt()
+            v.setPadding(pad, pad, pad, pad)
+        } else {
+            v.setColorFilter(Color.WHITE)
+            val pad = (11 * density).toInt()
+            v.setPadding(pad, pad, pad, pad)
+        }
+        val strokeColor = if (armed == ScanQuickAction.NONE) Color.argb(220, 255, 255, 255) else Color.parseColor("#FFE58F")
+        val strokeWidth = if (armed == ScanQuickAction.NONE) (1.5f * density).toInt().coerceAtLeast(1) else (2.4f * density).toInt().coerceAtLeast(2)
+        v.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            styleColorsForAction(armed)
+        ).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(strokeWidth, strokeColor)
+        }
+    }
+
+    private fun armQuickScanAction(action: ScanQuickAction) {
+        val current = ScreenScanStore.getArmedQuickAction()
+        closeRadialMenu(instant = true)
+        if (current == action) {
+            ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+            updateBubbleAppearance()
+            Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
+            scheduleAutoDock()
+            return
+        }
+        ScreenScanStore.setArmedQuickAction(action)
+        updateBubbleAppearance()
+        val actionName = getString(labelResForAction(action))
+        val hintRes = if (ScreenScanStore.getDockerTriggerMode(this) == DockerTriggerMode.SECOND_LONG_PRESS) {
+            R.string.ai_scan_arm_second_lp_hint
+        } else {
+            R.string.ai_scan_arm_single_tap_hint
+        }
+        Toast.makeText(applicationContext, getString(hintRes, actionName), Toast.LENGTH_LONG).show()
+        scheduleAutoDock()
+    }
+
     private fun launchQuickScanAction(action: ScanQuickAction) {
         closeRadialMenu(instant = true)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+        updateBubbleAppearance()
         bubbleView?.visibility = View.GONE
         ScreenScanStore.setPendingQuickAction(action)
         handler.postDelayed({
@@ -156,6 +241,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun stopFloatingServiceCompletely() {
         closeRadialMenu(instant = true)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
         ScreenScanStore.setFloatingEnabled(applicationContext, false)
         removeOverlayViews()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -202,20 +288,37 @@ class ScreenScanFloatingService : Service() {
             setOnClickListener { closeRadialMenu(instant = false) }
         }
 
+        val armed = ScreenScanStore.getArmedQuickAction()
         val hubSizePx = (52 * density).toInt()
         val hubView = ImageView(this).apply {
-            setImageResource(R.drawable.ic_docker_orb)
-            val pad = (10 * density).toInt()
-            setPadding(pad, pad, pad, pad)
+            setImageResource(iconResForAction(armed))
+            if (armed == ScanQuickAction.NONE) {
+                val pad = (10 * density).toInt()
+                setPadding(pad, pad, pad, pad)
+            } else {
+                setColorFilter(Color.WHITE)
+                val pad = (12 * density).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#8C6EFF"), Color.parseColor("#5C42D6"), Color.parseColor("#321F8A"))
+                styleColorsForAction(armed)
             ).apply {
                 shape = GradientDrawable.OVAL
-                setStroke((2f * density).toInt().coerceAtLeast(1), Color.WHITE)
+                setStroke(
+                    (2f * density).toInt().coerceAtLeast(1),
+                    if (armed == ScanQuickAction.NONE) Color.WHITE else Color.parseColor("#FFE58F")
+                )
             }
             elevation = 14f * density
-            setOnClickListener { closeRadialMenu(instant = false) }
+            setOnClickListener {
+                if (armed != ScanQuickAction.NONE) {
+                    ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+                    updateBubbleAppearance()
+                    Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
+                }
+                closeRadialMenu(instant = false)
+            }
         }
         val hubLp = FrameLayout.LayoutParams(hubSizePx, hubSizePx, Gravity.TOP or Gravity.START).apply {
             leftMargin = (cx - hubSizePx / 2f).toInt()
@@ -225,38 +328,43 @@ class ScreenScanFloatingService : Service() {
 
         val actions = listOf(
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_TRANSLATE,
                 iconRes = R.drawable.ic_ai_translate,
                 labelRes = R.string.ai_radial_translate,
                 circleTopColor = Color.parseColor("#7D63FF"),
                 circleBottomColor = Color.parseColor("#4D35BA"),
                 strokeColor = Color.argb(220, 224, 214, 255),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_TRANSLATE) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_TRANSLATE) }
             ),
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_OCR_COPY,
                 iconRes = R.drawable.ic_ai_ocr,
                 labelRes = R.string.ai_radial_ocr,
                 circleTopColor = Color.parseColor("#4D8EFF"),
                 circleBottomColor = Color.parseColor("#2A57B8"),
                 strokeColor = Color.argb(215, 204, 225, 255),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_OCR_COPY) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_OCR_COPY) }
             ),
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_VOICE_ASK,
                 iconRes = R.drawable.ic_ai_mic,
                 labelRes = R.string.ai_radial_voice,
                 circleTopColor = Color.parseColor("#38B6A8"),
                 circleBottomColor = Color.parseColor("#1D7A72"),
                 strokeColor = Color.argb(215, 200, 255, 248),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_VOICE_ASK) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_VOICE_ASK) }
             ),
             RadialActionItem(
+                quickAction = ScanQuickAction.QUICK_LENS_SHOP,
                 iconRes = R.drawable.ic_ai_lens,
                 labelRes = R.string.ai_radial_shop,
                 circleTopColor = Color.parseColor("#F58B42"),
                 circleBottomColor = Color.parseColor("#BF5617"),
                 strokeColor = Color.argb(220, 255, 228, 204),
-                onClick = { launchQuickScanAction(ScanQuickAction.QUICK_LENS_SHOP) }
+                onClick = { armQuickScanAction(ScanQuickAction.QUICK_LENS_SHOP) }
             ),
             RadialActionItem(
+                quickAction = null,
                 iconRes = R.drawable.ic_ai_settings,
                 labelRes = R.string.ai_radial_settings,
                 circleTopColor = Color.parseColor("#424557"),
@@ -272,6 +380,7 @@ class ScreenScanFloatingService : Service() {
                 }
             ),
             RadialActionItem(
+                quickAction = null,
                 iconRes = R.drawable.ic_close,
                 labelRes = R.string.ai_radial_close,
                 circleTopColor = Color.parseColor("#E34E55"),
@@ -319,6 +428,7 @@ class ScreenScanFloatingService : Service() {
                 setOnClickListener { item.onClick() }
             }
 
+            val isItemArmed = item.quickAction != null && item.quickAction == armed
             val iconBtn = ImageView(this).apply {
                 setImageResource(item.iconRes)
                 setColorFilter(Color.WHITE)
@@ -329,7 +439,10 @@ class ScreenScanFloatingService : Service() {
                     intArrayOf(item.circleTopColor, item.circleBottomColor)
                 ).apply {
                     shape = GradientDrawable.OVAL
-                    setStroke((1.5f * density).toInt().coerceAtLeast(1), item.strokeColor)
+                    setStroke(
+                        if (isItemArmed) (2.5f * density).toInt().coerceAtLeast(2) else (1.5f * density).toInt().coerceAtLeast(1),
+                        if (isItemArmed) Color.parseColor("#FFE58F") else item.strokeColor
+                    )
                 }
                 elevation = 10f * density
             }
@@ -337,7 +450,7 @@ class ScreenScanFloatingService : Service() {
 
             val labelPill = TextView(this).apply {
                 text = getString(item.labelRes)
-                setTextColor(Color.WHITE)
+                setTextColor(if (isItemArmed) Color.parseColor("#FFE58F") else Color.WHITE)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
@@ -347,7 +460,10 @@ class ScreenScanFloatingService : Service() {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 999f * density
                     setColor(Color.argb(220, 22, 24, 34))
-                    setStroke((0.8f * density).toInt().coerceAtLeast(1), Color.argb(70, 255, 255, 255))
+                    setStroke(
+                        (0.8f * density).toInt().coerceAtLeast(1),
+                        if (isItemArmed) Color.parseColor("#FFE58F") else Color.argb(70, 255, 255, 255)
+                    )
                 }
             }
             val labelLp = LinearLayout.LayoutParams(
@@ -412,6 +528,7 @@ class ScreenScanFloatingService : Service() {
             if (ScreenScanStore.isFloatingEnabled(this)) {
                 b.visibility = View.VISIBLE
                 b.alpha = 1f
+                updateBubbleAppearance()
                 if (!instant) scheduleAutoDock()
             }
         }
@@ -479,23 +596,11 @@ class ScreenScanFloatingService : Service() {
         layoutParams = lp
 
         val view = ImageView(this).apply {
-            setImageResource(R.drawable.ic_docker_orb)
-            val pad = (9 * density).toInt()
-            setPadding(pad, pad, pad, pad)
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.parseColor("#8C6EFF"),
-                    Color.parseColor("#5C42D6"),
-                    Color.parseColor("#321F8A")
-                )
-            ).apply {
-                shape = GradientDrawable.OVAL
-                setStroke((1.5f * density).toInt().coerceAtLeast(1), Color.argb(220, 255, 255, 255))
-            }
             elevation = 10f * density
             contentDescription = getString(R.string.ai_scan)
         }
+        bubbleView = view
+        updateBubbleAppearance()
 
         val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         val dismissRadiusPx = 62f * density
@@ -512,7 +617,13 @@ class ScreenScanFloatingService : Service() {
             if (!moved && !isRadialOpen) {
                 longPressTriggered = true
                 view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                openRadialMenu()
+                val armed = ScreenScanStore.getArmedQuickAction()
+                val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
+                if (armed != ScanQuickAction.NONE && triggerMode == DockerTriggerMode.SECOND_LONG_PRESS) {
+                    launchQuickScanAction(armed)
+                } else {
+                    openRadialMenu()
+                }
             }
         }
 
@@ -584,11 +695,18 @@ class ScreenScanFloatingService : Service() {
                         }
                         scheduleAutoDock()
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
-                        ScreenScanStore.setPendingQuickAction(ScanQuickAction.NONE)
-                        v.visibility = View.GONE
-                        handler.postDelayed({
-                            ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
-                        }, 90L)
+                        val armed = ScreenScanStore.getArmedQuickAction()
+                        val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
+                        if (armed != ScanQuickAction.NONE) {
+                            if (triggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED) {
+                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                launchQuickScanAction(armed)
+                            } else {
+                                openRadialMenu()
+                            }
+                        } else {
+                            launchQuickScanAction(ScanQuickAction.NONE)
+                        }
                     } else {
                         scheduleAutoDock()
                     }
@@ -599,7 +717,6 @@ class ScreenScanFloatingService : Service() {
             }
         }
 
-        bubbleView = view
         isDocked = false
         runCatching { wm.addView(view, lp) }
         scheduleAutoDock()
@@ -619,6 +736,7 @@ class ScreenScanFloatingService : Service() {
             if (!visible) closeRadialMenu(instant = true)
             bubbleView?.visibility = if (visible) View.VISIBLE else View.GONE
             if (visible) {
+                updateBubbleAppearance()
                 wakeFromDock()
                 scheduleAutoDock()
             } else {
@@ -650,6 +768,13 @@ class ScreenScanFloatingService : Service() {
                 }
             } else {
                 runCatching { appCtx.stopService(Intent(appCtx, ScreenScanFloatingService::class.java)) }
+            }
+        }
+
+        @JvmStatic
+        fun refreshBubbleAppearance() {
+            activeInstance?.handler?.post {
+                activeInstance?.updateBubbleAppearance()
             }
         }
 

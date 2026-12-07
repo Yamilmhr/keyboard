@@ -1496,5 +1496,21 @@ New dictionary:
     <string name="ai_radial_close">Close</string>
     <string name="ai_scan_ocr_copied">Text extracted &amp; copied</string>
     <string name="ai_scan_visual_lens_btn">Visual Match Search (Google Lens)</string>
+    <string name="ai_scan_confirm_action">Confirm ✓</string>
+    <string name="ai_scan_mode_lens">Google Lens</string>
+    <string name="ai_scan_mode_translate">Quick Translate</string>
+    <string name="ai_scan_mode_ocr">Extract &amp; Copy</string>
+    <string name="ai_scan_mode_voice">Voice Ask</string>
+    <string name="ai_scan_detecting_objects">Detecting objects…</string>
+    <string name="ai_scan_arm_second_lp_hint">%1$s armed — navigate &amp; long-press bubble to run (tap = menu)</string>
+    <string name="ai_scan_arm_single_tap_hint">%1$s armed — navigate &amp; tap bubble to run (long-press = menu)</string>
+    <string name="ai_scan_arm_cleared">Armed mode cancelled</string>
+    <string name="ai_scan_trigger_mode_title">Armed Docker Trigger</string>
+    <string name="ai_scan_trigger_second_lp">2nd Long-Press</string>
+    <string name="ai_scan_trigger_single_tap">Single Tap</string>
+    <string name="ai_scan_object_mode_title">Auto Object Detection</string>
+    <string name="ai_scan_object_mlkit">Offline (ML Kit)</string>
+    <string name="ai_scan_object_gemini">AI (Gemini)</string>
+    <string name="ai_scan_object_manual">Manual</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

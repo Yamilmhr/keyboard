@@ -15,3 +15,4 @@
 
 -keep class helium314.keyboard.latin.ai.network.AiTextClient$** { *; }
 -keep class androidx.security.crypto.** { *; }
+-dontwarn com.google.mlkit.**

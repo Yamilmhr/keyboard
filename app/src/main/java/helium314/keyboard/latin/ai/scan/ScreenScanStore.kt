@@ -20,11 +20,34 @@ enum class ScanQuickAction {
     NONE, QUICK_TRANSLATE, QUICK_OCR_COPY, QUICK_VOICE_ASK, QUICK_LENS_SHOP
 }
 
+enum class DockerTriggerMode(val prefValue: String) {
+    SECOND_LONG_PRESS("second_long_press"),
+    SINGLE_TAP_WHEN_ARMED("single_tap_when_armed");
+
+    companion object {
+        fun fromPref(value: String?): DockerTriggerMode =
+            entries.firstOrNull { it.prefValue == value } ?: SECOND_LONG_PRESS
+    }
+}
+
+enum class ObjectDetectionMode(val prefValue: String) {
+    MLKIT_OFFLINE("mlkit_offline"),
+    GEMINI_AI("gemini_ai"),
+    MANUAL("manual");
+
+    companion object {
+        fun fromPref(value: String?): ObjectDetectionMode =
+            entries.firstOrNull { it.prefValue == value } ?: MLKIT_OFFLINE
+    }
+}
+
 object ScreenScanStore {
     const val PREF_FLOATING_SCAN = "pref_ai_screen_scan_floating"
     const val PREF_FLOATING_Y = "pref_ai_screen_scan_floating_y"
     const val PREF_FLOATING_LEFT = "pref_ai_screen_scan_floating_left"
     const val PREF_SCAN_TARGET_LANG = "pref_ai_screen_scan_target_lang"
+    const val PREF_DOCKER_TRIGGER_MODE = "pref_ai_docker_trigger_mode"
+    const val PREF_OBJECT_DETECTION_MODE = "pref_ai_object_detection_mode"
     const val CHANNEL_ID = "ai_screen_scan_channel"
 
     @Volatile
@@ -39,6 +62,9 @@ object ScreenScanStore {
 
     @Volatile
     private var pendingQuickAction: ScanQuickAction = ScanQuickAction.NONE
+
+    @Volatile
+    private var armedQuickAction: ScanQuickAction = ScanQuickAction.NONE
 
     @Synchronized
     fun setBitmap(bitmap: Bitmap?, fromKeyboard: Boolean) {
@@ -64,6 +90,14 @@ object ScreenScanStore {
         val action = pendingQuickAction
         pendingQuickAction = ScanQuickAction.NONE
         return action
+    }
+
+    @Synchronized
+    fun getArmedQuickAction(): ScanQuickAction = armedQuickAction
+
+    @Synchronized
+    fun setArmedQuickAction(action: ScanQuickAction) {
+        armedQuickAction = action
     }
 
     @JvmStatic
@@ -92,6 +126,20 @@ object ScreenScanStore {
 
     fun setTargetLanguage(context: Context, lang: String) {
         context.prefs().edit { putString(PREF_SCAN_TARGET_LANG, lang) }
+    }
+
+    fun getDockerTriggerMode(context: Context): DockerTriggerMode =
+        DockerTriggerMode.fromPref(context.prefs().getString(PREF_DOCKER_TRIGGER_MODE, DockerTriggerMode.SECOND_LONG_PRESS.prefValue))
+
+    fun setDockerTriggerMode(context: Context, mode: DockerTriggerMode) {
+        context.prefs().edit { putString(PREF_DOCKER_TRIGGER_MODE, mode.prefValue) }
+    }
+
+    fun getObjectDetectionMode(context: Context): ObjectDetectionMode =
+        ObjectDetectionMode.fromPref(context.prefs().getString(PREF_OBJECT_DETECTION_MODE, ObjectDetectionMode.MLKIT_OFFLINE.prefValue))
+
+    fun setObjectDetectionMode(context: Context, mode: ObjectDetectionMode) {
+        context.prefs().edit { putString(PREF_OBJECT_DETECTION_MODE, mode.prefValue) }
     }
 
     fun canDrawOverlays(context: Context): Boolean =
