@@ -77,6 +77,31 @@ write("app/src/main/res/drawable/ic_ai_assist.xml", """<vector xmlns:android="ht
     <path android:fillColor="#FFF" android:pathData="M19,9l1.25,-2.75L23,5l-2.75,-1.25L19,1l-1.25,2.75L15,5l2.75,1.25L19,9zM11.5,9.5L9,4 6.5,9.5 1,12l5.5,2.5L9,20l2.5,-5.5L17,12l-5.5,-2.5zM19,15l-1.25,2.75L15,19l2.75,1.25L19,23l1.25,-2.75L23,19l-2.75,-1.25L19,15z" />
 </vector>
 """)
+write("app/src/main/res/drawable/ic_ai_copy.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF" android:pathData="M16,1H4c-1.1,0 -2,0.9 -2,2v14h2V3h12V1zM19,5H8c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h11c1.1,0 2,-0.9 2,-2V7c0,-1.1 -0.9,-2 -2,-2zM19,21H8V7h11v14z" />
+</vector>
+""")
+write("app/src/main/res/drawable/ic_ai_insert.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF" android:pathData="M14,2H6c-1.1,0 -2,0.9 -2,2v16c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V8l-6,-6zM13,9V3.5L18.5,9H13zM13,13v3h3v2h-3v3h-2v-3H8v-2h3v-3h2z" />
+</vector>
+""")
+write("app/src/main/res/drawable/ic_ai_replace.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF" android:pathData="M11,6c1.38,0 2.63,0.56 3.54,1.46L12,10h6V4l-2.05,2.05C14.68,4.78 12.93,4 11,4 7.42,4 4.45,6.61 4.04,10h2.02C6.46,7.72 8.52,6 11,6zM17.94,14C17.54,16.28 15.48,18 13,18c-1.38,0 -2.63,-0.56 -3.54,-1.46L12,14H6v6l2.05,-2.05C9.32,19.22 11.07,20 13,20c3.58,0 6.55,-2.61 6.96,-6H17.94z" />
+</vector>
+""")
+write("app/src/main/res/drawable/ic_ai_retry.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF" android:pathData="M17.65,6.35A7.96,7.96 0,0 0,12 4c-4.42,0 -7.99,3.58 -7.99,8s3.57,8 7.99,8c3.73,0 6.84,-2.55 7.73,-6h-2.08A5.99,5.99 0,0 1,12 18c-3.31,0 -6,-2.69 -6,-6s2.69,-6 6,-6c1.66,0 3.14,0.69 4.22,1.78L13,11h7V4l-2.35,2.35z" />
+</vector>
+""")
+write("app/src/main/res/drawable/ic_ai_swap.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF" android:pathData="M6.99,11L3,15l3.99,4v-3H14v-2H6.99v-3zM21,9l-3.99,-4v3H10v2h7.01v3L21,9z" />
+</vector>
+""")
+write("app/src/main/res/drawable/ic_ai_web.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFF" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM11,19.93c-3.95,-0.49 -7,-3.85 -7,-7.93 0,-0.62 0.08,-1.21 0.21,-1.79L9,15v1c0,1.1 0.9,2 2,2v1.93zM17.9,17.39c-0.26,-0.81 -1,-1.39 -1.9,-1.39h-1v-3c0,-0.55 -0.45,-1 -1,-1H8v-2h2c0.55,0 1,-0.45 1,-1V7h2c1.1,0 2,-0.9 2,-2v-0.41c2.93,1.19 5,4.06 5,7.41 0,2.08 -0.8,3.97 -2.1,5.39z" />
+</vector>
+""")
+
 
 write("app/src/main/res/xml/network_security_config.xml", """<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
@@ -102,8 +127,7 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
     <View
         android:id="@+id/ai_top_divider"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginBottom="8dp" />
+        android:layout_height="1dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -111,12 +135,13 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="12dp"
+        android:paddingTop="5dp"
         android:paddingEnd="8dp">
 
         <ImageView
             android:id="@+id/ai_header_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:layout_marginEnd="6dp"
             android:contentDescription="@string/ai_assist"
             android:src="@drawable/ic_ai_assist" />
@@ -128,14 +153,14 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/ai_engine_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="4dp"
             android:paddingStart="8dp"
             android:paddingTop="2dp"
             android:paddingEnd="8dp"
@@ -146,40 +171,34 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
 
         <ImageButton
             android:id="@+id/ai_btn_settings"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/settings_screen_ai"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="centerInside"
             android:src="@drawable/sym_keyboard_settings_lxx" />
 
         <ImageButton
             android:id="@+id/ai_btn_close"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@android:string/cancel"
-            android:padding="6dp"
+            android:padding="5dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
-    <HorizontalScrollView
-        android:id="@+id/ai_mode_tabs_scroll"
+    <LinearLayout
+        android:id="@+id/ai_mode_tabs_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:clipToPadding="false"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:scrollbars="none">
-        <LinearLayout
-            android:id="@+id/ai_mode_tabs_container"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-    </HorizontalScrollView>
+        android:layout_marginTop="4dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp" />
 
     <HorizontalScrollView
         android:id="@+id/ai_presets_scroll"
@@ -202,14 +221,14 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:layout_marginEnd="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="10dp"
-        android:paddingTop="5dp"
+        android:paddingTop="4dp"
         android:paddingEnd="6dp"
-        android:paddingBottom="5dp"
+        android:paddingBottom="4dp"
         android:visibility="gone">
 
         <TextView
@@ -227,7 +246,7 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
         <Button
             android:id="@+id/ai_btn_clear_prompt"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="32dp"
             android:layout_marginStart="6dp"
             android:gravity="center"
             android:includeFontPadding="false"
@@ -246,7 +265,7 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
         <Button
             android:id="@+id/ai_btn_run_prompt"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="32dp"
             android:layout_marginStart="6dp"
             android:gravity="center"
             android:includeFontPadding="false"
@@ -272,9 +291,9 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
         android:layout_marginEnd="12dp"
         android:orientation="vertical"
         android:paddingStart="12dp"
-        android:paddingTop="8dp"
+        android:paddingTop="10dp"
         android:paddingEnd="12dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:id="@+id/ai_loading_row"
@@ -341,7 +360,7 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
                 android:id="@+id/ai_preview_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingMultiplier="1.2"
+                android:lineSpacingMultiplier="1.25"
                 android:textDirection="firstStrong"
                 android:textSize="14sp" />
         </helium314.keyboard.latin.ai.ui.MaxHeightScrollView>
@@ -356,122 +375,98 @@ write("app/src/main/res/layout/ai_inline_panel.xml", r"""<?xml version="1.0" enc
             android:visibility="gone" />
     </LinearLayout>
 
-    <HorizontalScrollView
-        android:id="@+id/ai_actions_scroll"
+    <LinearLayout
+        android:id="@+id/ai_actions_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="8dp"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:scrollbars="none">
+        android:layout_marginEnd="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
 
-        <LinearLayout
-            android:id="@+id/ai_actions_row"
+        <ImageButton
+            android:id="@+id/ai_btn_copy"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/ai_copy"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_ai_copy"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/ai_btn_insert"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/ai_insert"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_ai_insert"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/ai_btn_retry"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@string/ai_retry"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_ai_retry"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/ai_btn_fallback_ai"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="end|center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="38dp"
+            android:layout_marginEnd="8dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="12dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="0dp"
+            android:stateListAnimator="@null"
+            android:text="@string/ai_use_cloud_fallback"
+            android:textAllCaps="false"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
-            <Button
-                android:id="@+id/ai_btn_fallback_ai"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="12dp"
-                android:paddingTop="0dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="0dp"
-                android:stateListAnimator="@null"
-                android:text="@string/ai_use_cloud_fallback"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
-            <Button
-                android:id="@+id/ai_btn_retry"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="12dp"
-                android:paddingTop="0dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="0dp"
-                android:stateListAnimator="@null"
-                android:text="@string/ai_retry"
-                android:textAllCaps="false"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/ai_btn_copy"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="12dp"
-                android:paddingTop="0dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="0dp"
-                android:stateListAnimator="@null"
-                android:text="@string/ai_copy"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:visibility="gone" />
-
-            <Button
-                android:id="@+id/ai_btn_insert"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="14dp"
-                android:paddingTop="0dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="0dp"
-                android:stateListAnimator="@null"
-                android:text="@string/ai_insert"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:visibility="gone" />
-
-            <Button
-                android:id="@+id/ai_btn_apply"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:paddingStart="16dp"
-                android:paddingTop="0dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="0dp"
-                android:stateListAnimator="@null"
-                android:text="@string/ai_replace"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </LinearLayout>
-    </HorizontalScrollView>
+        <Button
+            android:id="@+id/ai_btn_apply"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:drawablePadding="6dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="16dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="0dp"
+            android:stateListAnimator="@null"
+            android:text="@string/ai_replace"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
 </helium314.keyboard.latin.ai.ui.AiInlinePanelView>
 """)
+
 
 write("app/src/main/java/helium314/keyboard/latin/ai/model/AiModels.kt", """// SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.ai.model
@@ -1202,10 +1197,10 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
-import android.text.style.UnderlineSpan
 
 data class WordDiffResult(
     val formatted: CharSequence,
@@ -1214,8 +1209,10 @@ data class WordDiffResult(
 )
 
 object WordDiffFormatter {
-    private val DEL_COLOR = Color.parseColor("#E57373")
-    private val ADD_COLOR = Color.parseColor("#66BB6A")
+    private val DEL_BG = Color.parseColor("#FFFF8B7D")
+    private val DEL_FG = Color.parseColor("#FF2B0906")
+    private val ADD_BG = Color.parseColor("#FF93F0A3")
+    private val ADD_FG = Color.parseColor("#FF0B2913")
 
     fun format(original: String, corrected: String): CharSequence =
         formatDetailed(original, corrected).formatted
@@ -1266,26 +1263,32 @@ object WordDiffFormatter {
                 }
                 dp[i + 1][j] >= dp[i][j + 1] -> {
                     changes++
-                    add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
+                    add(
+                        oldTokens[i++],
+                        listOf(StrikethroughSpan(), BackgroundColorSpan(DEL_BG), ForegroundColorSpan(DEL_FG))
+                    )
                 }
                 else -> {
                     changes++
                     add(
                         newTokens[j++],
-                        listOf(UnderlineSpan(), StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR))
+                        listOf(StyleSpan(Typeface.BOLD), BackgroundColorSpan(ADD_BG), ForegroundColorSpan(ADD_FG))
                     )
                 }
             }
         }
         while (i < m) {
             changes++
-            add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
+            add(
+                oldTokens[i++],
+                listOf(StrikethroughSpan(), BackgroundColorSpan(DEL_BG), ForegroundColorSpan(DEL_FG))
+            )
         }
         while (j < n) {
             changes++
             add(
                 newTokens[j++],
-                listOf(UnderlineSpan(), StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR))
+                listOf(StyleSpan(Typeface.BOLD), BackgroundColorSpan(ADD_BG), ForegroundColorSpan(ADD_FG))
             )
         }
         return WordDiffResult(sb, changes, hasChanges = changes > 0)
@@ -1316,7 +1319,8 @@ object WordDiffFormatter {
                 }
                 val end = sb.length
                 sb.setSpan(StrikethroughSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(ForegroundColorSpan(DEL_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(BackgroundColorSpan(DEL_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(DEL_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 changes++
             } else {
                 val start = sb.length
@@ -1324,9 +1328,9 @@ object WordDiffFormatter {
                     sb.append(corr[j++])
                 }
                 val end = sb.length
-                sb.setSpan(UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(ForegroundColorSpan(ADD_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(BackgroundColorSpan(ADD_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(ADD_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 changes++
             }
         }
@@ -1335,16 +1339,17 @@ object WordDiffFormatter {
             sb.append(orig.substring(i))
             val end = sb.length
             sb.setSpan(StrikethroughSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(ForegroundColorSpan(DEL_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(BackgroundColorSpan(DEL_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(DEL_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             changes++
         }
         if (j < n) {
             val start = sb.length
             sb.append(corr.substring(j))
             val end = sb.length
-            sb.setSpan(UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(ForegroundColorSpan(ADD_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(BackgroundColorSpan(ADD_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(ADD_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             changes++
         }
         return WordDiffResult(sb, changes, hasChanges = changes > 0)
@@ -1636,6 +1641,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.util.AttributeSet
@@ -1643,12 +1649,14 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import helium314.keyboard.latin.R
@@ -1665,7 +1673,7 @@ import kotlin.math.sin
 class MaxHeightScrollView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : ScrollView(context, attrs, defStyleAttr) {
-    private val maxHeightPx = (resources.displayMetrics.density * 110f).toInt()
+    private val maxHeightPx = (resources.displayMetrics.density * 132f).toInt()
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxHeightPx, MeasureSpec.AT_MOST))
     }
@@ -1680,7 +1688,7 @@ class VoiceWaveformView @JvmOverloads constructor(
     private var tick = 0f
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0xFF8C7DFF.toInt()
+        color = 0xFF787FE8.toInt()
     }
 
     fun setAccentColor(color: Int) {
@@ -1740,6 +1748,19 @@ class AiInlinePanelView @JvmOverloads constructor(
         fun onStopVoiceRecording()
     }
 
+    private data class PanelPalette(
+        val isDark: Boolean,
+        val bg: Int,
+        val cardBg: Int,
+        val wellBg: Int,
+        val border: Int,
+        val textPrimary: Int,
+        val textMuted: Int,
+        val indigoStart: Int,
+        val indigoEnd: Int,
+        val mint: Int
+    )
+
     private lateinit var topDivider: View
     private lateinit var headerIcon: ImageView
     private lateinit var titleText: TextView
@@ -1762,11 +1783,11 @@ class AiInlinePanelView @JvmOverloads constructor(
     private lateinit var previewScroll: ScrollView
     private lateinit var previewText: TextView
     private lateinit var errorText: TextView
-    private lateinit var actionsScroll: View
+    private lateinit var actionsRow: View
     private lateinit var btnFallbackAi: Button
-    private lateinit var btnRetry: Button
-    private lateinit var btnCopy: Button
-    private lateinit var btnInsert: Button
+    private lateinit var btnRetry: ImageButton
+    private lateinit var btnCopy: ImageButton
+    private lateinit var btnInsert: ImageButton
     private lateinit var btnApply: Button
 
     private var callbacks: Callbacks? = null
@@ -1781,15 +1802,44 @@ class AiInlinePanelView @JvmOverloads constructor(
     private var latestCleanResult: String = ""
     private var wasStreaming: Boolean = false
     private var isRecordingVoice: Boolean = false
+    private var applyAsInsert: Boolean = false
     private var selectedVoiceLang: String = "auto"
 
     private fun dp(value: Float): Float = resources.displayMetrics.density * value
     private fun dpInt(value: Float): Int = dp(value).toInt()
-    private fun contrastOn(bgColor: Int): Int = if (ColorUtils.calculateLuminance(bgColor) > 0.52) Color.parseColor("#181825") else Color.WHITE
-    private fun readableAccentOn(bgColor: Int, rawAccent: Int, textPrimary: Int): Int {
-        if (ColorUtils.calculateContrast(rawAccent, bgColor) >= 3.2) return rawAccent
-        val blended = ColorUtils.blendARGB(rawAccent, textPrimary, 0.5f)
-        return if (ColorUtils.calculateContrast(blended, bgColor) >= 3.2) blended else textPrimary
+
+    private fun palette(): PanelPalette {
+        val colors = Settings.getValues().mColors
+        val stripBg = colors.get(ColorType.STRIP_BACKGROUND)
+        val isDark = ColorUtils.calculateLuminance(stripBg) < 0.45
+        return if (isDark) {
+            PanelPalette(
+                isDark = true,
+                bg = 0xFF10121C.toInt(),
+                cardBg = 0xFF1B1E2C.toInt(),
+                wellBg = 0xFF23273A.toInt(),
+                border = 0xFF2B2F44.toInt(),
+                textPrimary = 0xFFF5F6FA.toInt(),
+                textMuted = 0xFF9BA1B8.toInt(),
+                indigoStart = 0xFF787FE8.toInt(),
+                indigoEnd = 0xFF5A61C9.toInt(),
+                mint = 0xFF93F0A3.toInt()
+            )
+        } else {
+            val textPri = colors.get(ColorType.KEY_TEXT)
+            PanelPalette(
+                isDark = false,
+                bg = stripBg,
+                cardBg = colors.get(ColorType.KEY_BACKGROUND),
+                wellBg = ColorUtils.blendARGB(colors.get(ColorType.KEY_BACKGROUND), textPri, 0.08f),
+                border = ColorUtils.setAlphaComponent(textPri, 38),
+                textPrimary = textPri,
+                textMuted = ColorUtils.setAlphaComponent(textPri, 165),
+                indigoStart = 0xFF6B73E0.toInt(),
+                indigoEnd = 0xFF535AC2.toInt(),
+                mint = 0xFF2E7D32.toInt()
+            )
+        }
     }
 
     private fun pillDrawable(fillColor: Int, strokeColor: Int = Color.TRANSPARENT, strokePx: Int = 0, radiusDp: Float = 999f) =
@@ -1797,6 +1847,11 @@ class AiInlinePanelView @JvmOverloads constructor(
             cornerRadius = dp(radiusDp)
             setColor(fillColor)
             if (strokePx > 0) setStroke(strokePx, strokeColor)
+        }
+
+    private fun gradientPill(startColor: Int, endColor: Int, radiusDp: Float = 999f) =
+        GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(startColor, endColor)).apply {
+            cornerRadius = dp(radiusDp)
         }
 
     override fun onFinishInflate() {
@@ -1823,7 +1878,7 @@ class AiInlinePanelView @JvmOverloads constructor(
         previewScroll = findViewById(R.id.ai_preview_scroll)
         previewText = findViewById(R.id.ai_preview_text)
         errorText = findViewById(R.id.ai_error_text)
-        actionsScroll = findViewById(R.id.ai_actions_scroll)
+        actionsRow = findViewById(R.id.ai_actions_row)
         btnFallbackAi = findViewById(R.id.ai_btn_fallback_ai)
         btnRetry = findViewById(R.id.ai_btn_retry)
         btnCopy = findViewById(R.id.ai_btn_copy)
@@ -1833,10 +1888,10 @@ class AiInlinePanelView @JvmOverloads constructor(
         findViewById<ImageButton>(R.id.ai_btn_close).setOnClickListener { callbacks?.onClose() }
         findViewById<ImageButton>(R.id.ai_btn_settings).setOnClickListener { callbacks?.onOpenSettings() }
         btnApply.setOnClickListener {
-            if (isRecordingVoice) {
-                callbacks?.onStopVoiceRecording()
-            } else {
-                callbacks?.onApplyPreview()
+            when {
+                isRecordingVoice -> callbacks?.onStopVoiceRecording()
+                applyAsInsert -> callbacks?.onInsertPreview()
+                else -> callbacks?.onApplyPreview()
             }
         }
         btnInsert.setOnClickListener { callbacks?.onInsertPreview() }
@@ -1850,8 +1905,13 @@ class AiInlinePanelView @JvmOverloads constructor(
             if (latestCleanResult.isNotEmpty()) {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 cm?.setPrimaryClip(ClipData.newPlainText("MHRBoard AI", latestCleanResult))
-                btnCopy.text = "✓"
-                btnCopy.postDelayed({ btnCopy.text = context.getString(R.string.ai_copy) }, 1200L)
+                val pal = palette()
+                btnCopy.setImageResource(R.drawable.ic_setup_check)
+                btnCopy.setColorFilter(pal.mint)
+                btnCopy.postDelayed({
+                    btnCopy.setImageResource(R.drawable.ic_ai_copy)
+                    btnCopy.setColorFilter(palette().textPrimary)
+                }, 1200L)
             }
         }
     }
@@ -1880,12 +1940,10 @@ class AiInlinePanelView @JvmOverloads constructor(
     }
 
     private fun refreshPromptBarVisuals() {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
+        val pal = palette()
         val strokePx = dpInt(if (promptCaptureActive) 1.5f else 1f).coerceAtLeast(1)
-        val strokeCol = if (promptCaptureActive) accent else ColorUtils.setAlphaComponent(textPrimary, 42)
-        customPromptRow.background = pillDrawable(colors.get(ColorType.KEY_BACKGROUND), strokeCol, strokePx, 12f)
+        val strokeCol = if (promptCaptureActive) pal.indigoStart else pal.border
+        customPromptRow.background = pillDrawable(pal.cardBg, strokeCol, strokePx, 12f)
         if (promptText.isEmpty()) {
             val hintRes = when {
                 promptCaptureActive && isEmptyFieldHint -> R.string.ai_typing_generate_prompt_active
@@ -1894,86 +1952,51 @@ class AiInlinePanelView @JvmOverloads constructor(
                 else -> R.string.ai_custom_prompt_hint
             }
             customPromptDisplay.text = context.getString(hintRes)
-            customPromptDisplay.setTextColor(if (promptCaptureActive) accent else ColorUtils.setAlphaComponent(textPrimary, 145))
+            customPromptDisplay.setTextColor(if (promptCaptureActive) pal.indigoStart else pal.textMuted)
         } else {
             customPromptDisplay.text = if (promptCaptureActive) "$promptText|" else promptText
-            customPromptDisplay.setTextColor(textPrimary)
+            customPromptDisplay.setTextColor(pal.textPrimary)
         }
     }
 
     fun applyThemeColors() {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val solidAccent = colors.get(ColorType.ACTION_KEY_BACKGROUND)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), solidAccent, textPrimary)
-        val cardFill = colors.get(ColorType.KEY_BACKGROUND)
-        val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 36)
+        val pal = palette()
         val stroke1dp = dpInt(1f).coerceAtLeast(1)
 
-        setBackgroundColor(colors.get(ColorType.STRIP_BACKGROUND))
-        topDivider.setBackgroundColor(ColorUtils.setAlphaComponent(textPrimary, 24))
-        headerIcon.setColorFilter(accent)
+        setBackgroundColor(pal.bg)
+        topDivider.setBackgroundColor(pal.border)
+        headerIcon.setColorFilter(pal.indigoStart)
 
-        resultCard.background = pillDrawable(cardFill, subtleBorder, stroke1dp, 14f)
-        titleText.setTextColor(textPrimary)
-        loadingText.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 210))
-        loadingProgress.indeterminateTintList = ColorStateList.valueOf(accent)
-        diffSummary.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 170))
-        previewText.setTextColor(textPrimary)
-        errorText.setTextColor(0xFFE57373.toInt())
+        resultCard.background = pillDrawable(pal.cardBg, pal.border, stroke1dp, 16f)
+        titleText.setTextColor(pal.textPrimary)
+        loadingText.setTextColor(pal.textMuted)
+        loadingProgress.indeterminateTintList = ColorStateList.valueOf(pal.indigoStart)
+        diffSummary.setTextColor(pal.textMuted)
+        previewText.setTextColor(pal.textPrimary)
+        errorText.setTextColor(if (pal.isDark) 0xFFFF8A80.toInt() else 0xFFC62828.toInt())
 
-        val onSolidAccent = contrastOn(solidAccent)
-        btnApply.background = pillDrawable(solidAccent)
-        btnApply.setTextColor(onSolidAccent)
-        btnRunPrompt.background = pillDrawable(solidAccent)
-        btnRunPrompt.setTextColor(onSolidAccent)
+        btnApply.background = gradientPill(pal.indigoStart, pal.indigoEnd, 999f)
+        btnApply.setTextColor(Color.WHITE)
+        btnRunPrompt.background = gradientPill(pal.indigoStart, pal.indigoEnd, 999f)
+        btnRunPrompt.setTextColor(Color.WHITE)
 
-        btnInsert.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
-        btnInsert.setTextColor(accent)
+        btnFallbackAi.background = pillDrawable(ColorUtils.setAlphaComponent(pal.indigoStart, 36), pal.indigoStart, stroke1dp, 999f)
+        btnFallbackAi.setTextColor(if (pal.isDark) 0xFFA7ADFF.toInt() else pal.indigoEnd)
 
-        btnFallbackAi.background = pillDrawable(ColorUtils.setAlphaComponent(accent, 28), accent, stroke1dp)
-        btnFallbackAi.setTextColor(accent)
+        val circleWell = pillDrawable(pal.wellBg, pal.border, stroke1dp, 999f)
+        btnCopy.background = circleWell
+        btnCopy.setColorFilter(pal.textPrimary)
+        btnInsert.background = pillDrawable(pal.wellBg, pal.border, stroke1dp, 999f)
+        btnInsert.setColorFilter(pal.textPrimary)
+        btnRetry.background = pillDrawable(pal.wellBg, pal.border, stroke1dp, 999f)
+        btnRetry.setColorFilter(pal.textPrimary)
 
-        btnCopy.background = pillDrawable(cardFill, subtleBorder, stroke1dp)
-        btnCopy.setTextColor(textPrimary)
+        btnClearPrompt.background = pillDrawable(Color.TRANSPARENT, pal.border, stroke1dp, 999f)
+        btnClearPrompt.setTextColor(pal.textMuted)
 
-        btnRetry.background = pillDrawable(cardFill, subtleBorder, stroke1dp)
-        btnRetry.setTextColor(textPrimary)
-
-        btnClearPrompt.background = pillDrawable(Color.TRANSPARENT, subtleBorder, stroke1dp)
-        btnClearPrompt.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 200))
-
-        colors.setColor(findViewById<ImageButton>(R.id.ai_btn_close), ColorType.TOOL_BAR_KEY)
-        colors.setColor(findViewById<ImageButton>(R.id.ai_btn_settings), ColorType.TOOL_BAR_KEY)
+        findViewById<ImageButton>(R.id.ai_btn_close).setColorFilter(pal.textMuted)
+        findViewById<ImageButton>(R.id.ai_btn_settings).setColorFilter(pal.textMuted)
         refreshPromptBarVisuals()
-    }
-
-    private fun styleActionButtons(primaryTarget: Button?) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val solidAccent = colors.get(ColorType.ACTION_KEY_BACKGROUND)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), solidAccent, textPrimary)
-        val cardFill = colors.get(ColorType.KEY_BACKGROUND)
-        val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 36)
-        val stroke1dp = dpInt(1f).coerceAtLeast(1)
-        val onSolidAccent = contrastOn(solidAccent)
-
-        listOf(btnApply, btnInsert, btnCopy).forEach { btn ->
-            when (btn) {
-                primaryTarget -> {
-                    btn.background = pillDrawable(solidAccent)
-                    btn.setTextColor(onSolidAccent)
-                }
-                btnInsert -> {
-                    btn.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
-                    btn.setTextColor(accent)
-                }
-                else -> {
-                    btn.background = pillDrawable(cardFill, subtleBorder, stroke1dp)
-                    btn.setTextColor(textPrimary)
-                }
-            }
-        }
     }
 
     private fun styleEngineBadge(label: String) {
@@ -1981,32 +2004,34 @@ class AiInlinePanelView @JvmOverloads constructor(
             engineBadge.isVisible = false
             return
         }
-        val colors = Settings.getValues().mColors
-        val stripBg = colors.get(ColorType.STRIP_BACKGROUND)
-        val isDark = ColorUtils.calculateLuminance(stripBg) < 0.45
+        val pal = palette()
         val isOffline = label.contains("Offline", ignoreCase = true)
-        val badgeText = if (isOffline) (if (isDark) 0xFF81C784.toInt() else 0xFF2E7D32.toInt())
-        else readableAccentOn(stripBg, colors.get(ColorType.ACTION_KEY_BACKGROUND), colors.get(ColorType.KEY_TEXT))
-        val badgeBg = ColorUtils.setAlphaComponent(badgeText, 32)
+        val badgeText = if (isOffline) pal.mint else (if (pal.isDark) 0xFFA7ADFF.toInt() else pal.indigoEnd)
+        val badgeBg = if (isOffline && pal.isDark) 0xFF1C3828.toInt() else ColorUtils.setAlphaComponent(badgeText, 28)
         engineBadge.isVisible = true
         engineBadge.text = label
         engineBadge.setTextColor(badgeText)
-        engineBadge.background = pillDrawable(badgeBg, ColorUtils.setAlphaComponent(badgeText, 80), dpInt(1f).coerceAtLeast(1))
+        engineBadge.background = pillDrawable(badgeBg, ColorUtils.setAlphaComponent(badgeText, 95), dpInt(1f).coerceAtLeast(1))
     }
 
     private fun styleMarkdownToggle(stripEnabled: Boolean) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
+        val pal = palette()
         btnMarkdownToggle.text = context.getString(
             if (stripEnabled) R.string.ai_plain_text_on else R.string.ai_markdown_raw
         )
-        btnMarkdownToggle.setTextColor(if (stripEnabled) accent else ColorUtils.setAlphaComponent(textPrimary, 190))
+        btnMarkdownToggle.setTextColor(if (stripEnabled) pal.textPrimary else pal.textMuted)
         btnMarkdownToggle.background = pillDrawable(
-            if (stripEnabled) ColorUtils.setAlphaComponent(accent, 28) else Color.TRANSPARENT,
-            if (stripEnabled) ColorUtils.setAlphaComponent(accent, 120) else ColorUtils.setAlphaComponent(textPrimary, 50),
+            pal.wellBg,
+            if (stripEnabled) pal.indigoStart else pal.border,
             dpInt(1f).coerceAtLeast(1)
         )
+    }
+
+    private fun setApplyIcon(iconRes: Int?) {
+        val d = iconRes?.let { ContextCompat.getDrawable(context, it)?.mutate() }
+        d?.setTint(Color.WHITE)
+        d?.setBounds(0, 0, dpInt(16f), dpInt(16f))
+        btnApply.setCompoundDrawablesRelative(d, null, null, null)
     }
 
     fun render(mode: AiActionMode, state: AiPanelUiState) {
@@ -2050,45 +2075,42 @@ class AiInlinePanelView @JvmOverloads constructor(
         )
         customPromptRow.isVisible = (mode == AiActionMode.ASSIST)
 
-        val activeColors = Settings.getValues().mColors
-        val activeAccent = readableAccentOn(
-            activeColors.get(ColorType.STRIP_BACKGROUND),
-            activeColors.get(ColorType.ACTION_KEY_BACKGROUND),
-            activeColors.get(ColorType.KEY_TEXT)
-        )
+        val pal = palette()
 
         when (state) {
             is AiPanelUiState.VoiceRecording -> {
                 isRecordingVoice = true
+                applyAsInsert = false
                 resultCard.isVisible = true
                 resultCard.background = pillDrawable(
-                    ColorUtils.setAlphaComponent(activeAccent, 22),
-                    ColorUtils.setAlphaComponent(activeAccent, 185),
+                    ColorUtils.setAlphaComponent(pal.indigoStart, 26),
+                    pal.indigoStart,
                     dpInt(1.5f).coerceAtLeast(1),
-                    14f
+                    16f
                 )
                 loadingRow.isVisible = true
                 loadingProgress.isVisible = false
                 voiceWaveform.isVisible = true
-                voiceWaveform.setAccentColor(activeAccent)
+                voiceWaveform.setAccentColor(pal.indigoStart)
                 voiceWaveform.pushAmplitude(state.amplitude)
                 loadingText.text = String.format(Locale.US, "00:%02d", state.seconds)
-                loadingText.setTextColor(activeAccent)
+                loadingText.setTextColor(pal.indigoStart)
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
-                actionsScroll.isVisible = true
+                actionsRow.isVisible = true
                 btnApply.isVisible = true
                 btnApply.text = context.getString(R.string.ai_voice_done) + " ✓"
+                setApplyIcon(null)
                 btnRetry.isVisible = false
                 btnInsert.isVisible = false
                 btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false
-                styleActionButtons(btnApply)
                 styleEngineBadge(context.getString(R.string.ai_engine_whisper))
             }
             is AiPanelUiState.VoiceTranscribing -> {
                 isRecordingVoice = false
+                applyAsInsert = false
                 resultCard.isVisible = true
                 loadingRow.isVisible = true
                 loadingProgress.isVisible = true
@@ -2097,12 +2119,12 @@ class AiInlinePanelView @JvmOverloads constructor(
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 styleEngineBadge(context.getString(R.string.ai_engine_whisper))
             }
             is AiPanelUiState.ReadyPrompt -> {
                 isRecordingVoice = false
-                btnApply.text = context.getString(R.string.ai_replace)
+                applyAsInsert = false
                 isEmptyFieldHint = state.isEmptyField
                 refreshPromptBarVisuals()
                 latestCleanResult = ""
@@ -2110,12 +2132,14 @@ class AiInlinePanelView @JvmOverloads constructor(
                 loadingProgress.isVisible = true
                 voiceWaveform.isVisible = false
                 metaRow.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge("")
             }
             is AiPanelUiState.Loading -> {
+                isRecordingVoice = false
+                applyAsInsert = false
                 isEmptyFieldHint = false
                 latestCleanResult = ""
                 resultCard.isVisible = true
@@ -2126,7 +2150,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge("")
@@ -2135,10 +2159,10 @@ class AiInlinePanelView @JvmOverloads constructor(
                 latestCleanResult = state.partialText
                 resultCard.isVisible = true
                 resultCard.background = pillDrawable(
-                    activeColors.get(ColorType.KEY_BACKGROUND),
-                    ColorUtils.setAlphaComponent(activeAccent, 165),
+                    pal.cardBg,
+                    pal.indigoStart,
                     dpInt(1.5f).coerceAtLeast(1),
-                    14f
+                    16f
                 )
                 loadingRow.isVisible = true
                 loadingProgress.isVisible = true
@@ -2149,14 +2173,13 @@ class AiInlinePanelView @JvmOverloads constructor(
                 previewText.text = state.partialText
                 previewScroll.post { previewScroll.fullScroll(View.FOCUS_DOWN) }
                 errorText.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge(state.engineLabel)
             }
             is AiPanelUiState.Preview -> {
                 isRecordingVoice = false
-                btnApply.text = context.getString(R.string.ai_replace)
                 val activeText = state.activeText
                 latestCleanResult = activeText
                 resultCard.isVisible = true
@@ -2164,7 +2187,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 voiceWaveform.isVisible = false
                 previewScroll.isVisible = true
                 errorText.isVisible = false
-                actionsScroll.isVisible = true
+                actionsRow.isVisible = true
 
                 var summaryLabel = ""
                 if (mode == AiActionMode.GRAMMAR && !state.snapshot.isEmptyGeneration) {
@@ -2192,27 +2215,32 @@ class AiInlinePanelView @JvmOverloads constructor(
 
                 val allowReplace = !state.snapshot.isEmptyGeneration &&
                     state.outputType == AiAssistOutputType.REWRITE
-                btnApply.isVisible = allowReplace
-                btnInsert.isVisible = true
-                btnInsert.text = context.getString(
-                    if (state.outputType == AiAssistOutputType.APPEND) R.string.ai_append else R.string.ai_insert
-                )
                 btnCopy.isVisible = true
-                btnCopy.text = context.getString(R.string.ai_copy)
+                btnCopy.setImageResource(R.drawable.ic_ai_copy)
+                btnCopy.setColorFilter(pal.textPrimary)
                 btnRetry.isVisible = true
                 btnFallbackAi.isVisible = false
 
-                val primaryBtn = when {
-                    allowReplace -> btnApply
-                    state.outputType == AiAssistOutputType.PROSE -> btnCopy
-                    else -> btnInsert
+                if (allowReplace) {
+                    applyAsInsert = false
+                    btnInsert.isVisible = true
+                    btnApply.isVisible = true
+                    btnApply.text = context.getString(R.string.ai_replace)
+                    setApplyIcon(R.drawable.ic_ai_replace)
+                } else {
+                    applyAsInsert = true
+                    btnInsert.isVisible = false
+                    btnApply.isVisible = true
+                    btnApply.text = context.getString(
+                        if (state.outputType == AiAssistOutputType.APPEND) R.string.ai_append else R.string.ai_insert
+                    )
+                    setApplyIcon(R.drawable.ic_ai_insert)
                 }
-                styleActionButtons(primaryBtn)
                 styleEngineBadge(state.engineLabel)
             }
             is AiPanelUiState.Error -> {
                 isRecordingVoice = false
-                btnApply.text = context.getString(R.string.ai_replace)
+                applyAsInsert = false
                 latestCleanResult = ""
                 resultCard.isVisible = true
                 loadingRow.isVisible = false
@@ -2221,7 +2249,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 previewScroll.isVisible = false
                 errorText.isVisible = true
                 errorText.text = state.message
-                actionsScroll.isVisible = true
+                actionsRow.isVisible = true
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnRetry.isVisible = true; btnFallbackAi.isVisible = state.showAiFallbackButton
                 styleEngineBadge("")
@@ -2238,8 +2266,8 @@ class AiInlinePanelView @JvmOverloads constructor(
             ModeTab(AiActionMode.GRAMMAR, R.drawable.ic_ai_grammar, R.string.ai_grammar),
             ModeTab(AiActionMode.TONE, R.drawable.ic_ai_tone, R.string.ai_tone),
             ModeTab(AiActionMode.ASSIST, R.drawable.ic_ai_assist, R.string.ai_tab_assist),
-            ModeTab(AiActionMode.SNIPPETS, R.drawable.ic_snippets, R.string.toolbar_snippets),
-            ModeTab(AiActionMode.VOICE, R.drawable.ic_ai_mic, R.string.ai_tab_voice)
+            ModeTab(AiActionMode.VOICE, R.drawable.ic_ai_mic, R.string.ai_tab_voice),
+            ModeTab(AiActionMode.SNIPPETS, R.drawable.ic_snippets, R.string.toolbar_snippets)
         ).forEach { tab ->
             addModeTab(modeTabsContainer, tab.iconRes, context.getString(tab.labelRes), selected = (tab.mode == active)) {
                 if (tab.mode != currentMode) callbacks?.onSwitchMode(tab.mode)
@@ -2254,39 +2282,44 @@ class AiInlinePanelView @JvmOverloads constructor(
         selected: Boolean,
         onClick: () -> Unit
     ) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
-        val fgColor = if (selected) accent else ColorUtils.setAlphaComponent(textPrimary, 215)
-        val fillColor = if (selected) ColorUtils.setAlphaComponent(accent, 34) else colors.get(ColorType.KEY_BACKGROUND)
-        val strokeColor = if (selected) accent else ColorUtils.setAlphaComponent(textPrimary, 34)
-        val strokePx = dpInt(if (selected) 1.4f else 1f).coerceAtLeast(1)
-
-        val pill = LinearLayout(context).apply {
-            orientation = HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dpInt(10f), dpInt(5f), dpInt(10f), dpInt(5f))
-            background = pillDrawable(fillColor, strokeColor, strokePx, 14f)
+        val pal = palette()
+        val item = LinearLayout(context).apply {
+            orientation = VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dpInt(2f), dpInt(4f), dpInt(2f), dpInt(2f))
             contentDescription = label
             setOnClickListener { onClick() }
         }
+        val pillBox = FrameLayout(context).apply {
+            background = if (selected) {
+                gradientPill(pal.indigoStart, pal.indigoEnd, 999f)
+            } else {
+                pillDrawable(Color.TRANSPARENT, Color.TRANSPARENT, 0, 999f)
+            }
+        }
         val icon = ImageView(context).apply {
             setImageResource(iconRes)
-            setColorFilter(fgColor)
+            setColorFilter(if (selected) Color.WHITE else pal.textMuted)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        pill.addView(icon, LayoutParams(dpInt(14f), dpInt(14f)).apply { marginEnd = dpInt(5f) })
+        pillBox.addView(
+            icon,
+            FrameLayout.LayoutParams(dpInt(17f), dpInt(17f), Gravity.CENTER)
+        )
+        item.addView(pillBox, LayoutParams(dpInt(44f), dpInt(28f)))
+
         val tv = TextView(context).apply {
             text = label
-            textSize = 11.5f
+            textSize = 10f
             maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
             if (selected) setTypeface(typeface, Typeface.BOLD)
-            setTextColor(fgColor)
+            setTextColor(if (selected) pal.textPrimary else pal.textMuted)
+            setPadding(0, dpInt(3f), 0, 0)
         }
-        pill.addView(tv, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-        parent.addView(pill, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-            marginEnd = dpInt(6f)
-        })
+        item.addView(tv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        parent.addView(item, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
     }
 
     private fun rebuildPresets(mode: AiActionMode) {
@@ -2351,26 +2384,24 @@ class AiInlinePanelView @JvmOverloads constructor(
         accentOutline: Boolean = false,
         onClick: () -> Unit
     ) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
+        val pal = palette()
         val fillColor = when {
-            selected -> ColorUtils.setAlphaComponent(accent, 38)
-            accentOutline -> ColorUtils.setAlphaComponent(accent, 18)
-            else -> colors.get(ColorType.KEY_BACKGROUND)
+            selected -> ColorUtils.setAlphaComponent(pal.indigoStart, 46)
+            accentOutline -> ColorUtils.setAlphaComponent(pal.indigoStart, 22)
+            else -> pal.wellBg
         }
         val strokeColor = when {
-            selected -> accent
-            accentOutline -> ColorUtils.setAlphaComponent(accent, 150)
-            else -> ColorUtils.setAlphaComponent(textPrimary, 36)
+            selected -> pal.indigoStart
+            accentOutline -> ColorUtils.setAlphaComponent(pal.indigoStart, 160)
+            else -> pal.border
         }
         val strokePx = dpInt(if (selected) 1.4f else 1f).coerceAtLeast(1)
         val chip = TextView(context).apply {
             text = label
-            textSize = 12f
+            textSize = 11.5f
             if (bold || selected) setTypeface(typeface, Typeface.BOLD)
             setPadding(dpInt(12f), dpInt(6f), dpInt(12f), dpInt(6f))
-            setTextColor(if (selected || accentOutline) accent else textPrimary)
+            setTextColor(if (selected || accentOutline) (if (pal.isDark) 0xFFA7ADFF.toInt() else pal.indigoEnd) else pal.textPrimary)
             background = pillDrawable(fillColor, strokeColor, strokePx, 18f)
             setOnClickListener { onClick() }
         }
@@ -2652,27 +2683,33 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -2697,6 +2734,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -2796,8 +2834,29 @@ private fun ProcessTextSheet(
     val localTranslator = remember { PluginLocalTranslationEngine(context) }
     val aiClient = remember { AiTextClient() }
 
+    val sheetBg = Color(0xFF171923)
+    val shellBg = Color(0xFF11131E)
+    val cardBg = Color(0xFF0D0F18)
+    val cardBorder = Color(0xFF2B2F44)
+    val accentIndigo = Color(0xFF6E75DF)
+    val mintBg = Color(0xFF93F0A3)
+    val mintFg = Color(0xFF0B2913)
+    val textPrimary = Color(0xFFF3F5FC)
+    val textMuted = Color(0xFF8C93B2)
+
+    val sourceIsRtl = remember(sourceText) { hasRtlChars(sourceText) }
     var activeAction by remember { mutableStateOf(ProcessAction.TRANSLATE) }
-    var targetLang by remember { mutableStateOf(DefaultAiPresets.translateTargets.first()) }
+    var targetLang by remember {
+        mutableStateOf(
+            if (sourceIsRtl) {
+                DefaultAiPresets.translateTargets.firstOrNull { it.first == "en" }
+                    ?: DefaultAiPresets.translateTargets.first()
+            } else {
+                DefaultAiPresets.translateTargets.first()
+            }
+        )
+    }
+    var showTargetPicker by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     var statusText by remember { mutableStateOf("") }
     var engineBadge by remember { mutableStateOf("") }
@@ -2892,15 +2951,14 @@ private fun ProcessTextSheet(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.50f))
+            .background(Color.Black.copy(alpha = 0.56f))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismiss() },
         contentAlignment = Alignment.BottomCenter
     ) {
         Surface(
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f)),
+            shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+            color = sheetBg,
+            border = BorderStroke(1.dp, cardBorder),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
@@ -2909,119 +2967,271 @@ private fun ProcessTextSheet(
                 modifier = Modifier
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // Drag Handle
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Box(
                         modifier = Modifier
-                            .size(width = 36.dp, height = 4.dp)
+                            .size(width = 38.dp, height = 4.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
+                            .background(Color(0xFF4C5374))
                     )
                 }
 
+                // Header Row: AI Icon + MHRBoard AI + Engine Mint Badge + Settings Icon
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ai_assist),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFF1D3B32),
+                            border = BorderStroke(1.dp, mintBg.copy(alpha = 0.4f)),
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_ai_assist),
+                                    contentDescription = null,
+                                    tint = mintBg,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
                         Text(
-                            text = stringResource(R.string.ai_assist),
+                            text = stringResource(R.string.ai_processtext_title),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = textPrimary
                         )
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         if (engineBadge.isNotEmpty()) {
+                            val isOfflineBadge = engineBadge.contains("ML Kit", ignoreCase = true) ||
+                                engineBadge.contains("Offline", ignoreCase = true)
                             Surface(
                                 shape = RoundedCornerShape(999.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
+                                color = if (isOfflineBadge) mintBg else Color(0xFF23273A),
+                                border = if (isOfflineBadge) null else BorderStroke(1.dp, cardBorder)
                             ) {
                                 Text(
                                     text = engineBadge,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isOfflineBadge) mintFg else Color(0xFFA7ADFF),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
                         }
-                        TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.ai_settings_btn)) }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ProcessAction.entries.forEach { action ->
-                        FilterChip(
-                            selected = activeAction == action,
-                            onClick = { activeAction = action },
-                            label = { Text(stringResource(action.labelRes)) }
-                        )
-                    }
-                }
-
-                if (activeAction == ProcessAction.TRANSLATE) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        DefaultAiPresets.translateTargets.forEach { pair ->
-                            FilterChip(
-                                selected = targetLang.first == pair.first,
-                                onClick = { targetLang = pair },
-                                label = { Text(pair.second) }
+                        IconButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_ai_settings),
+                                contentDescription = stringResource(R.string.ai_settings_btn),
+                                tint = textMuted,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
                 }
 
+                // Fixed 4-Tab Non-Scrolling Segmented Control
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.50f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)),
+                    shape = RoundedCornerShape(999.dp),
+                    color = shellBg,
+                    border = BorderStroke(1.dp, cardBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        ProcessAction.entries.forEach { action ->
+                            val selected = activeAction == action
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (selected) accentIndigo else Color.Transparent)
+                                    .clickable { activeAction = action }
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(action.labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) Color.White else Color(0xFFA8AFC9),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Interactive Language Swap Pill Bar (in Translate mode)
+                if (activeAction == ProcessAction.TRANSLATE) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val detectedSourceName = if (sourceIsRtl) "فارسی" else "English"
+                        Row(
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = shellBg,
+                                border = BorderStroke(1.dp, cardBorder),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .clickable { showTargetPicker = !showTargetPicker }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(
+                                        text = detectedSourceName,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFFD6DAEE)
+                                    )
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ai_swap),
+                                        contentDescription = null,
+                                        tint = Color(0xFF787FE8),
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clickable {
+                                                val list = DefaultAiPresets.translateTargets
+                                                val curIdx = list.indexOfFirst { it.first == targetLang.first }
+                                                targetLang = list[(curIdx + 1) % list.size]
+                                            }
+                                    )
+                                    Text(
+                                        text = "${targetLang.second} ▾",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                }
+                            }
+                        }
+
+                        if (showTargetPicker) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                DefaultAiPresets.translateTargets.forEach { pair ->
+                                    val sel = targetLang.first == pair.first
+                                    FilterChip(
+                                        selected = sel,
+                                        onClick = {
+                                            targetLang = pair
+                                            showTargetPicker = false
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            containerColor = shellBg,
+                                            labelColor = Color(0xFFD6DAEE),
+                                            selectedContainerColor = accentIndigo,
+                                            selectedLabelColor = Color.White
+                                        ),
+                                        border = BorderStroke(1.dp, if (sel) Color(0xFF787FE8) else cardBorder),
+                                        label = { Text(pair.second) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Dual Comparison Card: Muted Original Snippet + Hairline Divider + Translation/Output
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = cardBg,
+                    border = BorderStroke(1.dp, cardBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier
-                            .padding(14.dp)
-                            .heightIn(min = 72.dp, max = 230.dp)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        if (isLoading) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                Text(statusText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                        CompositionLocalProvider(LocalLayoutDirection provides if (sourceIsRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                            Text(
+                                text = sourceText,
+                                style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+                                color = textMuted,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Start,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                        if (errorMessage != null) {
-                            val err = errorMessage.orEmpty()
-                            CompositionLocalProvider(LocalLayoutDirection provides if (hasRtlChars(err)) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                                Text(
-                                    text = err,
-                                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
-                                    color = MaterialTheme.colorScheme.error,
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
+
+                        HorizontalDivider(color = cardBorder)
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 72.dp, max = 210.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            if (isLoading && displayOutput.isEmpty()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                ) {
+                                    CircularProgressIndicator(
+                                        color = Color(0xFF787FE8),
+                                        modifier = Modifier.size(16.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                    Text(statusText, style = MaterialTheme.typography.bodySmall, color = textMuted)
+                                }
                             }
-                        } else if (displayOutput.isNotEmpty()) {
-                            CompositionLocalProvider(LocalLayoutDirection provides if (hasRtlChars(displayOutput)) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                                Text(
-                                    text = displayOutput,
-                                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
+                            if (errorMessage != null) {
+                                val err = errorMessage.orEmpty()
+                                CompositionLocalProvider(LocalLayoutDirection provides if (hasRtlChars(err)) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                                    Text(
+                                        text = err,
+                                        style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+                                        color = Color(0xFFFF8B7D),
+                                        textAlign = TextAlign.Start,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            } else if (displayOutput.isNotEmpty()) {
+                                CompositionLocalProvider(LocalLayoutDirection provides if (hasRtlChars(displayOutput)) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                                    Text(
+                                        text = displayOutput,
+                                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                                        color = textPrimary,
+                                        textAlign = TextAlign.Start,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
                             }
                         }
                     }
@@ -3030,40 +3240,78 @@ private fun ProcessTextSheet(
                 if (hasMd && !isLoading) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = { stripMarkdown = !stripMarkdown }) {
-                            Text(stringResource(if (stripMarkdown) R.string.ai_plain_text_on else R.string.ai_markdown_raw))
+                            Text(
+                                text = stringResource(if (stripMarkdown) R.string.ai_plain_text_on else R.string.ai_markdown_raw),
+                                color = Color(0xFFA7ADFF)
+                            )
                         }
                     }
                 }
 
-                HorizontalDivider()
-
+                // Clean Bottom Action Row: Retry | Copy | [Fallback AI] ... [Replace Pill]
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
-                    if (showFallbackBtn) {
-                        OutlinedButton(onClick = { runAction(forceAi = true) }) {
-                            Text(stringResource(R.string.ai_use_cloud_fallback))
+                    TextButton(
+                        onClick = { runAction(false) },
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFC2C8E4))
+                    ) {
+                        Text(stringResource(R.string.ai_retry), fontWeight = FontWeight.SemiBold)
+                    }
+                    if (displayOutput.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("MHRBoard AI", displayOutput))
+                                copiedNotice = true
+                            },
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = if (copiedNotice) mintBg else Color(0xFFC2C8E4)
+                            )
+                        ) {
+                            Text(
+                                text = if (copiedNotice) "✓" else stringResource(R.string.ai_copy),
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                     }
-                    OutlinedButton(onClick = { runAction(false) }) {
-                        Text(stringResource(R.string.ai_retry))
+                    if (showFallbackBtn) {
+                        OutlinedButton(
+                            onClick = { runAction(forceAi = true) },
+                            shape = RoundedCornerShape(999.dp),
+                            border = BorderStroke(1.dp, Color(0xFF787FE8)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFA7ADFF)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(stringResource(R.string.ai_use_cloud_fallback), style = MaterialTheme.typography.labelMedium)
+                        }
                     }
                     Spacer(Modifier.weight(1f))
-                    if (displayOutput.isNotEmpty()) {
-                        OutlinedButton(onClick = {
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("MHRBoard AI", displayOutput))
-                            copiedNotice = true
-                        }) {
-                            Text(if (copiedNotice) "✓" else stringResource(R.string.ai_copy))
+                    if (displayOutput.isNotEmpty() && !isReadOnly && activeAction != ProcessAction.EXPLAIN) {
+                        Button(
+                            onClick = { onReplace(displayOutput) },
+                            shape = RoundedCornerShape(999.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = accentIndigo, contentColor = Color.White),
+                            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp),
+                            modifier = Modifier.height(42.dp)
+                        ) {
+                            Text(stringResource(R.string.ai_replace), fontWeight = FontWeight.Bold)
                         }
-                        if (!isReadOnly && activeAction != ProcessAction.EXPLAIN) {
-                            Button(onClick = { onReplace(displayOutput) }) {
-                                Text(stringResource(R.string.ai_replace))
-                            }
+                    } else if (displayOutput.isNotEmpty()) {
+                        Button(
+                            onClick = {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                cm?.setPrimaryClip(ClipData.newPlainText("MHRBoard AI", displayOutput))
+                                onDismiss()
+                            },
+                            shape = RoundedCornerShape(999.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = accentIndigo, contentColor = Color.White),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                            modifier = Modifier.height(42.dp)
+                        ) {
+                            Text(stringResource(R.string.ai_copy), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -3675,17 +3923,21 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -3699,17 +3951,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -3722,7 +3978,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -3751,7 +4008,6 @@ import helium314.keyboard.latin.ai.security.ByokKeyStore
 import helium314.keyboard.latin.ai.snippets.SnippetManager
 import helium314.keyboard.latin.utils.UncachedInputMethodManagerUtils
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.preferences.SwitchPreference
 import kotlinx.coroutines.delay
@@ -3759,6 +4015,32 @@ import kotlinx.coroutines.launch
 
 private const val PLUGIN_PACKAGE = "org.heliboard.plugin.translator"
 private const val PLUGIN_SERVICE = "org.heliboard.plugin.translator.LocalTranslateService"
+
+private enum class HubStudioTab { NONE, SCAN, VOICE, TRANSLATOR, SNIPPETS }
+
+private object HubPalette {
+    val Canvas = Color(0xFF0D0F18)
+    val HeaderTop = Color(0xFF1D2036)
+    val HeaderBottom = Color(0xFF11131F)
+    val StepperShell = Color(0xFF171A2A)
+    val CardBg = Color(0xFF171923)
+    val DrawerBg = Color(0xFF1B1E2C)
+    val IconWell = Color(0xFF232638)
+    val Border = Color(0xFF2B2F44)
+    val BorderActive = Color(0xFF747BE8)
+    val IndigoStart = Color(0xFF787FE8)
+    val IndigoEnd = Color(0xFF5A61C9)
+    val PendingStep = Color(0xFF232638)
+    val MintBadge = Color(0xFF93F0A3)
+    val MintDarkText = Color(0xFF0B2913)
+    val EmeraldChipBg = Color(0xFF1C3828)
+    val EmeraldChipBorder = Color(0xFF42A364)
+    val SlateChipBg = Color(0xFF23273A)
+    val TextPrimary = Color(0xFFF5F6FA)
+    val TextMuted = Color(0xFF9BA1B8)
+    val ErrorBg = Color(0xFF3E1B20)
+    val ErrorText = Color(0xFFFFA8AD)
+}
 
 private fun isTranslatorPluginInstalled(context: Context): Boolean {
     val intent = Intent().setComponent(ComponentName(PLUGIN_PACKAGE, PLUGIN_SERVICE))
@@ -3811,10 +4093,9 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     var model by remember(activeProvider) { mutableStateOf(keyStore.getConfig(activeProvider).model) }
     var showApiKey by remember { mutableStateOf(false) }
     var savedHasAnyKey by remember {
-        mutableStateOf(
-            AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() }
-        )
+        mutableStateOf(AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() })
     }
+    var expandCredentials by remember { mutableStateOf(!savedHasAnyKey) }
 
     var translateFallback by remember { mutableStateOf(prefs.getBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, false)) }
     var whisperVoiceEnabled by remember { mutableStateOf(prefs.getBoolean(AiSessionManager.PREF_WHISPER_VOICE, true)) }
@@ -3822,8 +4103,7 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     var snippetsAutoExpand by remember { mutableStateOf(prefs.getBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, true)) }
     var snippetsList by remember { mutableStateOf(snippetManager.getAllSnippets()) }
 
-    var expandScanDetails by remember { mutableStateOf(false) }
-    var expandSnippetsDrawer by remember { mutableStateOf(false) }
+    var activeStudioTab by remember { mutableStateOf(HubStudioTab.NONE) }
     var newSnippetShortcut by remember { mutableStateOf("") }
     var newSnippetExpansion by remember { mutableStateOf("") }
     var newSnippetLabel by remember { mutableStateOf("") }
@@ -3837,66 +4117,179 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
     val step2Ready = (hasOverlayPermission && floatingScanEnabled) || accessibilityScanReady
     val step3Ready = savedHasAnyKey || pluginInstalled
     val readinessCount = listOf(step1Ready, step2Ready, step3Ready).count { it }
+    val scanActive = floatingScanEnabled && hasOverlayPermission
 
-    SearchSettingsScreen(onClickBack = onClickBack, title = stringResource(R.string.settings_screen_ai), settings = emptyList()) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // 1. 3-Step System Readiness / Onboarding Card
-            ElevatedCard(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
-                ),
-                modifier = Modifier.fillMaxWidth()
+    val hubSwitchColors = SwitchDefaults.colors(
+        checkedThumbColor = Color(0xFF0A2411),
+        checkedTrackColor = HubPalette.MintBadge,
+        uncheckedThumbColor = HubPalette.TextMuted,
+        uncheckedTrackColor = HubPalette.IconWell,
+        uncheckedBorderColor = HubPalette.Border
+    )
+    val hubChipColors = FilterChipDefaults.filterChipColors(
+        containerColor = HubPalette.IconWell,
+        labelColor = HubPalette.TextMuted,
+        selectedContainerColor = HubPalette.IndigoEnd,
+        selectedLabelColor = Color.White
+    )
+    val hubFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = HubPalette.TextPrimary,
+        unfocusedTextColor = HubPalette.TextPrimary,
+        focusedBorderColor = HubPalette.IndigoStart,
+        unfocusedBorderColor = HubPalette.Border,
+        focusedLabelColor = Color(0xFFA7ADFF),
+        unfocusedLabelColor = HubPalette.TextMuted,
+        cursorColor = HubPalette.IndigoStart
+    )
+
+    fun toggleFloatingScan() {
+        val next = !scanActive
+        if (next && !ScreenScanStore.canDrawOverlays(context)) {
+            pendingOverlayEnable = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                runCatching {
+                    context.startActivity(
+                        Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:${context.packageName}")
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }
+        } else {
+            floatingScanEnabled = next
+            ScreenScanStore.setFloatingEnabled(context, next)
+            ScreenScanFloatingService.syncServiceState(context)
+        }
+    }
+
+    fun testAiConnection() {
+        keyStore.saveConfig(activeProvider, apiKey, baseUrl, model)
+        savedHasAnyKey = AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() }
+        val cfg = AiProviderConfig(
+            provider = activeProvider,
+            apiKey = apiKey.trim(),
+            baseUrl = baseUrl.trim().ifBlank { activeProvider.defaultBaseUrl },
+            model = model.trim().ifBlank { activeProvider.defaultModel }
+        )
+        isTesting = true
+        statusIsError = false
+        statusMessage = context.getString(R.string.ai_testing_status, cfg.model)
+        scope.launch {
+            val res = AiTextClient().generate(cfg, "Connectivity test. Reply with OK.", "ping")
+            isTesting = false
+            when (res) {
+                is AiCallResult.Success -> {
+                    statusIsError = false
+                    statusMessage = "${res.providerLabel}: ${res.text}"
+                }
+                is AiCallResult.Error -> {
+                    statusIsError = true
+                    statusMessage = res.message
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        containerColor = HubPalette.Canvas,
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+        topBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(HubPalette.HeaderTop, HubPalette.HeaderBottom)))
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onClickBack) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.spoken_description_action_previous),
+                            tint = Color.White
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.ai_hub_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = HubPalette.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (readinessCount == 3) HubPalette.EmeraldChipBg else HubPalette.IconWell,
+                        border = BorderStroke(
+                            1.dp,
+                            if (readinessCount == 3) HubPalette.EmeraldChipBorder else HubPalette.Border
+                        ),
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable { expandCredentials = !expandCredentials }
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_ai_assist),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
+                                tint = if (readinessCount == 3) HubPalette.MintBadge else Color(0xFFA7ADFF),
+                                modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = stringResource(R.string.ai_hub_readiness_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = if (readinessCount == 3) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surfaceVariant
-                        ) {
-                            Text(
-                                text = "$readinessCount / 3",
+                                text = "$readinessCount/3",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (readinessCount == 3) MaterialTheme.colorScheme.onPrimary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                color = if (readinessCount == 3) HubPalette.MintBadge else HubPalette.TextPrimary
                             )
                         }
                     }
-
-                    ReadinessStepRow(
-                        title = stringResource(R.string.ai_hub_step_keyboard),
+                }
+                HorizontalDivider(color = HubPalette.Border.copy(alpha = 0.7f), thickness = 1.dp)
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(innerPadding)
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // 1. 3-Step Segmented Readiness Pill Bar (matches MHRBoard Hub mockup)
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = HubPalette.StepperShell,
+                border = BorderStroke(1.dp, HubPalette.Border),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max)
+                        .padding(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    HubStepPill(
+                        title = stringResource(R.string.ai_hub_step_1_short),
                         subtitle = when {
-                            step1Ready -> stringResource(R.string.ai_hub_step_keyboard_ok)
-                            !imeEnabled -> stringResource(R.string.ai_hub_step_keyboard_enable)
-                            else -> stringResource(R.string.ai_hub_step_keyboard_select)
+                            step1Ready -> stringResource(R.string.ai_hub_status_active)
+                            !imeEnabled -> stringResource(R.string.ai_hub_status_enable)
+                            else -> stringResource(R.string.ai_hub_status_select)
                         },
                         done = step1Ready,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         onClick = {
                             if (!imeEnabled) {
                                 runCatching {
@@ -3918,566 +4311,587 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                         }
                     )
 
-                    ReadinessStepRow(
-                        title = stringResource(R.string.ai_hub_step_scan),
-                        subtitle = if (step2Ready) stringResource(R.string.ai_hub_step_scan_ok)
-                        else stringResource(R.string.ai_hub_step_scan_tap),
+                    HubStepPill(
+                        title = stringResource(R.string.ai_hub_step_2_short),
+                        subtitle = if (step2Ready) stringResource(R.string.ai_hub_status_bubble)
+                        else stringResource(R.string.ai_hub_status_grant),
                         done = step2Ready,
-                        onClick = {
-                            if (!ScreenScanStore.canDrawOverlays(context)) {
-                                pendingOverlayEnable = true
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(
-                                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                Uri.parse("package:${context.packageName}")
-                                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    }
-                                }
-                            } else {
-                                val next = !floatingScanEnabled
-                                floatingScanEnabled = next
-                                ScreenScanStore.setFloatingEnabled(context, next)
-                                ScreenScanFloatingService.syncServiceState(context)
-                            }
-                        }
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        onClick = { toggleFloatingScan() }
                     )
 
-                    ReadinessStepRow(
-                        title = stringResource(R.string.ai_hub_step_engine),
-                        subtitle = if (step3Ready) {
-                            val badge = buildList {
-                                if (savedHasAnyKey) add(activeProvider.name)
-                                if (pluginInstalled) add("Offline")
-                            }.joinToString(" + ")
-                            stringResource(R.string.ai_hub_step_engine_ok, badge)
-                        } else {
-                            stringResource(R.string.ai_hub_step_engine_tap)
-                        },
+                    HubStepPill(
+                        title = stringResource(R.string.ai_hub_step_3_short),
+                        subtitle = if (step3Ready) stringResource(R.string.ai_hub_status_ready)
+                        else stringResource(R.string.ai_hub_status_setup),
                         done = step3Ready,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         onClick = {
-                            if (pluginInstalled) {
+                            if (!savedHasAnyKey) {
+                                expandCredentials = true
+                            } else if (pluginInstalled) {
                                 context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
                                     runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 }
+                            } else {
+                                expandCredentials = !expandCredentials
                             }
                         }
                     )
                 }
             }
 
-            // 2. Full-Width Stacked Studio Cards
-            Text(
-                text = stringResource(R.string.ai_hub_bento_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
+            // 2. 2x2 Studio Bento Grid - Row 1 (Screen Scan + Whisper Voice)
+            val triggerMeta = stringResource(
+                if (dockerTriggerMode == DockerTriggerMode.SECOND_LONG_PRESS) R.string.ai_scan_trigger_second_lp
+                else R.string.ai_scan_trigger_single_tap
             )
-
-            // Studio Card 1: Screen Scan
-            ElevatedCard(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ai_scan),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.ai_scan),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = stringResource(R.string.ai_scan_floating_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = floatingScanEnabled && hasOverlayPermission,
-                            onCheckedChange = { enable ->
-                                if (enable && !ScreenScanStore.canDrawOverlays(context)) {
-                                    pendingOverlayEnable = true
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                        runCatching {
-                                            context.startActivity(
-                                                Intent(
-                                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                    Uri.parse("package:${context.packageName}")
-                                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    floatingScanEnabled = enable
-                                    ScreenScanStore.setFloatingEnabled(context, enable)
-                                    ScreenScanFloatingService.syncServiceState(context)
-                                }
-                            }
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = {
-                                ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(stringResource(R.string.ai_scan_test_btn))
-                        }
-                        OutlinedButton(onClick = { expandScanDetails = !expandScanDetails }) {
-                            Text(if (expandScanDetails) "▲" else "▼")
-                        }
-                    }
-                    HorizontalDivider()
-                    Text(
-                        text = stringResource(R.string.ai_scan_trigger_mode_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FilterChip(
-                            selected = dockerTriggerMode == DockerTriggerMode.SECOND_LONG_PRESS,
-                            onClick = {
-                                dockerTriggerMode = DockerTriggerMode.SECOND_LONG_PRESS
-                                ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SECOND_LONG_PRESS)
-                                ScreenScanFloatingService.refreshBubbleAppearance()
-                            },
-                            label = { Text(stringResource(R.string.ai_scan_trigger_second_lp)) }
-                        )
-                        FilterChip(
-                            selected = dockerTriggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED,
-                            onClick = {
-                                dockerTriggerMode = DockerTriggerMode.SINGLE_TAP_WHEN_ARMED
-                                ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SINGLE_TAP_WHEN_ARMED)
-                                ScreenScanFloatingService.refreshBubbleAppearance()
-                            },
-                            label = { Text(stringResource(R.string.ai_scan_trigger_single_tap)) }
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.ai_scan_object_mode_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FilterChip(
-                            selected = objectDetectionMode == ObjectDetectionMode.MLKIT_OFFLINE,
-                            onClick = {
-                                objectDetectionMode = ObjectDetectionMode.MLKIT_OFFLINE
-                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MLKIT_OFFLINE)
-                            },
-                            label = { Text(stringResource(R.string.ai_scan_object_mlkit)) }
-                        )
-                        FilterChip(
-                            selected = objectDetectionMode == ObjectDetectionMode.GEMINI_AI,
-                            onClick = {
-                                objectDetectionMode = ObjectDetectionMode.GEMINI_AI
-                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.GEMINI_AI)
-                            },
-                            label = { Text(stringResource(R.string.ai_scan_object_gemini)) }
-                        )
-                        FilterChip(
-                            selected = objectDetectionMode == ObjectDetectionMode.MANUAL,
-                            onClick = {
-                                objectDetectionMode = ObjectDetectionMode.MANUAL
-                                ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MANUAL)
-                            },
-                            label = { Text(stringResource(R.string.ai_scan_object_manual)) }
-                        )
-                    }
-                }
+            val detectMeta = when (objectDetectionMode) {
+                ObjectDetectionMode.MLKIT_OFFLINE -> "ML Kit"
+                ObjectDetectionMode.GEMINI_AI -> "Gemini"
+                ObjectDetectionMode.MANUAL -> stringResource(R.string.ai_scan_object_manual)
+            }
+            val voiceMeta = when (voiceLanguage) {
+                "fa" -> "فارسی"
+                "en" -> "English"
+                "ar" -> "العربية"
+                else -> "Auto"
             }
 
-            if (expandScanDetails) {
-                ElevatedCard(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                HubBentoCard(
+                    iconRes = R.drawable.ic_ai_scan,
+                    title = stringResource(R.string.ai_scan),
+                    description = stringResource(R.string.ai_hub_scan_desc),
+                    badgeText = stringResource(if (scanActive) R.string.ai_hub_status_on else R.string.ai_hub_status_off),
+                    badgePositive = scanActive,
+                    footerMeta = "$triggerMeta · $detectMeta",
+                    selected = activeStudioTab == HubStudioTab.SCAN,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onBadgeClick = { toggleFloatingScan() },
+                    onCardClick = {
+                        activeStudioTab = if (activeStudioTab == HubStudioTab.SCAN) HubStudioTab.NONE else HubStudioTab.SCAN
+                    }
+                )
+
+                HubBentoCard(
+                    iconRes = R.drawable.ic_ai_mic,
+                    title = stringResource(R.string.pref_whisper_voice_title),
+                    description = stringResource(R.string.ai_hub_voice_desc),
+                    badgeText = stringResource(if (whisperVoiceEnabled) R.string.ai_hub_status_on else R.string.ai_hub_status_off),
+                    badgePositive = whisperVoiceEnabled,
+                    footerMeta = "${stringResource(R.string.pref_voice_lang_title)}: $voiceMeta",
+                    selected = activeStudioTab == HubStudioTab.VOICE,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onBadgeClick = {
+                        whisperVoiceEnabled = !whisperVoiceEnabled
+                        prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, whisperVoiceEnabled) }
+                    },
+                    onCardClick = {
+                        activeStudioTab = if (activeStudioTab == HubStudioTab.VOICE) HubStudioTab.NONE else HubStudioTab.VOICE
+                    }
+                )
+            }
+
+            AnimatedVisibility(visible = activeStudioTab == HubStudioTab.SCAN || activeStudioTab == HubStudioTab.VOICE) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = HubPalette.DrawerBg,
+                    border = BorderStroke(1.dp, HubPalette.IndigoStart.copy(alpha = 0.55f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                val assistIntent = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                val launched = runCatching { context.startActivity(assistIntent) }.isSuccess
-                                if (!launched) {
-                                    runCatching {
-                                        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.ai_scan_set_assistant_btn))
-                        }
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            OutlinedButton(
-                                onClick = {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth()
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (activeStudioTab == HubStudioTab.SCAN) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    stringResource(
-                                        if (accessibilityScanReady) R.string.ai_scan_accessibility_active_btn
-                                        else R.string.ai_scan_accessibility_enable_btn
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.ai_scan_floating_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = HubPalette.TextPrimary
                                     )
+                                    Text(
+                                        text = stringResource(R.string.ai_scan_floating_summary),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = HubPalette.TextMuted
+                                    )
+                                }
+                                Switch(
+                                    checked = scanActive,
+                                    onCheckedChange = { toggleFloatingScan() },
+                                    colors = hubSwitchColors
                                 )
                             }
-                        }
-                        Text(
-                            stringResource(R.string.ai_scan_tips_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
 
-            // Studio Card 2: Whisper Voice Dictation
-            ElevatedCard(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ai_mic),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.pref_whisper_voice_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = stringResource(R.string.pref_whisper_voice_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = whisperVoiceEnabled,
-                            onCheckedChange = {
-                                whisperVoiceEnabled = it
-                                prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, it) }
-                            }
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf("auto" to "Auto", "fa" to "فارسی", "en" to "English", "ar" to "العربية").forEach { (code, name) ->
-                            FilterChip(
-                                selected = voiceLanguage == code,
+                            Button(
                                 onClick = {
-                                    voiceLanguage = code
-                                    prefs.edit { putString(AiSessionManager.PREF_VOICE_LANGUAGE, code) }
+                                    ScreenScanCaptureCoordinator.launchDelayed(context, delayMs = 220L, fromKeyboard = false)
                                 },
-                                label = { Text(name) }
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = HubPalette.IndigoEnd,
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.ai_scan_test_btn), fontWeight = FontWeight.SemiBold)
+                            }
+
+                            HorizontalDivider(color = HubPalette.Border)
+
+                            Text(
+                                text = stringResource(R.string.ai_scan_trigger_mode_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = HubPalette.TextPrimary
                             )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = dockerTriggerMode == DockerTriggerMode.SECOND_LONG_PRESS,
+                                    onClick = {
+                                        dockerTriggerMode = DockerTriggerMode.SECOND_LONG_PRESS
+                                        ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SECOND_LONG_PRESS)
+                                        ScreenScanFloatingService.refreshBubbleAppearance()
+                                    },
+                                    colors = hubChipColors,
+                                    border = BorderStroke(1.dp, if (dockerTriggerMode == DockerTriggerMode.SECOND_LONG_PRESS) HubPalette.IndigoStart else HubPalette.Border),
+                                    label = { Text(stringResource(R.string.ai_scan_trigger_second_lp)) }
+                                )
+                                FilterChip(
+                                    selected = dockerTriggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED,
+                                    onClick = {
+                                        dockerTriggerMode = DockerTriggerMode.SINGLE_TAP_WHEN_ARMED
+                                        ScreenScanStore.setDockerTriggerMode(context, DockerTriggerMode.SINGLE_TAP_WHEN_ARMED)
+                                        ScreenScanFloatingService.refreshBubbleAppearance()
+                                    },
+                                    colors = hubChipColors,
+                                    border = BorderStroke(1.dp, if (dockerTriggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED) HubPalette.IndigoStart else HubPalette.Border),
+                                    label = { Text(stringResource(R.string.ai_scan_trigger_single_tap)) }
+                                )
+                            }
+
+                            Text(
+                                text = stringResource(R.string.ai_scan_object_mode_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = HubPalette.TextPrimary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = objectDetectionMode == ObjectDetectionMode.MLKIT_OFFLINE,
+                                    onClick = {
+                                        objectDetectionMode = ObjectDetectionMode.MLKIT_OFFLINE
+                                        ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MLKIT_OFFLINE)
+                                    },
+                                    colors = hubChipColors,
+                                    border = BorderStroke(1.dp, if (objectDetectionMode == ObjectDetectionMode.MLKIT_OFFLINE) HubPalette.IndigoStart else HubPalette.Border),
+                                    label = { Text(stringResource(R.string.ai_scan_object_mlkit)) }
+                                )
+                                FilterChip(
+                                    selected = objectDetectionMode == ObjectDetectionMode.GEMINI_AI,
+                                    onClick = {
+                                        objectDetectionMode = ObjectDetectionMode.GEMINI_AI
+                                        ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.GEMINI_AI)
+                                    },
+                                    colors = hubChipColors,
+                                    border = BorderStroke(1.dp, if (objectDetectionMode == ObjectDetectionMode.GEMINI_AI) HubPalette.IndigoStart else HubPalette.Border),
+                                    label = { Text(stringResource(R.string.ai_scan_object_gemini)) }
+                                )
+                                FilterChip(
+                                    selected = objectDetectionMode == ObjectDetectionMode.MANUAL,
+                                    onClick = {
+                                        objectDetectionMode = ObjectDetectionMode.MANUAL
+                                        ScreenScanStore.setObjectDetectionMode(context, ObjectDetectionMode.MANUAL)
+                                    },
+                                    colors = hubChipColors,
+                                    border = BorderStroke(1.dp, if (objectDetectionMode == ObjectDetectionMode.MANUAL) HubPalette.IndigoStart else HubPalette.Border),
+                                    label = { Text(stringResource(R.string.ai_scan_object_manual)) }
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    val assistIntent = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    val launched = runCatching { context.startActivity(assistIntent) }.isSuccess
+                                    if (!launched) {
+                                        runCatching {
+                                            context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                        }
+                                    }
+                                },
+                                border = BorderStroke(1.dp, HubPalette.Border),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = HubPalette.TextPrimary),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.ai_scan_set_assistant_btn))
+                            }
+
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                OutlinedButton(
+                                    onClick = {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            )
+                                        }
+                                    },
+                                    border = BorderStroke(1.dp, HubPalette.Border),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        contentColor = if (accessibilityScanReady) HubPalette.MintBadge else HubPalette.TextPrimary
+                                    ),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        stringResource(
+                                            if (accessibilityScanReady) R.string.ai_scan_accessibility_active_btn
+                                            else R.string.ai_scan_accessibility_enable_btn
+                                        )
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = stringResource(R.string.ai_scan_tips_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = HubPalette.TextMuted
+                            )
+                        } else if (activeStudioTab == HubStudioTab.VOICE) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.pref_whisper_voice_title),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = HubPalette.TextPrimary
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.pref_whisper_voice_summary),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = HubPalette.TextMuted
+                                    )
+                                }
+                                Switch(
+                                    checked = whisperVoiceEnabled,
+                                    onCheckedChange = {
+                                        whisperVoiceEnabled = it
+                                        prefs.edit { putBoolean(AiSessionManager.PREF_WHISPER_VOICE, it) }
+                                    },
+                                    colors = hubSwitchColors
+                                )
+                            }
+
+                            Text(
+                                text = stringResource(R.string.pref_voice_lang_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = HubPalette.TextPrimary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf("auto" to "Auto", "fa" to "فارسی", "en" to "English", "ar" to "العربية").forEach { (code, name) ->
+                                    val selected = voiceLanguage == code
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            voiceLanguage = code
+                                            prefs.edit { putString(AiSessionManager.PREF_VOICE_LANGUAGE, code) }
+                                        },
+                                        colors = hubChipColors,
+                                        border = BorderStroke(1.dp, if (selected) HubPalette.IndigoStart else HubPalette.Border),
+                                        label = { Text(name) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            // Studio Card 3: Offline Translator Plugin
-            ElevatedCard(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth()
+            // 3. 2x2 Studio Bento Grid - Row 2 (Offline Translator + Smart Snippets)
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                HubBentoCard(
+                    iconRes = R.drawable.ic_ai_translate,
+                    title = stringResource(R.string.ai_offline_plugin_title),
+                    description = stringResource(R.string.ai_hub_translator_desc),
+                    badgeText = if (pluginInstalled) "${stringResource(R.string.ai_hub_status_ready)} ✓"
+                    else stringResource(R.string.ai_hub_status_setup),
+                    badgePositive = pluginInstalled,
+                    footerMeta = if (translateFallback) "AI Fallback ✓" else "Offline-First",
+                    selected = activeStudioTab == HubStudioTab.TRANSLATOR,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onBadgeClick = {
+                        if (pluginInstalled) {
+                            context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
+                                runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                            }
+                        } else {
+                            activeStudioTab = HubStudioTab.TRANSLATOR
+                        }
+                    },
+                    onCardClick = {
+                        activeStudioTab = if (activeStudioTab == HubStudioTab.TRANSLATOR) HubStudioTab.NONE else HubStudioTab.TRANSLATOR
+                    }
+                )
+
+                HubBentoCard(
+                    iconRes = R.drawable.ic_snippets,
+                    title = stringResource(R.string.pref_snippets_title),
+                    description = stringResource(R.string.ai_hub_snippets_desc),
+                    badgeText = stringResource(R.string.ai_hub_snippets_active, snippetsList.size),
+                    badgePositive = true,
+                    badgeAsPlainText = true,
+                    footerMeta = stringResource(
+                        if (snippetsAutoExpand) R.string.ai_hub_status_on else R.string.ai_hub_status_off
+                    ) + " · " + stringResource(R.string.pref_snippets_auto_expand),
+                    selected = activeStudioTab == HubStudioTab.SNIPPETS,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    onBadgeClick = {
+                        activeStudioTab = if (activeStudioTab == HubStudioTab.SNIPPETS) HubStudioTab.NONE else HubStudioTab.SNIPPETS
+                    },
+                    onCardClick = {
+                        activeStudioTab = if (activeStudioTab == HubStudioTab.SNIPPETS) HubStudioTab.NONE else HubStudioTab.SNIPPETS
+                    }
+                )
+            }
+
+            AnimatedVisibility(visible = activeStudioTab == HubStudioTab.TRANSLATOR || activeStudioTab == HubStudioTab.SNIPPETS) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = HubPalette.DrawerBg,
+                    border = BorderStroke(1.dp, HubPalette.IndigoStart.copy(alpha = 0.55f)),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_ai_translate),
-                            contentDescription = null,
-                            tint = if (pluginInstalled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.ai_offline_plugin_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
+                        if (activeStudioTab == HubStudioTab.TRANSLATOR) {
                             Text(
                                 text = stringResource(
                                     if (pluginInstalled) R.string.ai_offline_plugin_active
                                     else R.string.ai_offline_plugin_missing
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (pluginInstalled) HubPalette.MintBadge else HubPalette.TextMuted
                             )
-                        }
-                    }
-                    HorizontalDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.ai_translate_fallback_title),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = stringResource(R.string.ai_translate_fallback_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = translateFallback,
-                            onCheckedChange = {
-                                translateFallback = it
-                                prefs.edit { putBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, it) }
-                            }
-                        )
-                    }
-                    if (pluginInstalled) {
-                        OutlinedButton(
-                            onClick = {
-                                context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
-                                    runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("${stringResource(R.string.ai_hub_open_translator)} ↗")
-                        }
-                    }
-                }
-            }
-
-            // Studio Card 4: Quick Snippets
-            ElevatedCard(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_snippets),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.pref_snippets_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "${stringResource(R.string.ai_hub_snippets_count, snippetsList.size)} · ${stringResource(R.string.pref_snippets_auto_expand)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = snippetsAutoExpand,
-                            onCheckedChange = {
-                                snippetsAutoExpand = it
-                                prefs.edit { putBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, it) }
-                            }
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { expandSnippetsDrawer = !expandSnippetsDrawer },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("${stringResource(R.string.snippets)} (${snippetsList.size}) ${if (expandSnippetsDrawer) "▲" else "▼"}")
-                    }
-                }
-            }
-
-            // Expandable Snippets Manager Drawer
-            if (expandSnippetsDrawer) {
-                ElevatedCard(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            stringResource(R.string.snippet_placeholders_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-
-                        snippetsList.forEach { s ->
+                            HorizontalDivider(color = HubPalette.Border)
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = stringResource(R.string.ai_translate_fallback_title),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = HubPalette.TextPrimary
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.ai_translate_fallback_summary),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = HubPalette.TextMuted
+                                    )
+                                }
+                                Switch(
+                                    checked = translateFallback,
+                                    onCheckedChange = {
+                                        translateFallback = it
+                                        prefs.edit { putBoolean(AiSessionManager.PREF_AI_TRANSLATE_FALLBACK, it) }
+                                    },
+                                    colors = hubSwitchColors
+                                )
+                            }
+                            if (pluginInstalled) {
+                                OutlinedButton(
+                                    onClick = {
+                                        context.packageManager.getLaunchIntentForPackage(PLUGIN_PACKAGE)?.let { launch ->
+                                            runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                        }
+                                    },
+                                    border = BorderStroke(1.dp, HubPalette.Border),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = HubPalette.TextPrimary),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("${stringResource(R.string.ai_hub_open_translator)} ↗")
+                                }
+                            }
+                        } else if (activeStudioTab == HubStudioTab.SNIPPETS) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "${s.label} (${s.shortcut})",
+                                        text = stringResource(R.string.pref_snippets_auto_expand),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = HubPalette.TextPrimary
                                     )
                                     Text(
-                                        s.expansion,
+                                        text = stringResource(R.string.snippet_placeholders_hint),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        color = Color(0xFFA7ADFF)
                                     )
                                 }
-                                TextButton(onClick = {
-                                    snippetManager.deleteSnippet(s.id)
-                                    snippetsList = snippetManager.getAllSnippets()
-                                }) {
-                                    Text(stringResource(R.string.snippet_delete), color = MaterialTheme.colorScheme.error)
-                                }
+                                Switch(
+                                    checked = snippetsAutoExpand,
+                                    onCheckedChange = {
+                                        snippetsAutoExpand = it
+                                        prefs.edit { putBoolean(SnippetManager.PREF_AUTO_EXPAND_SNIPPETS, it) }
+                                    },
+                                    colors = hubSwitchColors
+                                )
                             }
-                        }
-
-                        if (showAddSnippet) {
-                            HorizontalDivider()
-                            OutlinedTextField(
-                                value = newSnippetShortcut,
-                                onValueChange = { newSnippetShortcut = it },
-                                label = { Text(stringResource(R.string.snippet_shortcut_hint)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            OutlinedTextField(
-                                value = newSnippetExpansion,
-                                onValueChange = { newSnippetExpansion = it },
-                                label = { Text(stringResource(R.string.snippet_expansion_hint)) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            OutlinedTextField(
-                                value = newSnippetLabel,
-                                onValueChange = { newSnippetLabel = it },
-                                label = { Text(stringResource(R.string.snippet_label_hint)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = {
-                                    if (newSnippetShortcut.isNotBlank() && newSnippetExpansion.isNotBlank()) {
-                                        snippetManager.addSnippet(newSnippetShortcut, newSnippetExpansion, newSnippetLabel)
-                                        snippetsList = snippetManager.getAllSnippets()
-                                        newSnippetShortcut = ""
-                                        newSnippetExpansion = ""
-                                        newSnippetLabel = ""
-                                        showAddSnippet = false
+                            HorizontalDivider(color = HubPalette.Border)
+                            snippetsList.forEach { s ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            "${s.label} (${s.shortcut})",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            color = HubPalette.TextPrimary
+                                        )
+                                        Text(
+                                            s.expansion,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = HubPalette.TextMuted,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
-                                }) {
-                                    Text(stringResource(R.string.ai_add))
-                                }
-                                TextButton(onClick = { showAddSnippet = false }) {
-                                    Text(stringResource(android.R.string.cancel))
+                                    TextButton(onClick = {
+                                        snippetManager.deleteSnippet(s.id)
+                                        snippetsList = snippetManager.getAllSnippets()
+                                    }) {
+                                        Text(stringResource(R.string.snippet_delete), color = HubPalette.ErrorText)
+                                    }
                                 }
                             }
-                        } else {
-                            OutlinedButton(onClick = { showAddSnippet = true }) {
-                                Text(stringResource(R.string.snippet_add))
+                            if (showAddSnippet) {
+                                HorizontalDivider(color = HubPalette.Border)
+                                OutlinedTextField(
+                                    value = newSnippetShortcut,
+                                    onValueChange = { newSnippetShortcut = it },
+                                    label = { Text(stringResource(R.string.snippet_shortcut_hint)) },
+                                    singleLine = true,
+                                    colors = hubFieldColors,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = newSnippetExpansion,
+                                    onValueChange = { newSnippetExpansion = it },
+                                    label = { Text(stringResource(R.string.snippet_expansion_hint)) },
+                                    colors = hubFieldColors,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                OutlinedTextField(
+                                    value = newSnippetLabel,
+                                    onValueChange = { newSnippetLabel = it },
+                                    label = { Text(stringResource(R.string.snippet_label_hint)) },
+                                    singleLine = true,
+                                    colors = hubFieldColors,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = {
+                                            if (newSnippetShortcut.isNotBlank() && newSnippetExpansion.isNotBlank()) {
+                                                snippetManager.addSnippet(newSnippetShortcut, newSnippetExpansion, newSnippetLabel)
+                                                snippetsList = snippetManager.getAllSnippets()
+                                                newSnippetShortcut = ""; newSnippetExpansion = ""; newSnippetLabel = ""
+                                                showAddSnippet = false
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = HubPalette.IndigoEnd, contentColor = Color.White)
+                                    ) {
+                                        Text(stringResource(R.string.ai_add))
+                                    }
+                                    TextButton(onClick = { showAddSnippet = false }) {
+                                        Text(stringResource(android.R.string.cancel), color = HubPalette.TextMuted)
+                                    }
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { showAddSnippet = true },
+                                    border = BorderStroke(1.dp, HubPalette.Border),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = HubPalette.TextPrimary)
+                                ) {
+                                    Text(stringResource(R.string.snippet_add))
+                                }
                             }
                         }
                     }
                 }
             }
 
-            // 3. Compact AI Engine (BYOK) Card
-            ElevatedCard(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            // 4. Bottom Full-Width AI Engine Card (matches MHRBoard Hub mockup)
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = HubPalette.CardBg,
+                border = BorderStroke(1.dp, HubPalette.Border),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_ai_assist),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.ai_hub_engine_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = HubPalette.TextPrimary
                             )
-                            Column {
-                                Text(stringResource(R.string.ai_byok_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    stringResource(R.string.ai_byok_summary),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            Text(
+                                text = stringResource(R.string.ai_hub_engine_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = HubPalette.TextMuted
+                            )
                         }
                         Surface(
                             shape = RoundedCornerShape(999.dp),
-                            color = if (apiKey.isNotBlank()) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant
+                            color = if (apiKey.isNotBlank()) HubPalette.EmeraldChipBg else HubPalette.IconWell,
+                            border = BorderStroke(
+                                1.dp,
+                                if (apiKey.isNotBlank()) HubPalette.EmeraldChipBorder else HubPalette.Border
+                            )
                         ) {
                             Text(
                                 text = stringResource(
@@ -4486,135 +4900,227 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (apiKey.isNotBlank()) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = if (apiKey.isNotBlank()) HubPalette.MintBadge else HubPalette.TextMuted,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                             )
                         }
                     }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        AiProviderType.entries.forEach { provider ->
-                            FilterChip(
-                                selected = activeProvider == provider,
-                                onClick = {
-                                    activeProvider = provider
-                                    val cfg = keyStore.getConfig(provider)
-                                    apiKey = cfg.apiKey; baseUrl = cfg.baseUrl; model = cfg.model
-                                    statusMessage = null; statusIsError = false
-                                },
-                                label = {
-                                    Text(when (provider) {
-                                        AiProviderType.GEMINI -> "Gemini"
-                                        AiProviderType.GROQ -> "Groq"
-                                        AiProviderType.CUSTOM_OPENAI -> stringResource(R.string.ai_provider_custom)
-                                    })
-                                }
-                            )
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = apiKey,
-                        onValueChange = { apiKey = it },
-                        label = { Text(stringResource(R.string.ai_api_key_label)) },
-                        visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            TextButton(onClick = { showApiKey = !showApiKey }) {
-                                Text(stringResource(if (showApiKey) R.string.ai_hide else R.string.ai_show))
-                            }
-                        },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    OutlinedTextField(
-                        value = model,
-                        onValueChange = { model = it },
-                        label = { Text(stringResource(R.string.ai_model_label)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    OutlinedTextField(
-                        value = baseUrl,
-                        onValueChange = { baseUrl = it },
-                        label = { Text(stringResource(R.string.ai_base_url_label)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Button(onClick = {
-                            keyStore.saveConfig(activeProvider, apiKey, baseUrl, model)
-                            savedHasAnyKey = AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() }
-                            statusIsError = false
-                            statusMessage = context.getString(R.string.ai_saved_status, activeProvider.name)
-                        }) { Text(stringResource(R.string.ai_save)) }
-
-                        OutlinedButton(
-                            enabled = !isTesting,
-                            onClick = {
-                                keyStore.saveConfig(activeProvider, apiKey, baseUrl, model)
-                                savedHasAnyKey = AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() }
-                                val cfg = AiProviderConfig(
-                                    provider = activeProvider,
-                                    apiKey = apiKey.trim(),
-                                    baseUrl = baseUrl.trim().ifBlank { activeProvider.defaultBaseUrl },
-                                    model = model.trim().ifBlank { activeProvider.defaultModel }
-                                )
-                                isTesting = true
-                                statusIsError = false
-                                statusMessage = context.getString(R.string.ai_testing_status, cfg.model)
-                                scope.launch {
-                                    val res = AiTextClient().generate(cfg, "Connectivity test. Reply with OK.", "ping")
-                                    isTesting = false
-                                    when (res) {
-                                        is AiCallResult.Success -> {
-                                            statusIsError = false
-                                            statusMessage = "${res.providerLabel}: ${res.text}"
-                                        }
-                                        is AiCallResult.Error -> {
-                                            statusIsError = true
-                                            statusMessage = res.message
-                                        }
+                        Row(
+                            modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AiProviderType.entries.forEach { provider ->
+                                val selected = activeProvider == provider
+                                val pLabel = when (provider) {
+                                    AiProviderType.GEMINI -> "Gemini"
+                                    AiProviderType.GROQ -> "Groq"
+                                    AiProviderType.CUSTOM_OPENAI -> "Local"
+                                }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = if (selected) HubPalette.EmeraldChipBg else HubPalette.SlateChipBg,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (selected) HubPalette.EmeraldChipBorder else HubPalette.Border
+                                        ),
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .clickable {
+                                                activeProvider = provider
+                                                val cfg = keyStore.getConfig(provider)
+                                                apiKey = cfg.apiKey; baseUrl = cfg.baseUrl; model = cfg.model
+                                                statusMessage = null; statusIsError = false
+                                                if (cfg.apiKey.isBlank()) expandCredentials = true
+                                            }
+                                    ) {
+                                        Text(
+                                            text = pLabel,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (selected) HubPalette.MintBadge else HubPalette.TextPrimary,
+                                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 8.dp)
+                                        )
+                                    }
+                                    if (selected) {
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(
+                                            text = stringResource(R.string.ai_hub_selected),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = HubPalette.MintBadge
+                                        )
                                     }
                                 }
                             }
-                        ) {
-                            if (isTesting) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                Spacer(Modifier.width(6.dp))
-                            }
-                            Text(stringResource(R.string.ai_test))
                         }
 
-                        TextButton(onClick = {
-                            keyStore.saveConfig(activeProvider, "", activeProvider.defaultBaseUrl, activeProvider.defaultModel)
-                            apiKey = ""; baseUrl = activeProvider.defaultBaseUrl; model = activeProvider.defaultModel
-                            savedHasAnyKey = AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() }
-                            statusIsError = false
-                            statusMessage = context.getString(R.string.ai_cleared_status, activeProvider.name)
-                        }) { Text(stringResource(R.string.ai_clear)) }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = HubPalette.EmeraldChipBg,
+                                border = BorderStroke(1.dp, HubPalette.EmeraldChipBorder),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .clickable(enabled = !isTesting) { testAiConnection() }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    if (isTesting) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(14.dp),
+                                            strokeWidth = 2.dp,
+                                            color = HubPalette.MintBadge
+                                        )
+                                    }
+                                    Text(
+                                        text = stringResource(R.string.ai_test),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = HubPalette.MintBadge
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.ai_hub_test_connection),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = HubPalette.TextMuted
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = HubPalette.IconWell.copy(alpha = 0.7f),
+                        border = BorderStroke(1.dp, HubPalette.Border),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { expandCredentials = !expandCredentials }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "${stringResource(R.string.ai_hub_edit_credentials)} · ${model.ifBlank { activeProvider.defaultModel }}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = HubPalette.TextMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = if (expandCredentials) "▲" else "▼",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = HubPalette.TextMuted
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = expandCredentials) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedTextField(
+                                value = apiKey,
+                                onValueChange = { apiKey = it },
+                                label = { Text(stringResource(R.string.ai_api_key_label)) },
+                                visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
+                                trailingIcon = {
+                                    TextButton(onClick = { showApiKey = !showApiKey }) {
+                                        Text(
+                                            text = stringResource(if (showApiKey) R.string.ai_hide else R.string.ai_show),
+                                            color = Color(0xFFA7ADFF)
+                                        )
+                                    }
+                                },
+                                singleLine = true,
+                                colors = hubFieldColors,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            OutlinedTextField(
+                                value = model,
+                                onValueChange = { model = it },
+                                label = { Text(stringResource(R.string.ai_model_label)) },
+                                singleLine = true,
+                                colors = hubFieldColors,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            OutlinedTextField(
+                                value = baseUrl,
+                                onValueChange = { baseUrl = it },
+                                label = { Text(stringResource(R.string.ai_base_url_label)) },
+                                singleLine = true,
+                                colors = hubFieldColors,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = {
+                                        keyStore.saveConfig(activeProvider, apiKey, baseUrl, model)
+                                        savedHasAnyKey = AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() }
+                                        statusIsError = false
+                                        statusMessage = context.getString(R.string.ai_saved_status, activeProvider.name)
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = HubPalette.IndigoEnd, contentColor = Color.White),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text(stringResource(R.string.ai_save))
+                                }
+
+                                OutlinedButton(
+                                    enabled = !isTesting,
+                                    onClick = { testAiConnection() },
+                                    border = BorderStroke(1.dp, HubPalette.Border),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = HubPalette.TextPrimary),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text(stringResource(R.string.ai_test))
+                                }
+
+                                TextButton(onClick = {
+                                    keyStore.saveConfig(activeProvider, "", activeProvider.defaultBaseUrl, activeProvider.defaultModel)
+                                    apiKey = ""; baseUrl = activeProvider.defaultBaseUrl; model = activeProvider.defaultModel
+                                    savedHasAnyKey = AiProviderType.entries.any { keyStore.getConfig(it).apiKey.isNotBlank() }
+                                    statusIsError = false
+                                    statusMessage = context.getString(R.string.ai_cleared_status, activeProvider.name)
+                                }) {
+                                    Text(stringResource(R.string.ai_clear), color = HubPalette.TextMuted)
+                                }
+                            }
+                        }
                     }
 
                     statusMessage?.let { msg ->
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (statusIsError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+                            color = if (statusIsError) HubPalette.ErrorBg else HubPalette.EmeraldChipBg,
+                            border = BorderStroke(
+                                1.dp,
+                                if (statusIsError) HubPalette.ErrorText.copy(alpha = 0.45f) else HubPalette.EmeraldChipBorder
+                            ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = msg,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (statusIsError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = if (statusIsError) HubPalette.ErrorText else HubPalette.MintBadge,
                                 modifier = Modifier.padding(12.dp)
                             )
                         }
@@ -4622,74 +5128,200 @@ fun AiSettingsScreen(onClickBack: () -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
 
 @Composable
-private fun ReadinessStepRow(
+private fun HubStepPill(
     title: String,
     subtitle: String,
     done: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = if (done) MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
-        else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            1.dp,
-            if (done) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-            else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+    val bgModifier = if (done) {
+        Modifier.background(Brush.horizontalGradient(listOf(HubPalette.IndigoStart, HubPalette.IndigoEnd)))
+    } else {
+        Modifier.background(HubPalette.PendingStep)
+    }
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .then(bgModifier)
             .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (done) Color.White else HubPalette.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (done) Color.White.copy(alpha = 0.88f) else HubPalette.TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Surface(
                 shape = CircleShape,
-                color = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.size(26.dp)
+                color = if (done) HubPalette.MintBadge else HubPalette.IconWell,
+                modifier = Modifier.size(18.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (done) {
                         Icon(
                             painter = painterResource(R.drawable.ic_setup_check),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(16.dp)
+                            tint = HubPalette.MintDarkText,
+                            modifier = Modifier.size(12.dp)
                         )
                     } else {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_left),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp).rotate(180f)
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(HubPalette.TextMuted)
                         )
                     }
                 }
             }
-            Column(modifier = Modifier.weight(1f)) {
+        }
+    }
+}
+
+@Composable
+private fun HubBentoCard(
+    iconRes: Int,
+    title: String,
+    description: String,
+    badgeText: String,
+    badgePositive: Boolean,
+    footerMeta: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    badgeAsPlainText: Boolean = false,
+    onBadgeClick: () -> Unit,
+    onCardClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = HubPalette.CardBg,
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) HubPalette.BorderActive else HubPalette.Border
+        ),
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .clickable(onClick = onCardClick)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = HubPalette.IconWell,
+                        border = BorderStroke(1.dp, HubPalette.Border),
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(iconRes),
+                                contentDescription = null,
+                                tint = if (selected) Color(0xFFA7ADFF) else HubPalette.TextPrimary,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                    }
+
+                    if (badgeAsPlainText) {
+                        Text(
+                            text = badgeText,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = HubPalette.MintBadge,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClick = onBadgeClick)
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (badgePositive) HubPalette.MintBadge else HubPalette.IconWell,
+                            border = if (badgePositive) null else BorderStroke(1.dp, HubPalette.Border),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable(onClick = onBadgeClick)
+                        ) {
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (badgePositive) HubPalette.MintDarkText else HubPalette.TextMuted,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = HubPalette.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = HubPalette.TextMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    text = footerMeta,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) Color(0xFFA7ADFF) else HubPalette.TextMuted.copy(alpha = 0.85f),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    text = if (selected) "▲" else "▾",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) Color(0xFFA7ADFF) else HubPalette.TextMuted
                 )
             }
         }
@@ -4809,17 +5441,45 @@ class LocalTranslateService : Service() {
     }
 }
 """)
+write("translator-plugin/src/main/res/drawable/ic_pack_download.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z" />
+</vector>
+""")
+write("translator-plugin/src/main/res/drawable/ic_pack_delete.xml", """<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z" />
+</vector>
+""")
+write("translator-plugin/src/main/res/values-fa/strings.xml", """<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app_name">مترجم آفلاین MHRBoard</string></resources>
+""")
 write("translator-plugin/src/main/java/org/heliboard/plugin/translator/MainActivity.kt", """package org.heliboard.plugin.translator
 
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -4830,241 +5490,373 @@ import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
-    private data class LangPack(val title: String, val subtitle: String, val code: String)
+    private data class LangPack(val titleEn: String, val titleFa: String, val sizeLabel: String, val code: String)
 
     private val packs = listOf(
-        LangPack("Persian · فارسی", "fa", TranslateLanguage.PERSIAN),
-        LangPack("English", "en", TranslateLanguage.ENGLISH),
-        LangPack("German · Deutsch", "de", TranslateLanguage.GERMAN),
-        LangPack("Arabic · العربية", "ar", TranslateLanguage.ARABIC)
+        LangPack("Persian · فارسی", "فارسی · Persian", "30 MB", TranslateLanguage.PERSIAN),
+        LangPack("English", "انگلیسی · English", "28 MB", TranslateLanguage.ENGLISH),
+        LangPack("German · Deutsch", "آلمانی · Deutsch", "31 MB", TranslateLanguage.GERMAN),
+        LangPack("Arabic · العربية", "عربی · العربية", "29 MB", TranslateLanguage.ARABIC)
     )
 
+    private val isFa by lazy { Locale.getDefault().language == "fa" }
     private val badgeViews = mutableMapOf<String, TextView>()
-    private val actionButtons = mutableMapOf<String, Button>()
+    private val actionButtons = mutableMapOf<String, ImageButton>()
+    private lateinit var heroTitleView: TextView
     private lateinit var bannerView: TextView
     private lateinit var testResultView: TextView
+    private lateinit var testInputView: EditText
+    private lateinit var directionPillView: TextView
+    private var faToEn = true
 
-    private val bgColor = 0xFF0E1018.toInt()
-    private val cardColor = 0xFF181C2B.toInt()
-    private val strokeColor = 0xFF2D334D.toInt()
-    private val accentColor = 0xFF7B61FF.toInt()
-    private val readyBg = 0xFF193C2B.toInt()
-    private val readyFg = 0xFF6FE3A1.toInt()
-    private val pendingBg = 0xFF252A3D.toInt()
-    private val pendingFg = 0xFFB0B7D1.toInt()
+    private val bgColor = 0xFF0D0F18.toInt()
+    private val cardColor = 0xFF171923.toInt()
+    private val innerCardColor = 0xFF1B1E2C.toInt()
+    private val strokeColor = 0xFF2B2F44.toInt()
+    private val accentColor = 0xFF6E75DF.toInt()
+    private val readyBg = 0xFF93F0A3.toInt()
+    private val readyFg = 0xFF0B2913.toInt()
+    private val pendingBg = 0xFF23273A.toInt()
+    private val pendingFg = 0xFFA8AFC9.toInt()
+    private val deleteBg = 0xFF2C1B22.toInt()
+    private val deleteStroke = 0xFF5D2A33.toInt()
+    private val deleteTint = 0xFFE86B6B.toInt()
 
     private fun dp(v: Float) = (resources.displayMetrics.density * v).toInt()
     private fun cardBg(fill: Int = cardColor, stroke: Int = strokeColor, radiusDp: Float = 18f) =
         GradientDrawable().apply {
             cornerRadius = resources.displayMetrics.density * radiusDp
             setColor(fill)
-            setStroke(dp(1f).coerceAtLeast(1), stroke)
+            if (stroke != Color.TRANSPARENT) {
+                setStroke(dp(1f).coerceAtLeast(1), stroke)
+            }
         }
+
+    private fun openMhrBoardHub() {
+        val candidates = listOf(
+            "helium314.keyboard.latin",
+            "helium314.keyboard.latin.debug",
+            "org.dslul.openboard.inputmethod.latin"
+        )
+        for (pkg in candidates) {
+            val launch = packageManager.getLaunchIntentForPackage(pkg)
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                if (runCatching { startActivity(launch) }.isSuccess) {
+                    finish()
+                    return
+                }
+            }
+        }
+        finish()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         supportActionBar?.hide()
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            window.statusBarColor = bgColor
+            window.statusBarColor = 0xFF2D337A.toInt()
             window.navigationBarColor = bgColor
         }
 
-        val root = LinearLayout(this).apply {
+        val outerRoot = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bgColor)
-            setPadding(dp(16f), dp(20f), dp(16f), dp(24f))
+            layoutDirection = if (isFa) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         }
 
-        // Hero Header Card
+        // Top Indigo Gradient Header Band matching Mockup 4
+        val headerBand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF474FB8.toInt(), 0xFF242857.toInt(), bgColor)
+            )
+            setPadding(dp(16f), dp(18f), dp(16f), dp(18f))
+        }
+
+        val backPill = TextView(this).apply {
+            text = if (isFa) "→ بازگشت به هاب MHRBoard" else "← Back to MHRBoard Hub"
+            textSize = 12.5f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = cardBg(0xCC171923.toInt(), strokeColor, 999f)
+            setPadding(dp(14f), dp(7f), dp(14f), dp(7f))
+            setOnClickListener { openMhrBoardHub() }
+        }
+        headerBand.addView(backPill, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(14f) })
+
+        headerBand.addView(TextView(this).apply {
+            text = if (isFa) "مترجم آفلاین MHRBoard" else "MHRBoard Offline Translator"
+            textSize = 23f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        })
+        outerRoot.addView(headerBand, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16f), dp(8f), dp(16f), dp(24f))
+        }
+
+        // Hero Readiness Card
         val heroCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = cardBg(0xFF1E1B3A.toInt(), 0xFF4C3F99.toInt(), 20f)
-            setPadding(dp(18f), dp(18f), dp(18f), dp(18f))
+            background = cardBg(cardColor, strokeColor, 20f)
+            setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
         }
-        heroCard.addView(TextView(this).apply {
-            text = "MHRBoard Offline Translator"
-            textSize = 20f
+        heroTitleView = TextView(this).apply {
+            text = if (isFa) "0 از 4 بسته آماده" else "0 / 4 Packs Ready"
+            textSize = 19f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
-        })
-        heroCard.addView(TextView(this).apply {
-            text = "Private on-device translation packs powered by ML Kit"
-            textSize = 13f
-            setTextColor(0xFFC4BFEF.toInt())
-            setPadding(0, dp(4f), 0, dp(14f))
-        })
+        }
+        heroCard.addView(heroTitleView)
+
         bannerView = TextView(this).apply {
-            text = "Checking installed language packs…"
+            text = if (isFa) "در حال بررسی بسته‌های آفلاین روی دستگاه…" else "Checking installed offline packs…"
             textSize = 12f
-            setTextColor(0xFFD6D8EC.toInt())
-            setPadding(0, 0, 0, dp(12f))
+            setTextColor(pendingFg)
+            setPadding(0, dp(3f), 0, dp(12f))
         }
         heroCard.addView(bannerView)
+
         heroCard.addView(Button(this).apply {
-            text = "Download Persian + English Pack (~60 MB)"
+            text = if (isFa) "دانلود فارسی + انگلیسی (~۶۰ مگابایت)" else "Download Persian + English (~60 MB)"
             isAllCaps = false
             setTextColor(Color.WHITE)
-            textSize = 13f
+            textSize = 13.5f
             setTypeface(typeface, Typeface.BOLD)
-            background = cardBg(accentColor, accentColor, 14f)
+            background = cardBg(accentColor, Color.TRANSPARENT, 999f)
+            minimumHeight = dp(44f)
             setOnClickListener {
                 downloadModels(listOf(TranslateLanguage.PERSIAN, TranslateLanguage.ENGLISH))
             }
         })
-        root.addView(heroCard, LinearLayout.LayoutParams(
+        body.addView(heroCard, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(16f) })
+        ).apply { bottomMargin = dp(12f) })
 
-        // Language Pack Cards
-        packs.forEach { pack ->
-            val card = LinearLayout(this).apply {
+        // 2x2 Bento Grid of Offline Language Pack Cards
+        packs.chunked(2).forEach { rowPacks ->
+            val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                background = cardBg()
-                setPadding(dp(16f), dp(14f), dp(14f), dp(14f))
+                weightSum = 2f
             }
-            val infoCol = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-            }
-            infoCol.addView(TextView(this).apply {
-                text = pack.title
-                textSize = 15f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(Color.WHITE)
-            })
-            val badge = TextView(this).apply {
-                text = "Checking…"
-                textSize = 11f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(pendingFg)
-                background = cardBg(pendingBg, Color.TRANSPARENT, 999f)
-                setPadding(dp(9f), dp(3f), dp(9f), dp(3f))
-            }
-            badgeViews[pack.code] = badge
-            infoCol.addView(badge, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(6f) })
+            rowPacks.forEachIndexed { colIdx, pack ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = cardBg(cardColor, strokeColor, 18f)
+                    setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
+                }
+                card.addView(TextView(this).apply {
+                    val labelTitle = if (isFa) pack.titleFa else pack.titleEn
+                    text = "$labelTitle · ${pack.sizeLabel}"
+                    textSize = 14f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                }, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8f) })
 
-            card.addView(infoCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                val badge = TextView(this).apply {
+                    text = if (isFa) "بررسی…" else "Checking…"
+                    textSize = 11.5f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(pendingFg)
+                    background = cardBg(pendingBg, Color.TRANSPARENT, 999f)
+                    setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+                }
+                badgeViews[pack.code] = badge
+                card.addView(badge, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(14f) })
 
-            val btn = Button(this).apply {
-                text = "Download"
-                isAllCaps = false
-                textSize = 12f
-                minWidth = 0
-                minHeight = 0
-                setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-                setTextColor(Color.WHITE)
-                background = cardBg(accentColor, accentColor, 12f)
+                val footerRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                }
+                val actionBtn = ImageButton(this).apply {
+                    scaleType = ImageView.ScaleType.CENTER_INSIDE
+                    setImageResource(R.drawable.ic_pack_download)
+                    setColorFilter(Color.WHITE)
+                    background = cardBg(pendingBg, strokeColor, 999f)
+                    setPadding(dp(9f), dp(9f), dp(9f), dp(9f))
+                    contentDescription = pack.code
+                }
+                actionButtons[pack.code] = actionBtn
+                footerRow.addView(actionBtn, LinearLayout.LayoutParams(dp(38f), dp(38f)))
+                card.addView(footerRow, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ))
+
+                row.addView(card, LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f
+                ).apply {
+                    if (colIdx == 0) marginEnd = dp(10f)
+                })
             }
-            actionButtons[pack.code] = btn
-            card.addView(btn, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = dp(10f) })
-
-            root.addView(card, LinearLayout.LayoutParams(
+            body.addView(row, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = dp(10f) })
         }
 
-        // Offline Test Card
+        // Quick Offline Test Card with Bidirectional Swap Pill (FA ⇄ EN)
         val testCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = cardBg()
+            background = cardBg(cardColor, strokeColor, 20f)
             setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
         }
-        testCard.addView(TextView(this).apply {
-            text = "Instant Offline Test (FA → EN)"
-            textSize = 14f
+        val testHeaderRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        testHeaderRow.addView(TextView(this).apply {
+            text = if (isFa) "تست سریع آفلاین" else "Quick Offline Test"
+            textSize = 15.5f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            setPadding(0, 0, 0, dp(10f))
-        })
-        val testInput = EditText(this).apply {
-            hint = "متن فارسی برای تست آفلاین بنویسید…"
+        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        directionPillView = TextView(this).apply {
+            text = "FA ⇄ EN"
+            textSize = 12f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = cardBg(pendingBg, strokeColor, 999f)
+            setPadding(dp(12f), dp(5f), dp(12f), dp(5f))
+            setOnClickListener {
+                faToEn = !faToEn
+                text = if (faToEn) "FA ⇄ EN" else "EN ⇄ FA"
+                val cur = testInputView.text.toString().trim()
+                if (faToEn && (cur.isEmpty() || cur == "Hello, we have a meeting tomorrow at ten.")) {
+                    testInputView.setText("سلام، فردا ساعت ده جلسه داریم.")
+                } else if (!faToEn && (cur.isEmpty() || cur == "سلام، فردا ساعت ده جلسه داریم.")) {
+                    testInputView.setText("Hello, we have a meeting tomorrow at ten.")
+                }
+                testResultView.text = ""
+            }
+        }
+        testHeaderRow.addView(directionPillView)
+        testCard.addView(testHeaderRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(12f) })
+
+        testInputView = EditText(this).apply {
+            hint = if (isFa) "متن خود را بنویسید…" else "Enter text to test offline translation…"
             setHintTextColor(0xFF7D84A3.toInt())
             setText("سلام، فردا ساعت ده جلسه داریم.")
             setTextColor(Color.WHITE)
             textSize = 14f
-            background = cardBg(0xFF111420.toInt(), strokeColor, 12f)
+            background = cardBg(bgColor, 0xFF4A517D.toInt(), 14f)
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
         }
-        testCard.addView(testInput, LinearLayout.LayoutParams(
+        testCard.addView(testInputView, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(10f) })
 
-        testCard.addView(Button(this).apply {
-            text = "Test Offline Translation"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            textSize = 13f
-            setTypeface(typeface, Typeface.BOLD)
-            background = cardBg(accentColor, accentColor, 12f)
-            setOnClickListener { runOfflineTest(testInput.text.toString()) }
-        })
-
         testResultView = TextView(this).apply {
+            hint = if (isFa) "نتیجه ترجمه اینجا نمایش داده می‌شود" else "Translation output appears here"
+            setHintTextColor(0xFF6B7294.toInt())
             textSize = 13.5f
-            setTextColor(0xFFD6D8EC.toInt())
-            setPadding(0, dp(12f), 0, 0)
+            setTextColor(0xFFE6EAFA.toInt())
+            background = cardBg(innerCardColor, strokeColor, 14f)
+            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            minHeight = dp(44f)
+            gravity = Gravity.CENTER_VERTICAL
         }
-        testCard.addView(testResultView)
-
-        root.addView(testCard, LinearLayout.LayoutParams(
+        testCard.addView(testResultView, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(6f) })
+        ).apply { bottomMargin = dp(12f) })
 
+        testCard.addView(Button(this).apply {
+            text = if (isFa) "اجرای تست ترجمه" else "Test Translation"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            textSize = 13.5f
+            setTypeface(typeface, Typeface.BOLD)
+            background = cardBg(accentColor, Color.TRANSPARENT, 999f)
+            minimumHeight = dp(44f)
+            setOnClickListener { runOfflineTest(testInputView.text.toString()) }
+        })
+
+        body.addView(testCard, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(4f) })
+
+        outerRoot.addView(body)
         setContentView(ScrollView(this).apply {
             setBackgroundColor(bgColor)
-            addView(root)
+            isFillViewport = true
+            addView(outerRoot)
         })
         refreshStatus()
     }
 
     private fun downloadModels(langs: List<String>) {
-        bannerView.text = "Downloading offline models…"
+        bannerView.text = if (isFa) "در حال دانلود مدل‌های آفلاین…" else "Downloading offline models…"
         val mgr = RemoteModelManager.getInstance()
         val cond = DownloadConditions.Builder().build()
         var rem = langs.size
         langs.forEach { lang ->
             mgr.download(TranslateRemoteModel.Builder(lang).build(), cond)
                 .addOnSuccessListener { if (--rem == 0) refreshStatus() }
-                .addOnFailureListener { bannerView.text = "Download failed ($lang): ${it.localizedMessage}" }
+                .addOnFailureListener {
+                    bannerView.text = if (isFa) "خطای دانلود ($lang): ${it.localizedMessage}" else "Download failed ($lang): ${it.localizedMessage}"
+                }
         }
     }
 
     private fun deleteModel(lang: String) {
-        bannerView.text = "Removing $lang model…"
+        bannerView.text = if (isFa) "در حال حذف بسته $lang…" else "Removing $lang pack…"
         RemoteModelManager.getInstance()
             .deleteDownloadedModel(TranslateRemoteModel.Builder(lang).build())
             .addOnCompleteListener { refreshStatus() }
     }
 
     private fun runOfflineTest(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
         val mgr = RemoteModelManager.getInstance()
         mgr.isModelDownloaded(TranslateRemoteModel.Builder(TranslateLanguage.PERSIAN).build()).addOnSuccessListener { fa ->
             mgr.isModelDownloaded(TranslateRemoteModel.Builder(TranslateLanguage.ENGLISH).build()).addOnSuccessListener { en ->
                 if (!fa || !en) {
-                    testResultView.text = "Please download Persian + English models first."
+                    testResultView.text = if (isFa) "ابتدا بسته‌های فارسی و انگلیسی را دانلود کنید." else "Please download Persian + English packs first."
                     return@addOnSuccessListener
                 }
+                val src = if (faToEn) TranslateLanguage.PERSIAN else TranslateLanguage.ENGLISH
+                val dst = if (faToEn) TranslateLanguage.ENGLISH else TranslateLanguage.PERSIAN
                 val client = Translation.getClient(
                     TranslatorOptions.Builder()
-                        .setSourceLanguage(TranslateLanguage.PERSIAN)
-                        .setTargetLanguage(TranslateLanguage.ENGLISH)
+                        .setSourceLanguage(src)
+                        .setTargetLanguage(dst)
                         .build()
                 )
-                client.translate(text)
-                    .addOnSuccessListener { client.close(); testResultView.text = "Result: $it" }
+                client.translate(clean)
+                    .addOnSuccessListener { client.close(); testResultView.text = it }
                     .addOnFailureListener { client.close(); testResultView.text = "Error: ${it.localizedMessage}" }
             }
         }
@@ -5079,25 +5871,30 @@ class MainActivity : AppCompatActivity() {
                 doneCount++
                 if (ok) readyTotal++
                 badgeViews[pack.code]?.apply {
-                    text = if (ok) "Ready ✓" else "Not downloaded"
+                    text = if (ok) {
+                        if (isFa) "آماده ✓" else "Ready ✓"
+                    } else {
+                        if (isFa) "دانلود نشده" else "Not downloaded"
+                    }
                     setTextColor(if (ok) readyFg else pendingFg)
                     background = cardBg(if (ok) readyBg else pendingBg, Color.TRANSPARENT, 999f)
                 }
                 actionButtons[pack.code]?.apply {
                     if (ok) {
-                        text = "Delete"
-                        setTextColor(0xFFFF8A80.toInt())
-                        background = cardBg(0xFF281920.toInt(), 0xFF6E2F3A.toInt(), 12f)
+                        setImageResource(R.drawable.ic_pack_delete)
+                        setColorFilter(deleteTint)
+                        background = cardBg(deleteBg, deleteStroke, 999f)
                         setOnClickListener { deleteModel(pack.code) }
                     } else {
-                        text = "Download"
-                        setTextColor(Color.WHITE)
-                        background = cardBg(accentColor, accentColor, 12f)
+                        setImageResource(R.drawable.ic_pack_download)
+                        setColorFilter(Color.WHITE)
+                        background = cardBg(pendingBg, strokeColor, 999f)
                         setOnClickListener { downloadModels(listOf(pack.code)) }
                     }
                 }
                 if (doneCount == packs.size) {
-                    bannerView.text = "$readyTotal of ${packs.size} offline language packs ready on device."
+                    heroTitleView.text = if (isFa) "$readyTotal از ${packs.size} بسته آماده" else "$readyTotal / ${packs.size} Packs Ready"
+                    bannerView.text = if (isFa) "ذخیره‌سازی خصوصی روی دستگاه فعال است." else "Private on-device ML Kit models active."
                 }
             }
         }
@@ -5478,9 +6275,50 @@ new_scan_strings = """    <!-- Smart Screen Scan (Circle-to-AI) -->
     <string name="ai_scan_object_mlkit">Offline (ML Kit)</string>
     <string name="ai_scan_object_gemini">AI (Gemini)</string>
     <string name="ai_scan_object_manual">Manual</string>
+    <string name="ai_hub_title">MHRBoard Hub</string>
+    <string name="ai_hub_step_1_short">1. Keyboard</string>
+    <string name="ai_hub_step_2_short">2. Scan</string>
+    <string name="ai_hub_step_3_short">3. AI</string>
+    <string name="ai_hub_status_active">Active</string>
+    <string name="ai_hub_status_enable">Enable</string>
+    <string name="ai_hub_status_select">Select</string>
+    <string name="ai_hub_status_bubble">Bubble</string>
+    <string name="ai_hub_status_grant">Setup</string>
+    <string name="ai_hub_status_ready">Ready</string>
+    <string name="ai_hub_status_setup">Setup</string>
+    <string name="ai_hub_status_on">ON</string>
+    <string name="ai_hub_status_off">OFF</string>
+    <string name="ai_hub_scan_desc">Floating bubble for quick screen analysis</string>
+    <string name="ai_hub_voice_desc">Instant real-time Whisper transcription</string>
+    <string name="ai_hub_translator_desc">Language packs for local offline use</string>
+    <string name="ai_hub_snippets_desc">Create and manage reusable text</string>
+    <string name="ai_hub_snippets_active">%1$d Active</string>
+    <string name="ai_hub_engine_title">AI Engine</string>
+    <string name="ai_hub_engine_subtitle">Configure your processing core</string>
+    <string name="ai_hub_selected">Selected</string>
+    <string name="ai_hub_test_connection">Test Connection</string>
+    <string name="ai_hub_edit_credentials">API Key, Model &amp; URL</string>
+    <string name="ai_hub_hero_desc">Screen Scan • Whisper Voice • Translator • AI Engine</string>
+    <string name="ai_hub_open_btn">Open</string>
+    <string name="ai_scan_web_search">Web Search</string>
+    <string name="ai_scan_action_lens_short">Lens</string>
+    <string name="ai_scan_object_label">Object %1$d</string>
+    <string name="ai_processtext_title">MHRBoard AI</string>
+    <string name="settings_group_typing">Typing &amp; Languages</string>
+    <string name="settings_group_tools">Correction &amp; Tools</string>
+    <string name="settings_group_system">System &amp; About</string>
+    <string name="settings_sub_preferences">Vibration, sound, row heights…</string>
+    <string name="settings_sub_appearance">Themes, dark mode, layouts…</string>
+    <string name="settings_sub_toolbar">Customize shortcuts &amp; tools…</string>
+    <string name="settings_sub_gesture">Glide typing, dynamic trails…</string>
+    <string name="settings_sub_correction">Auto-correction, predictions…</string>
+    <string name="settings_sub_layouts">Extra symbols &amp; number row…</string>
+    <string name="settings_sub_dictionaries">Manage personal &amp; offline dicts…</string>
+    <string name="settings_sub_advanced">Keypress sound, privacy, backup…</string>
+    <string name="settings_sub_about">Version, updates, licenses…</string>
     <!-- new strings should go above the section for gesture data gathering -->"""
 str_txt = p_str_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt or '<string name="ai_scan_pill_title">' not in str_txt or '<string name="ai_radial_translate">' not in str_txt or '<string name="ai_scan_confirm_action">' not in str_txt:
+if '<string name="ai_scan_action_shop">' not in str_txt or 'HeliBoard AI Screen Scan' in str_txt or '<string name="ai_hub_bento_title">' not in str_txt or '<string name="ai_scan_pill_title">' not in str_txt or '<string name="ai_radial_translate">' not in str_txt or '<string name="ai_scan_confirm_action">' not in str_txt or '<string name="ai_hub_engine_subtitle">' not in str_txt or '<string name="settings_group_typing">' not in str_txt or '<string name="ai_scan_web_search">' not in str_txt:
     _anchor = "    <!-- new strings should go above the section for gesture data gathering -->"
     assert _anchor in str_txt
     if '    <!-- Smart Screen Scan (Circle-to-AI) -->' in str_txt:
@@ -5689,10 +6527,51 @@ fa_ai_strings = """    <!-- MHRBoard AI Localization -->
     <string name="ai_scan_object_mlkit">سریع آفلاین (ML Kit)</string>
     <string name="ai_scan_object_gemini">هوش مصنوعی (Gemini)</string>
     <string name="ai_scan_object_manual">دستی (بدون تشخیص)</string>
+    <string name="ai_hub_title">هاب MHRBoard</string>
+    <string name="ai_hub_step_1_short">۱. کیبورد</string>
+    <string name="ai_hub_step_2_short">۲. اسکن</string>
+    <string name="ai_hub_step_3_short">۳. هوش‌مصنوعی</string>
+    <string name="ai_hub_status_active">فعال</string>
+    <string name="ai_hub_status_enable">فعال‌سازی</string>
+    <string name="ai_hub_status_select">انتخاب</string>
+    <string name="ai_hub_status_bubble">حباب</string>
+    <string name="ai_hub_status_grant">تنظیم</string>
+    <string name="ai_hub_status_ready">آماده</string>
+    <string name="ai_hub_status_setup">تنظیم</string>
+    <string name="ai_hub_status_on">روشن</string>
+    <string name="ai_hub_status_off">خاموش</string>
+    <string name="ai_hub_scan_desc">حباب شناور برای تحلیل سریع صفحه</string>
+    <string name="ai_hub_voice_desc">تبدیل سریع و دقیق گفتار به متن</string>
+    <string name="ai_hub_translator_desc">بسته‌های زبان برای ترجمه آفلاین</string>
+    <string name="ai_hub_snippets_desc">مدیریت میان‌برها و عبارات آماده</string>
+    <string name="ai_hub_snippets_active">%1$d فعال</string>
+    <string name="ai_hub_engine_title">موتور هوش مصنوعی</string>
+    <string name="ai_hub_engine_subtitle">پیکربندی هسته پردازش هوش مصنوعی</string>
+    <string name="ai_hub_selected">انتخاب‌شده</string>
+    <string name="ai_hub_test_connection">تست اتصال</string>
+    <string name="ai_hub_edit_credentials">کلید API، مدل و آدرس</string>
+    <string name="ai_hub_hero_desc">اسکن صفحه • تایپ صوتی • مترجم آفلاین • موتور AI</string>
+    <string name="ai_hub_open_btn">ورود</string>
+    <string name="ai_scan_web_search">جستجوی وب</string>
+    <string name="ai_scan_action_lens_short">لنز</string>
+    <string name="ai_scan_object_label">شیء %1$d</string>
+    <string name="ai_processtext_title">هوش مصنوعی MHRBoard</string>
+    <string name="settings_group_typing">تایپ و زبان‌ها</string>
+    <string name="settings_group_tools">اصلاح متن و ابزارها</string>
+    <string name="settings_group_system">سیستم و درباره</string>
+    <string name="settings_sub_preferences">لرزش، صدا، ارتفاع ردیف‌ها…</string>
+    <string name="settings_sub_appearance">پوسته‌ها، حالت تیره، چیدمان‌ها…</string>
+    <string name="settings_sub_toolbar">سفارشی‌سازی نوار ابزار…</string>
+    <string name="settings_sub_gesture">تایپ کشیدنی، دنباله حرکتی…</string>
+    <string name="settings_sub_correction">تصحیح خودکار، پیش‌بینی کلمات…</string>
+    <string name="settings_sub_layouts">نمادهای اضافه و ردیف اعداد…</string>
+    <string name="settings_sub_dictionaries">مدیریت واژه‌نامه‌های شخصی و آفلاین…</string>
+    <string name="settings_sub_advanced">صدای کلید، حریم خصوصی، پشتیبان…</string>
+    <string name="settings_sub_about">نسخه، بروزرسانی، مجوزها…</string>
 </resources>"""
 p_fa_file = base / "app/src/main/res/values-fa/strings.xml"
 fa_txt = p_fa_file.read_text(encoding="utf-8")
-if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt or '<string name="ai_scan_pill_title">' not in fa_txt or '<string name="ai_radial_translate">' not in fa_txt or '<string name="ai_scan_confirm_action">' not in fa_txt:
+if '<string name="ai_scan_action_shop">' not in fa_txt or 'HeliBoard AI' in fa_txt or '<string name="ai_hub_bento_title">' not in fa_txt or '<string name="ai_scan_pill_title">' not in fa_txt or '<string name="ai_radial_translate">' not in fa_txt or '<string name="ai_scan_confirm_action">' not in fa_txt or '<string name="ai_hub_engine_subtitle">' not in fa_txt or '<string name="settings_group_typing">' not in fa_txt or '<string name="ai_scan_web_search">' not in fa_txt:
     for _old_fa_marker in ("    <!-- MHRBoard AI Localization -->", "    <!-- HeliBoard AI Localization -->"):
         if _old_fa_marker in fa_txt:
             fa_txt = fa_txt.split(_old_fa_marker)[0] + "</resources>"
@@ -6426,38 +7305,363 @@ patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
     '                                content = { Text("Crash report files found") },\n                            )\n                        } else if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS) {\n                            GestureDataGatheringSettings.GestureDataPromotionReminderDialog()\n                        }\n                    }',
     '                                content = { Text("Crash report files found") },\n                            )\n                        }\n                    }'
 )
-patch("app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt",
-    'import helium314.keyboard.latin.utils.previewDark\nimport helium314.keyboard.settings.screens.gesturedata.END_DATE_EPOCH_MILLIS\nimport helium314.keyboard.settings.screens.gesturedata.TWO_WEEKS_IN_MILLIS\n\n@Composable',
-    'import helium314.keyboard.latin.utils.previewDark\n\n@Composable'
-)
-patch("app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt",
-    '''                if (JniUtils.sHaveGestureLib)
-                    Preference(
-                        name = stringResource(R.string.settings_screen_gesture),
-                        onClick = onClickGestureTyping,
-                        icon = R.drawable.ic_settings_gesture
-                    ) { NextScreenIcon() }
-                // we don't even show the menu if data gathering phase ended more than 2 weeks ago
-                if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS)
-                    Preference(
-                        name = stringResource(R.string.gesture_data_screen),
-                        onClick = onClickDataGathering,
-                        icon = R.drawable.ic_settings_gesture
-                    ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_correction),''',
-    '''                if (JniUtils.sHaveGestureLib)
-                    Preference(
-                        name = stringResource(R.string.settings_screen_gesture),
-                        onClick = onClickGestureTyping,
-                        icon = R.drawable.ic_settings_gesture
-                    ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_correction),'''
-)
-patch("app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt", '    onClickDictionaries: () -> Unit,\n    onClickBack: () -> Unit,', '    onClickDictionaries: () -> Unit,\n    onClickAi: () -> Unit,\n    onClickBack: () -> Unit,')
-patch("app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt", '                Preference(\n                    name = stringResource(R.string.settings_screen_advanced),', '                Preference(\n                    name = stringResource(R.string.settings_screen_ai),\n                    onClick = onClickAi,\n                    icon = R.drawable.ic_ai_assist\n                ) { NextScreenIcon() }\n                Preference(\n                    name = stringResource(R.string.settings_screen_advanced),')
-patch("app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt", '            MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})', '            MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})')
+write("app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.settings.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.JniUtils
+import helium314.keyboard.latin.utils.NextScreenIcon
+import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.initPreview
+
+@Composable
+@Suppress("UNUSED_PARAMETER")
+fun MainSettingsScreen(
+    onClickAbout: () -> Unit,
+    onClickTextCorrection: () -> Unit,
+    onClickPreferences: () -> Unit,
+    onClickToolbar: () -> Unit,
+    onClickGestureTyping: () -> Unit,
+    onClickDataGathering: () -> Unit,
+    onClickAdvanced: () -> Unit,
+    onClickAppearance: () -> Unit,
+    onClickLanguage: () -> Unit,
+    onClickLayouts: () -> Unit,
+    onClickDictionaries: () -> Unit,
+    onClickAi: () -> Unit,
+    onClickBack: () -> Unit,
+) {
+    val obsidianScheme = MaterialTheme.colorScheme.copy(
+        background = Color(0xFF0D0F18),
+        surface = Color(0xFF0D0F18),
+        surfaceContainer = Color(0xFF11131F),
+        surfaceVariant = Color(0xFF171923),
+        onBackground = Color(0xFFF3F5FC),
+        onSurface = Color(0xFFF3F5FC),
+        onSurfaceVariant = Color(0xFF9EA5C4),
+        primary = Color(0xFF787FE8),
+        outline = Color(0xFF2B2F44),
+        outlineVariant = Color(0xFF2B2F44)
+    )
+    MaterialTheme(colorScheme = obsidianScheme) {
+        SearchSettingsScreen(
+            onClickBack = onClickBack,
+            title = stringResource(R.string.ime_settings),
+            settings = emptyList(),
+        ) {
+            val enabledSubtypes = SubtypeSettings.getEnabledSubtypes(true)
+            val langSummary = enabledSubtypes.joinToString(", ") { it.displayName() }
+            Scaffold(
+                containerColor = Color(0xFF0D0F18),
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFF0D0F18))
+                        .verticalScroll(rememberScrollState())
+                        .padding(innerPadding)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Glowing Indigo MHRBoard Hub Hero Banner Card (Mockup 5)
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, Color(0xFF787FE8).copy(alpha = 0.65f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        Color(0xFF474FB8),
+                                        Color(0xFF282D5C),
+                                        Color(0xFF191D38)
+                                    )
+                                )
+                            )
+                            .clickable(onClick = onClickAi)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_ai_assist),
+                                contentDescription = null,
+                                tint = Color(0xFFB8BEFF),
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.ai_hub_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                            Text(
+                                text = stringResource(R.string.ai_hub_hero_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFD6DAEE)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = Color(0xFF39DCEB),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .clickable(onClick = onClickAi)
+                            ) {
+                                Text(
+                                    text = "${stringResource(R.string.ai_hub_open_btn)} →",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF091A26),
+                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    // Group 1: Typing & Languages
+                    SettingsCategoryTitle(stringResource(R.string.settings_group_typing))
+                    SettingsGroupCard {
+                        SettingsGroupRow(
+                            title = stringResource(R.string.language_and_layouts_title),
+                            subtitle = langSummary.ifEmpty { stringResource(R.string.settings_sub_layouts) },
+                            iconRes = R.drawable.ic_settings_languages,
+                            onClick = onClickLanguage
+                        )
+                        SettingsHairline()
+                        SettingsGroupRow(
+                            title = stringResource(R.string.settings_screen_preferences),
+                            subtitle = stringResource(R.string.settings_sub_preferences),
+                            iconRes = R.drawable.ic_settings_preferences,
+                            onClick = onClickPreferences
+                        )
+                        SettingsHairline()
+                        SettingsGroupRow(
+                            title = stringResource(R.string.settings_screen_appearance),
+                            subtitle = stringResource(R.string.settings_sub_appearance),
+                            iconRes = R.drawable.ic_settings_appearance,
+                            onClick = onClickAppearance
+                        )
+                        SettingsHairline()
+                        SettingsGroupRow(
+                            title = stringResource(R.string.settings_screen_toolbar),
+                            subtitle = stringResource(R.string.settings_sub_toolbar),
+                            iconRes = R.drawable.ic_settings_toolbar,
+                            onClick = onClickToolbar
+                        )
+                    }
+
+                    // Group 2: Correction & Tools
+                    SettingsCategoryTitle(stringResource(R.string.settings_group_tools))
+                    SettingsGroupCard {
+                        if (JniUtils.sHaveGestureLib) {
+                            SettingsGroupRow(
+                                title = stringResource(R.string.settings_screen_gesture),
+                                subtitle = stringResource(R.string.settings_sub_gesture),
+                                iconRes = R.drawable.ic_settings_gesture,
+                                onClick = onClickGestureTyping
+                            )
+                            SettingsHairline()
+                        }
+                        SettingsGroupRow(
+                            title = stringResource(R.string.settings_screen_correction),
+                            subtitle = stringResource(R.string.settings_sub_correction),
+                            iconRes = R.drawable.ic_settings_correction,
+                            onClick = onClickTextCorrection
+                        )
+                        SettingsHairline()
+                        SettingsGroupRow(
+                            title = stringResource(R.string.settings_screen_secondary_layouts),
+                            subtitle = stringResource(R.string.settings_sub_layouts),
+                            iconRes = R.drawable.ic_settings_layout,
+                            onClick = onClickLayouts
+                        )
+                        SettingsHairline()
+                        SettingsGroupRow(
+                            title = stringResource(R.string.dictionary_settings_category),
+                            subtitle = stringResource(R.string.settings_sub_dictionaries),
+                            iconRes = R.drawable.ic_dictionary,
+                            onClick = onClickDictionaries
+                        )
+                    }
+
+                    // Group 3: System & About
+                    SettingsCategoryTitle(stringResource(R.string.settings_group_system))
+                    SettingsGroupCard {
+                        SettingsGroupRow(
+                            title = stringResource(R.string.settings_screen_advanced),
+                            subtitle = stringResource(R.string.settings_sub_advanced),
+                            iconRes = R.drawable.ic_settings_advanced,
+                            onClick = onClickAdvanced
+                        )
+                        SettingsHairline()
+                        SettingsGroupRow(
+                            title = stringResource(R.string.settings_screen_about),
+                            subtitle = stringResource(R.string.settings_sub_about),
+                            iconRes = R.drawable.ic_settings_about,
+                            onClick = onClickAbout
+                        )
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsCategoryTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = Color(0xFF8C9EFF),
+        modifier = Modifier.padding(start = 6.dp, top = 4.dp)
+    )
+}
+
+@Composable
+private fun SettingsGroupCard(content: @Composable () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF171923),
+        border = BorderStroke(1.dp, Color(0xFF2B2F44)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SettingsHairline() {
+    HorizontalDivider(
+        color = Color(0xFF2B2F44),
+        modifier = Modifier.padding(horizontal = 14.dp)
+    )
+}
+
+@Composable
+private fun SettingsGroupRow(
+    title: String,
+    subtitle: String,
+    iconRes: Int,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = Color(0xFF232638),
+            border = BorderStroke(1.dp, Color(0xFF2E334B)),
+            modifier = Modifier.size(38.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = Color(0xFFA7ADFF),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFFF3F5FC),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFF8C93B2),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        CompositionLocalProvider(LocalContentColor provides Color(0xFF8C93B2)) {
+            NextScreenIcon()
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewScreen() {
+    initPreview(LocalContext.current)
+    Theme(previewDark) {
+        Surface {
+            MainSettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        }
+    }
+}
+""")
 patch("app/src/main/java/helium314/keyboard/settings/SettingsContainer.kt", 'import helium314.keyboard.settings.screens.createAdvancedSettings', 'import helium314.keyboard.settings.screens.createAdvancedSettings\nimport helium314.keyboard.settings.screens.createAiSettings')
 patch("app/src/main/java/helium314/keyboard/settings/SettingsContainer.kt", 'createLayoutSettings(context) + createAdvancedSettings(context) +', 'createLayoutSettings(context) + createAdvancedSettings(context) + createAiSettings(context) +')
 
@@ -7609,7 +8813,7 @@ This repository builds two independent Android APKs so the main keyboard remains
 
 | Module | Application ID | Purpose |
 | :--- | :--- | :--- |
-| `:app` | `helium314.keyboard` | Core keyboard, inline AI panel (`latin/ai/`), encrypted BYOK keystore, Whisper voice, snippets, and Material 3 settings (`AiSettingsScreen.kt`). |
+| `:app` | `helium314.keyboard` | Core keyboard, inline AI panel (`latin/ai/`), encrypted BYOK keystore, Whisper voice, snippets, and MHRBoard Hub (`AiSettingsScreen.kt`). |
 | `:translator-plugin` | `org.heliboard.plugin.translator` | Optional companion app hosting `LocalTranslateService` and ML Kit offline language-pack manager. |
 
 ---
@@ -7726,8 +8930,8 @@ Thank you for your interest in contributing to **MHRBoard** (`Yamilmhr/keyboard`
 * **Offline Translator Plugin (`:translator-plugin`):**
   * `helium314.keyboard.latin.ai.translate.PluginLocalTranslationEngine` — binds via `Messenger` IPC to `org.heliboard.plugin.translator.LocalTranslateService`.
   * `translator-plugin/.../MainActivity.kt` & `LocalTranslateService.kt` — standalone ML Kit model manager and offline translation service.
-* **Settings UI:**
-  * `helium314.keyboard.settings.screens.AiSettingsScreen.kt` — Jetpack Compose Material 3 configuration screen.
+* **Settings & MHRBoard Hub UI:**
+  * `helium314.keyboard.settings.screens.AiSettingsScreen.kt` — Jetpack Compose MHRBoard Hub dashboard & configuration screen.
 
 ---
 
@@ -7867,6 +9071,14 @@ patch("app/src/main/java/helium314/keyboard/latin/common/Constants.kt",
     '    const val GITHUB = "https://github.com/Yamilmhr/keyboard"'
 )
 patch("app/src/main/java/helium314/keyboard/latin/common/Constants.kt",
+    '    const val WIKI_URL = "$GITHUB/wiki"',
+    '    const val WIKI_URL = "$GITHUB/blob/main/README.md"'
+)
+patch("app/src/main/java/helium314/keyboard/latin/common/Constants.kt",
+    '    const val COMMUNITY_LINKS = "$GITHUB#to-community"',
+    '    const val COMMUNITY_LINKS = "$GITHUB/discussions"'
+)
+patch("app/src/main/java/helium314/keyboard/latin/common/Constants.kt",
     '    const val LAYOUT_WIKI_URL = "$WIKI_URL/2.-Layouts"',
     '    const val LAYOUT_WIKI_URL = "$GITHUB/blob/main/layouts.md"'
 )
@@ -7878,6 +9090,58 @@ patch("app/src/main/java/helium314/keyboard/settings/screens/ColorsScreen.kt",
     '                cm.setPrimaryClip(ClipData.newPlainText("HeliBoard theme", getColorString(prefs, newThemeName.text)))',
     '                cm.setPrimaryClip(ClipData.newPlainText("MHRBoard theme", getColorString(prefs, newThemeName.text)))'
 )
+patch("app/src/main/java/helium314/keyboard/settings/screens/gesturedata/GestureDataScreen.kt",
+    '            appendLink("HeliBoard wiki", Links.GESTURE_DATA_WIKI)',
+    '            appendLink("MHRBoard wiki", Links.GESTURE_DATA_WIKI)'
+)
+patch("app/src/main/java/helium314/keyboard/settings/screens/gesturedata/GestureDataScreen.kt",
+    '            appendLink("HeliBoard wiki", Links.BACKGROUND_GESTURE_DATA_WIKI)',
+    '            appendLink("MHRBoard wiki", Links.BACKGROUND_GESTURE_DATA_WIKI)'
+)
+patch("app/src/main/java/helium314/keyboard/settings/screens/gesturedata/Share.kt",
+    'private const val MAIL_SUBJECT = "HeliBoard ${BuildConfig.VERSION_NAME} gesture data"',
+    'private const val MAIL_SUBJECT = "MHRBoard ${BuildConfig.VERSION_NAME} gesture data"'
+)
+
+import re as _re_brand
+
+def _sub_brand_outside_urls(text: str) -> str:
+    parts = _re_brand.split(r'(https?://[^\s<>")]+)', text)
+    for i in range(0, len(parts), 2):
+        parts[i] = _re_brand.sub(r'\bHeli[Bb]oard\b', 'MHRBoard', parts[i])
+    return "".join(parts)
+
+for _str_path in (base / "app/src/main/res").glob("values*/strings*.xml"):
+    _s_txt = _str_path.read_text(encoding="utf-8")
+    _s_new = _sub_brand_outside_urls(_s_txt)
+    if _s_new != _s_txt:
+        _str_path.write_text(_s_new, encoding="utf-8", newline="\n")
+
+_layouts_md = base / "layouts.md"
+if _layouts_md.exists():
+    _l_txt = _layouts_md.read_text(encoding="utf-8")
+    _l_new = _l_txt.replace("https://github.com/HeliBorg/HeliBoard/wiki/2.-Layouts", "https://github.com/Yamilmhr/keyboard/blob/main/layouts.md")
+    _l_new = _sub_brand_outside_urls(_l_new)
+    if _l_new != _l_txt:
+        _layouts_md.write_text(_l_new, encoding="utf-8", newline="\n")
+
+for _fl_dir in (base / "fastlane/metadata/android").glob("*"):
+    if _fl_dir.is_dir():
+        _t_file = _fl_dir / "title.txt"
+        if _t_file.exists():
+            _t_file.write_text("MHRBoard\n", encoding="utf-8", newline="\n")
+        for _df_name in ("short_description.txt", "full_description.txt"):
+            _df = _fl_dir / _df_name
+            if _df.exists():
+                _d_txt = _df.read_text(encoding="utf-8")
+                _d_new = _d_txt.replace("https://github.com/HeliBorg/HeliBoard", "https://github.com/Yamilmhr/keyboard")
+                _d_new = _sub_brand_outside_urls(_d_new)
+                if _d_new != _d_txt:
+                    _df.write_text(_d_new, encoding="utf-8", newline="\n")
+
+_old_script = base / "apply_heliboard_ai.py"
+if _old_script.exists() and Path(globals().get("__file__", "apply_mhrboard_ai.py")).name != "apply_heliboard_ai.py":
+    _old_script.unlink()
 
 funding_file = base / ".github/FUNDING.yml"
 if funding_file.exists():
@@ -10279,6 +11543,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -10287,6 +11552,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -10911,22 +12177,67 @@ private fun ScreenScanOverlayContent(
                     )
                 }
 
-                // Multi-object selector dots when multiple objects detected
+                // Subtler center pulse dot for multi-object targets (pill selector chips sit cleanly below)
                 if (detectedObjects.size > 1 && !isLoading && resultText == null && errorText == null) {
                     detectedObjects.forEach { obj ->
                         val ox = ((obj.left + obj.right) / 2f) * size.width
                         val oy = ((obj.top + obj.bottom) / 2f) * size.height
                         val isCurrent = abs(cropBox.left - obj.left) < 0.02f && abs(cropBox.top - obj.top) < 0.02f
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.85f),
-                            radius = if (isCurrent) 11.dp.toPx() else 8.dp.toPx(),
-                            center = Offset(ox, oy)
-                        )
-                        drawCircle(
-                            color = if (isCurrent) Color(0xFFF58B42) else Color(0xFF7B61FF),
+                            color = Color.White.copy(alpha = if (isCurrent) 0.90f else 0.72f),
                             radius = if (isCurrent) 7.dp.toPx() else 5.dp.toPx(),
                             center = Offset(ox, oy)
                         )
+                        drawCircle(
+                            color = if (isCurrent) Color(0xFF787FE8) else Color(0xFFE8853A),
+                            radius = if (isCurrent) 4.5.dp.toPx() else 3.2.dp.toPx(),
+                            center = Offset(ox, oy)
+                        )
+                    }
+                }
+            }
+
+            // Floating labeled multi-object pill selector bar anchored cleanly beneath cropBox
+            if (detectedObjects.size > 1 && !isLoading && resultText == null && errorText == null) {
+                val pillY = ((cropBox.bottom * canvasHeightPx) + with(density) { 10.dp.toPx() })
+                    .coerceIn(with(density) { 80.dp.toPx() }, (canvasHeightPx * 0.56f))
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset { IntOffset(0, pillY.roundToInt()) }
+                        .padding(horizontal = 16.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    detectedObjects.take(5).forEachIndexed { idx, obj ->
+                        val isCurrent = abs(cropBox.left - obj.left) < 0.02f && abs(cropBox.top - obj.top) < 0.02f
+                        val chipLabel = obj.label.trim().takeIf { it.isNotEmpty() }
+                            ?: stringResource(R.string.ai_scan_object_label, idx + 1)
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (isCurrent) Color(0xFF6E75DF) else Color(0xFFE8853A),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = Color.White.copy(alpha = if (isCurrent) 0.55f else 0.25f)
+                            ),
+                            shadowElevation = 6.dp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable {
+                                    userModifiedCrop = true
+                                    cropBox = CropBox(obj.left, obj.top, obj.right, obj.bottom)
+                                }
+                        ) {
+                            Text(
+                                text = chipLabel,
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -11015,17 +12326,19 @@ private fun ScreenScanOverlayContent(
         }
         }
 
-        // Frosted Charcoal Mockup Bottom Sheet (Swipe down or tap handle to collapse)
-        val sheetBg = Color(0xFF282932).copy(alpha = 0.94f)
-        val sheetCardBg = Color(0xFF34353E)
-        val sheetAccent = Color(0xFF7B61FF)
-        val sheetAccentSoft = Color(0xFF9C8CFF)
+        // Obsidian-Indigo Mockup v2 Bottom Sheet
+        val sheetBg = Color(0xFF171923).copy(alpha = 0.97f)
+        val sheetCardBg = Color(0xFF1B1E2C)
+        val sheetBtnSecondary = Color(0xFF23273A)
+        val sheetBorder = Color(0xFF2B2F44)
+        val sheetAccent = Color(0xFF5A61C9)
+        val sheetAccentSoft = Color(0xFF787FE8)
 
         if (sheetCollapsed) {
             Surface(
                 shape = RoundedCornerShape(999.dp),
-                color = Color(0xFF282932).copy(alpha = 0.94f),
-                border = BorderStroke(1.5.dp, sheetAccentSoft.copy(alpha = 0.70f)),
+                color = sheetBg,
+                border = BorderStroke(1.5.dp, sheetAccentSoft.copy(alpha = 0.72f)),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -11059,7 +12372,7 @@ private fun ScreenScanOverlayContent(
         Surface(
             shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
             color = sheetBg,
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+            border = BorderStroke(1.dp, sheetBorder),
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
@@ -11068,10 +12381,10 @@ private fun ScreenScanOverlayContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 12.dp),
+                    .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Sheet Handle + Language Switcher + Collapse Toggle
+                // Sheet Handle + Language/Re-select Switcher + Collapse Toggle
                 var handleDragAccum by remember { mutableStateOf(0f) }
                 Row(
                     modifier = Modifier
@@ -11090,19 +12403,20 @@ private fun ScreenScanOverlayContent(
                                 }
                             )
                         }
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = Color.White.copy(alpha = 0.08f),
+                        color = sheetBtnSecondary,
+                        border = BorderStroke(1.dp, sheetBorder),
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
                             .clickable { showLanguageDrawer = !showLanguageDrawer }
                     ) {
                         Text(
                             text = "$targetLanguage ▾",
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = Color(0xFFD6DAEE),
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
@@ -11118,115 +12432,142 @@ private fun ScreenScanOverlayContent(
                             modifier = Modifier
                                 .size(width = 40.dp, height = 4.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.36f))
+                                .background(Color(0xFF4C5374))
                         )
                     }
-                    Text(
-                        text = "▼",
-                        color = Color.White.copy(alpha = 0.60f),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { sheetCollapsed = true }
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
+                    if (isLoading || resultText != null || errorText != null) {
+                        Text(
+                            text = stringResource(R.string.ai_scan_recrop),
+                            color = sheetAccentSoft,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    resultText = null
+                                    errorText = null
+                                    resultLinks = emptyList()
+                                    resultQueries = emptyList()
+                                    isLoading = false
+                                }
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "▼",
+                            color = Color(0xFF9EA5C4),
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { sheetCollapsed = true }
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                if (showLanguageDrawer && resultText != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("فارسی", "English", "العربية", "Deutsch").forEach { lang ->
+                            val isSelected = targetLanguage == lang
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    targetLanguage = lang
+                                    ScreenScanStore.setTargetLanguage(context, lang)
+                                    showLanguageDrawer = false
+                                    translateCurrentResult(resultText.orEmpty())
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = sheetCardBg,
+                                    labelColor = Color(0xFFD6DAEE),
+                                    selectedContainerColor = sheetAccent,
+                                    selectedLabelColor = Color.White
+                                ),
+                                border = BorderStroke(1.dp, if (isSelected) sheetAccentSoft else sheetBorder),
+                                label = { Text(lang, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium) }
+                            )
+                        }
+                    }
                 }
 
                 if (isLoading || resultText != null || errorText != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            croppedPreview?.let { thumb ->
-                                Image(
-                                    bitmap = thumb.asImageBitmap(),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-                            Text(
-                                text = providerLabel ?: stringResource(R.string.ai_scan),
-                                color = Color.White,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        TextButton(onClick = {
-                            resultText = null
-                            errorText = null
-                            resultLinks = emptyList()
-                            resultQueries = emptyList()
-                            isLoading = false
-                        }) {
-                            Text(stringResource(R.string.ai_scan_recrop), color = sheetAccentSoft)
-                        }
-                    }
-
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-
                     when {
                         isLoading -> {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = sheetCardBg,
+                                border = BorderStroke(1.dp, sheetBorder),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                CircularProgressIndicator(
-                                    color = sheetAccentSoft,
-                                    modifier = Modifier.size(22.dp),
-                                    strokeWidth = 2.5.dp
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = stringResource(
-                                        when (lastAction) {
-                                            ScanAction.IDENTIFY_FOR_SEARCH -> R.string.ai_scan_identifying_search
-                                            ScanAction.ASK_VOICE -> R.string.ai_scan_analyzing_voice
-                                            ScanAction.SHOPPING_LINKS -> R.string.ai_scan_searching_shop
-                                            else -> R.string.ai_scan_analyzing
-                                        }
-                                    ),
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    CircularProgressIndicator(
+                                        color = sheetAccentSoft,
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.5.dp
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        text = stringResource(
+                                            when (lastAction) {
+                                                ScanAction.IDENTIFY_FOR_SEARCH -> R.string.ai_scan_identifying_search
+                                                ScanAction.ASK_VOICE -> R.string.ai_scan_analyzing_voice
+                                                ScanAction.SHOPPING_LINKS -> R.string.ai_scan_searching_shop
+                                                else -> R.string.ai_scan_analyzing
+                                            }
+                                        ),
+                                        color = Color(0xFFF1F3FA),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
                             }
                         }
                         errorText != null -> {
                             val err = errorText.orEmpty()
-                            CompositionLocalProvider(
-                                LocalLayoutDirection provides if (containsRtlChars(err)) LayoutDirection.Rtl else LayoutDirection.Ltr
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color(0xFF281920),
+                                border = BorderStroke(1.dp, Color(0xFF6E2F3A)),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = err,
-                                    color = Color(0xFFFF8A80),
-                                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = onOpenSettings,
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_settings_btn))
-                                }
-                                Button(
-                                    onClick = {
-                                        val act = if (lastAction == ScanAction.ASK_VOICE) ScanAction.EXPLAIN else (lastAction ?: ScanAction.OCR)
-                                        runVision(act, customQuestion.takeIf { it.isNotBlank() })
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_retry))
+                                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    CompositionLocalProvider(
+                                        LocalLayoutDirection provides if (containsRtlChars(err)) LayoutDirection.Rtl else LayoutDirection.Ltr
+                                    ) {
+                                        Text(
+                                            text = err,
+                                            color = Color(0xFFFF8A80),
+                                            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                                            textAlign = TextAlign.Start,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(
+                                            onClick = onOpenSettings,
+                                            border = BorderStroke(1.dp, sheetBorder),
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text(stringResource(R.string.ai_settings_btn))
+                                        }
+                                        Button(
+                                            onClick = {
+                                                val act = if (lastAction == ScanAction.ASK_VOICE) ScanAction.EXPLAIN else (lastAction ?: ScanAction.OCR)
+                                                runVision(act, customQuestion.takeIf { it.isNotBlank() })
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text(stringResource(R.string.ai_retry))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -11234,135 +12575,94 @@ private fun ScreenScanOverlayContent(
                             val output = resultText.orEmpty()
                             val outDir = if (containsRtlChars(output)) LayoutDirection.Rtl else LayoutDirection.Ltr
 
+                            // Mockup 2 Top Result Card with Thumbnail + Result Text
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 color = sheetCardBg,
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+                                border = BorderStroke(1.dp, sheetBorder),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                SelectionContainer {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(max = 190.dp)
-                                            .verticalScroll(rememberScrollState())
-                                            .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        CompositionLocalProvider(LocalLayoutDirection provides outDir) {
-                                            Text(
-                                                text = output,
-                                                color = Color.White,
-                                                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                                                textAlign = TextAlign.Start,
-                                                modifier = Modifier.fillMaxWidth()
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    croppedPreview?.let { thumb ->
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = Color(0xFF0D0F18),
+                                            border = BorderStroke(1.dp, sheetBorder)
+                                        ) {
+                                            Image(
+                                                bitmap = thumb.asImageBitmap(),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)),
+                                                contentScale = ContentScale.Crop
                                             )
                                         }
                                     }
-                                }
-                            }
-
-                            if (resultLinks.isNotEmpty() || lastAction == ScanAction.SHOPPING_LINKS) {
-                                val shopQuery = resultQueries.firstOrNull()
-                                    ?: lastSearchQuery
-                                    ?: output.lineSequence().firstOrNull().orEmpty().take(90)
-                                val storeOptions = remember(shopQuery) {
-                                    VisualSearchHelper.buildStoreSearchLinks(shopQuery)
-                                }
-                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                                    Text(
-                                        text = stringResource(R.string.ai_scan_shop_links_title),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = sheetAccentSoft,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                                if (lastAction == ScanAction.SHOPPING_LINKS) {
-                                    Button(
-                                        onClick = {
-                                            val thumb = croppedPreview ?: cropSelectedBitmap()
-                                            VisualSearchHelper.openLensOrImageShare(context, thumb)
-                                        },
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF4737A8),
-                                            contentColor = Color.White
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                                        modifier = Modifier.fillMaxWidth()
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_ai_lens),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(R.string.ai_scan_visual_lens_btn),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
-                                if (resultLinks.isNotEmpty()) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        resultLinks.take(8).forEach { link ->
-                                            OutlinedButton(
-                                                onClick = { VisualSearchHelper.openUrlInChrome(context, link.uri) },
-                                                border = BorderStroke(1.dp, sheetAccentSoft.copy(alpha = 0.55f)),
-                                                colors = ButtonDefaults.outlinedButtonColors(
-                                                    containerColor = sheetCardBg,
-                                                    contentColor = Color.White
-                                                ),
-                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        if (!providerLabel.isNullOrBlank()) {
+                                            Text(
+                                                text = providerLabel.orEmpty(),
+                                                color = Color(0xFF9EA5C4),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        SelectionContainer {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(max = 170.dp)
+                                                    .verticalScroll(rememberScrollState())
                                             ) {
-                                                Text(
-                                                    text = "${link.title.take(26)} ↗",
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    style = MaterialTheme.typography.labelMedium
-                                                )
+                                                CompositionLocalProvider(LocalLayoutDirection provides outDir) {
+                                                    Text(
+                                                        text = output,
+                                                        color = Color(0xFFF3F5FC),
+                                                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                                                        textAlign = TextAlign.Start,
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
-                                if (storeOptions.isNotEmpty()) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        storeOptions.forEach { store ->
-                                            FilterChip(
-                                                selected = false,
-                                                onClick = { VisualSearchHelper.openUrlInChrome(context, store.url) },
-                                                colors = FilterChipDefaults.filterChipColors(
-                                                    containerColor = sheetCardBg,
-                                                    labelColor = Color.White
-                                                ),
-                                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                                                label = { Text("${store.label} ↗", style = MaterialTheme.typography.labelMedium) }
-                                            )
-                                        }
-                                    }
-                                }
                             }
 
+                            // Two Prominent Equal-Width Side-by-Side Primary Pill Buttons: Copy | Insert
                             Row(
-                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Button(
                                     onClick = {
                                         copyToClipboard(output)
                                         Toast.makeText(context, R.string.ai_copy, Toast.LENGTH_SHORT).show()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White)
+                                    shape = RoundedCornerShape(999.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp),
+                                    modifier = Modifier.weight(1f).height(46.dp)
                                 ) {
-                                    Text(stringResource(R.string.ai_copy))
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ai_copy),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(
+                                        text = stringResource(R.string.ai_copy),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
                                 }
                                 Button(
                                     onClick = {
@@ -11373,59 +12673,143 @@ private fun ScreenScanOverlayContent(
                                         }
                                         onClose()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = sheetCardBg, contentColor = Color.White)
+                                    shape = RoundedCornerShape(999.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = sheetBtnSecondary, contentColor = Color.White),
+                                    border = BorderStroke(1.dp, sheetBorder),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp),
+                                    modifier = Modifier.weight(1f).height(46.dp)
                                 ) {
-                                    Text(stringResource(R.string.ai_insert))
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ai_insert),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(
+                                        text = stringResource(R.string.ai_insert),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
                                 }
-                                if (lastAction == ScanAction.SHOPPING_LINKS && (resultLinks.isNotEmpty() || resultQueries.isNotEmpty())) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            val firstUrl = resultLinks.firstOrNull()?.uri
-                                                ?: "https://www.google.com/search?tbm=shop&q=${android.net.Uri.encode(resultQueries.firstOrNull().orEmpty())}"
-                                            VisualSearchHelper.openUrlInChrome(context, firstUrl)
-                                        },
-                                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                    ) {
-                                        Text(stringResource(R.string.ai_scan_open_chrome))
-                                    }
-                                } else {
-                                    OutlinedButton(
-                                        onClick = { translateCurrentResult(output) },
-                                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                    ) {
-                                        Text(stringResource(R.string.ai_scan_translate_result))
-                                    }
-                                }
-                                OutlinedButton(
-                                    onClick = { shareResultText(output) },
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_scan_share))
-                                }
-                                OutlinedButton(
+                            }
+
+                            HorizontalDivider(color = sheetBorder)
+
+                            // Fixed 4-Column Non-Scrolling Icon Row: Translate | Web Search | Lens | Share
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_ai_translate,
+                                    label = stringResource(R.string.ai_scan_action_translate),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { translateCurrentResult(output) }
+                                )
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_ai_web,
+                                    label = stringResource(R.string.ai_scan_web_search),
+                                    modifier = Modifier.weight(1f),
                                     onClick = {
                                         val q = resultQueries.firstOrNull()
                                             ?: lastSearchQuery
                                             ?: output.lineSequence().firstOrNull().orEmpty().take(120)
                                         VisualSearchHelper.openGoogleWebSearch(context, q)
-                                    },
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_scan_google_web))
-                                }
-                                OutlinedButton(
+                                    }
+                                )
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_ai_lens,
+                                    label = stringResource(R.string.ai_scan_action_lens_short),
+                                    modifier = Modifier.weight(1f),
                                     onClick = {
                                         val thumb = croppedPreview ?: cropSelectedBitmap()
                                         VisualSearchHelper.openLensOrImageShare(context, thumb)
-                                    },
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                                    }
+                                )
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_share,
+                                    label = stringResource(R.string.ai_scan_share),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { shareResultText(output) }
+                                )
+                            }
+
+                            // Clean Store Quick Pills (Digikala | Torob | Google Shop) + Grounded Links
+                            val shopQuery = resultQueries.firstOrNull()
+                                ?: lastSearchQuery
+                                ?: output.lineSequence().firstOrNull().orEmpty().take(90)
+                            val storeOptions = remember(shopQuery) {
+                                VisualSearchHelper.buildStoreSearchLinks(shopQuery)
+                            }
+                            if (storeOptions.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(stringResource(R.string.ai_scan_action_lens))
+                                    storeOptions.take(3).forEachIndexed { sIdx, store ->
+                                        val dotColor = when (sIdx) {
+                                            0 -> Color(0xFFE63946)
+                                            1 -> Color(0xFFD93025)
+                                            else -> sheetAccentSoft
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(14.dp),
+                                            color = sheetCardBg,
+                                            border = BorderStroke(1.dp, sheetBorder),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .clickable { VisualSearchHelper.openUrlInChrome(context, store.url) }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(9.dp)
+                                                        .clip(CircleShape)
+                                                        .background(dotColor)
+                                                )
+                                                Spacer(Modifier.width(6.dp))
+                                                Text(
+                                                    text = store.label,
+                                                    color = Color(0xFFE7EAF6),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (resultLinks.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    resultLinks.take(6).forEach { link ->
+                                        OutlinedButton(
+                                            onClick = { VisualSearchHelper.openUrlInChrome(context, link.uri) },
+                                            border = BorderStroke(1.dp, sheetAccentSoft.copy(alpha = 0.55f)),
+                                            colors = ButtonDefaults.outlinedButtonColors(
+                                                containerColor = sheetCardBg,
+                                                contentColor = Color.White
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Text(
+                                                text = "${link.title.take(26)} ↗",
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -11787,6 +13171,39 @@ private fun ScreenScanOverlayContent(
 }
 
 @Composable
+private fun ScanQuickActionIcon(
+    iconRes: Int,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            tint = Color(0xFFD6DAEE),
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = label,
+            color = Color(0xFFC2C8E4),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
 private fun ScanTile(
     iconRes: Int,
     label: String,
@@ -11797,7 +13214,7 @@ private fun ScanTile(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = tileColor,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
+        border = BorderStroke(1.dp, Color(0xFF2B2F44)),
         modifier = modifier
             .height(74.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -11811,13 +13228,13 @@ private fun ScanTile(
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = Color.White,
+                tint = Color(0xFFF3F5FC),
                 modifier = Modifier.size(22.dp)
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = label,
-                color = Color.White,
+                color = Color(0xFFF3F5FC),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,

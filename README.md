@@ -56,7 +56,7 @@ This repository builds two independent Android APKs so the main keyboard remains
 
 | Module | Application ID | Purpose |
 | :--- | :--- | :--- |
-| `:app` | `helium314.keyboard` | Core keyboard, inline AI panel (`latin/ai/`), encrypted BYOK keystore, Whisper voice, snippets, and Material 3 settings (`AiSettingsScreen.kt`). |
+| `:app` | `helium314.keyboard` | Core keyboard, inline AI panel (`latin/ai/`), encrypted BYOK keystore, Whisper voice, snippets, and MHRBoard Hub (`AiSettingsScreen.kt`). |
 | `:translator-plugin` | `org.heliboard.plugin.translator` | Optional companion app hosting `LocalTranslateService` and ML Kit offline language-pack manager. |
 
 ---

@@ -5,10 +5,10 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
-import android.text.style.UnderlineSpan
 
 data class WordDiffResult(
     val formatted: CharSequence,
@@ -17,8 +17,10 @@ data class WordDiffResult(
 )
 
 object WordDiffFormatter {
-    private val DEL_COLOR = Color.parseColor("#E57373")
-    private val ADD_COLOR = Color.parseColor("#66BB6A")
+    private val DEL_BG = Color.parseColor("#FFFF8B7D")
+    private val DEL_FG = Color.parseColor("#FF2B0906")
+    private val ADD_BG = Color.parseColor("#FF93F0A3")
+    private val ADD_FG = Color.parseColor("#FF0B2913")
 
     fun format(original: String, corrected: String): CharSequence =
         formatDetailed(original, corrected).formatted
@@ -69,26 +71,32 @@ object WordDiffFormatter {
                 }
                 dp[i + 1][j] >= dp[i][j + 1] -> {
                     changes++
-                    add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
+                    add(
+                        oldTokens[i++],
+                        listOf(StrikethroughSpan(), BackgroundColorSpan(DEL_BG), ForegroundColorSpan(DEL_FG))
+                    )
                 }
                 else -> {
                     changes++
                     add(
                         newTokens[j++],
-                        listOf(UnderlineSpan(), StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR))
+                        listOf(StyleSpan(Typeface.BOLD), BackgroundColorSpan(ADD_BG), ForegroundColorSpan(ADD_FG))
                     )
                 }
             }
         }
         while (i < m) {
             changes++
-            add(oldTokens[i++], listOf(StrikethroughSpan(), ForegroundColorSpan(DEL_COLOR)))
+            add(
+                oldTokens[i++],
+                listOf(StrikethroughSpan(), BackgroundColorSpan(DEL_BG), ForegroundColorSpan(DEL_FG))
+            )
         }
         while (j < n) {
             changes++
             add(
                 newTokens[j++],
-                listOf(UnderlineSpan(), StyleSpan(Typeface.BOLD), ForegroundColorSpan(ADD_COLOR))
+                listOf(StyleSpan(Typeface.BOLD), BackgroundColorSpan(ADD_BG), ForegroundColorSpan(ADD_FG))
             )
         }
         return WordDiffResult(sb, changes, hasChanges = changes > 0)
@@ -119,7 +127,8 @@ object WordDiffFormatter {
                 }
                 val end = sb.length
                 sb.setSpan(StrikethroughSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(ForegroundColorSpan(DEL_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(BackgroundColorSpan(DEL_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(DEL_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 changes++
             } else {
                 val start = sb.length
@@ -127,9 +136,9 @@ object WordDiffFormatter {
                     sb.append(corr[j++])
                 }
                 val end = sb.length
-                sb.setSpan(UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(ForegroundColorSpan(ADD_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(BackgroundColorSpan(ADD_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(ADD_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 changes++
             }
         }
@@ -138,16 +147,17 @@ object WordDiffFormatter {
             sb.append(orig.substring(i))
             val end = sb.length
             sb.setSpan(StrikethroughSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(ForegroundColorSpan(DEL_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(BackgroundColorSpan(DEL_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(DEL_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             changes++
         }
         if (j < n) {
             val start = sb.length
             sb.append(corr.substring(j))
             val end = sb.length
-            sb.setSpan(UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(ForegroundColorSpan(ADD_COLOR), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(BackgroundColorSpan(ADD_BG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(ADD_FG), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             changes++
         }
         return WordDiffResult(sb, changes, hasChanges = changes > 0)

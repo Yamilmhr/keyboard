@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.transition.AutoTransition
 import android.transition.TransitionManager
 import android.util.AttributeSet
@@ -18,12 +19,14 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import helium314.keyboard.latin.R
@@ -40,7 +43,7 @@ import kotlin.math.sin
 class MaxHeightScrollView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : ScrollView(context, attrs, defStyleAttr) {
-    private val maxHeightPx = (resources.displayMetrics.density * 110f).toInt()
+    private val maxHeightPx = (resources.displayMetrics.density * 132f).toInt()
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxHeightPx, MeasureSpec.AT_MOST))
     }
@@ -55,7 +58,7 @@ class VoiceWaveformView @JvmOverloads constructor(
     private var tick = 0f
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0xFF8C7DFF.toInt()
+        color = 0xFF787FE8.toInt()
     }
 
     fun setAccentColor(color: Int) {
@@ -115,6 +118,19 @@ class AiInlinePanelView @JvmOverloads constructor(
         fun onStopVoiceRecording()
     }
 
+    private data class PanelPalette(
+        val isDark: Boolean,
+        val bg: Int,
+        val cardBg: Int,
+        val wellBg: Int,
+        val border: Int,
+        val textPrimary: Int,
+        val textMuted: Int,
+        val indigoStart: Int,
+        val indigoEnd: Int,
+        val mint: Int
+    )
+
     private lateinit var topDivider: View
     private lateinit var headerIcon: ImageView
     private lateinit var titleText: TextView
@@ -137,11 +153,11 @@ class AiInlinePanelView @JvmOverloads constructor(
     private lateinit var previewScroll: ScrollView
     private lateinit var previewText: TextView
     private lateinit var errorText: TextView
-    private lateinit var actionsScroll: View
+    private lateinit var actionsRow: View
     private lateinit var btnFallbackAi: Button
-    private lateinit var btnRetry: Button
-    private lateinit var btnCopy: Button
-    private lateinit var btnInsert: Button
+    private lateinit var btnRetry: ImageButton
+    private lateinit var btnCopy: ImageButton
+    private lateinit var btnInsert: ImageButton
     private lateinit var btnApply: Button
 
     private var callbacks: Callbacks? = null
@@ -156,15 +172,44 @@ class AiInlinePanelView @JvmOverloads constructor(
     private var latestCleanResult: String = ""
     private var wasStreaming: Boolean = false
     private var isRecordingVoice: Boolean = false
+    private var applyAsInsert: Boolean = false
     private var selectedVoiceLang: String = "auto"
 
     private fun dp(value: Float): Float = resources.displayMetrics.density * value
     private fun dpInt(value: Float): Int = dp(value).toInt()
-    private fun contrastOn(bgColor: Int): Int = if (ColorUtils.calculateLuminance(bgColor) > 0.52) Color.parseColor("#181825") else Color.WHITE
-    private fun readableAccentOn(bgColor: Int, rawAccent: Int, textPrimary: Int): Int {
-        if (ColorUtils.calculateContrast(rawAccent, bgColor) >= 3.2) return rawAccent
-        val blended = ColorUtils.blendARGB(rawAccent, textPrimary, 0.5f)
-        return if (ColorUtils.calculateContrast(blended, bgColor) >= 3.2) blended else textPrimary
+
+    private fun palette(): PanelPalette {
+        val colors = Settings.getValues().mColors
+        val stripBg = colors.get(ColorType.STRIP_BACKGROUND)
+        val isDark = ColorUtils.calculateLuminance(stripBg) < 0.45
+        return if (isDark) {
+            PanelPalette(
+                isDark = true,
+                bg = 0xFF10121C.toInt(),
+                cardBg = 0xFF1B1E2C.toInt(),
+                wellBg = 0xFF23273A.toInt(),
+                border = 0xFF2B2F44.toInt(),
+                textPrimary = 0xFFF5F6FA.toInt(),
+                textMuted = 0xFF9BA1B8.toInt(),
+                indigoStart = 0xFF787FE8.toInt(),
+                indigoEnd = 0xFF5A61C9.toInt(),
+                mint = 0xFF93F0A3.toInt()
+            )
+        } else {
+            val textPri = colors.get(ColorType.KEY_TEXT)
+            PanelPalette(
+                isDark = false,
+                bg = stripBg,
+                cardBg = colors.get(ColorType.KEY_BACKGROUND),
+                wellBg = ColorUtils.blendARGB(colors.get(ColorType.KEY_BACKGROUND), textPri, 0.08f),
+                border = ColorUtils.setAlphaComponent(textPri, 38),
+                textPrimary = textPri,
+                textMuted = ColorUtils.setAlphaComponent(textPri, 165),
+                indigoStart = 0xFF6B73E0.toInt(),
+                indigoEnd = 0xFF535AC2.toInt(),
+                mint = 0xFF2E7D32.toInt()
+            )
+        }
     }
 
     private fun pillDrawable(fillColor: Int, strokeColor: Int = Color.TRANSPARENT, strokePx: Int = 0, radiusDp: Float = 999f) =
@@ -172,6 +217,11 @@ class AiInlinePanelView @JvmOverloads constructor(
             cornerRadius = dp(radiusDp)
             setColor(fillColor)
             if (strokePx > 0) setStroke(strokePx, strokeColor)
+        }
+
+    private fun gradientPill(startColor: Int, endColor: Int, radiusDp: Float = 999f) =
+        GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(startColor, endColor)).apply {
+            cornerRadius = dp(radiusDp)
         }
 
     override fun onFinishInflate() {
@@ -198,7 +248,7 @@ class AiInlinePanelView @JvmOverloads constructor(
         previewScroll = findViewById(R.id.ai_preview_scroll)
         previewText = findViewById(R.id.ai_preview_text)
         errorText = findViewById(R.id.ai_error_text)
-        actionsScroll = findViewById(R.id.ai_actions_scroll)
+        actionsRow = findViewById(R.id.ai_actions_row)
         btnFallbackAi = findViewById(R.id.ai_btn_fallback_ai)
         btnRetry = findViewById(R.id.ai_btn_retry)
         btnCopy = findViewById(R.id.ai_btn_copy)
@@ -208,10 +258,10 @@ class AiInlinePanelView @JvmOverloads constructor(
         findViewById<ImageButton>(R.id.ai_btn_close).setOnClickListener { callbacks?.onClose() }
         findViewById<ImageButton>(R.id.ai_btn_settings).setOnClickListener { callbacks?.onOpenSettings() }
         btnApply.setOnClickListener {
-            if (isRecordingVoice) {
-                callbacks?.onStopVoiceRecording()
-            } else {
-                callbacks?.onApplyPreview()
+            when {
+                isRecordingVoice -> callbacks?.onStopVoiceRecording()
+                applyAsInsert -> callbacks?.onInsertPreview()
+                else -> callbacks?.onApplyPreview()
             }
         }
         btnInsert.setOnClickListener { callbacks?.onInsertPreview() }
@@ -225,8 +275,13 @@ class AiInlinePanelView @JvmOverloads constructor(
             if (latestCleanResult.isNotEmpty()) {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 cm?.setPrimaryClip(ClipData.newPlainText("MHRBoard AI", latestCleanResult))
-                btnCopy.text = "✓"
-                btnCopy.postDelayed({ btnCopy.text = context.getString(R.string.ai_copy) }, 1200L)
+                val pal = palette()
+                btnCopy.setImageResource(R.drawable.ic_setup_check)
+                btnCopy.setColorFilter(pal.mint)
+                btnCopy.postDelayed({
+                    btnCopy.setImageResource(R.drawable.ic_ai_copy)
+                    btnCopy.setColorFilter(palette().textPrimary)
+                }, 1200L)
             }
         }
     }
@@ -255,12 +310,10 @@ class AiInlinePanelView @JvmOverloads constructor(
     }
 
     private fun refreshPromptBarVisuals() {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
+        val pal = palette()
         val strokePx = dpInt(if (promptCaptureActive) 1.5f else 1f).coerceAtLeast(1)
-        val strokeCol = if (promptCaptureActive) accent else ColorUtils.setAlphaComponent(textPrimary, 42)
-        customPromptRow.background = pillDrawable(colors.get(ColorType.KEY_BACKGROUND), strokeCol, strokePx, 12f)
+        val strokeCol = if (promptCaptureActive) pal.indigoStart else pal.border
+        customPromptRow.background = pillDrawable(pal.cardBg, strokeCol, strokePx, 12f)
         if (promptText.isEmpty()) {
             val hintRes = when {
                 promptCaptureActive && isEmptyFieldHint -> R.string.ai_typing_generate_prompt_active
@@ -269,86 +322,51 @@ class AiInlinePanelView @JvmOverloads constructor(
                 else -> R.string.ai_custom_prompt_hint
             }
             customPromptDisplay.text = context.getString(hintRes)
-            customPromptDisplay.setTextColor(if (promptCaptureActive) accent else ColorUtils.setAlphaComponent(textPrimary, 145))
+            customPromptDisplay.setTextColor(if (promptCaptureActive) pal.indigoStart else pal.textMuted)
         } else {
             customPromptDisplay.text = if (promptCaptureActive) "$promptText|" else promptText
-            customPromptDisplay.setTextColor(textPrimary)
+            customPromptDisplay.setTextColor(pal.textPrimary)
         }
     }
 
     fun applyThemeColors() {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val solidAccent = colors.get(ColorType.ACTION_KEY_BACKGROUND)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), solidAccent, textPrimary)
-        val cardFill = colors.get(ColorType.KEY_BACKGROUND)
-        val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 36)
+        val pal = palette()
         val stroke1dp = dpInt(1f).coerceAtLeast(1)
 
-        setBackgroundColor(colors.get(ColorType.STRIP_BACKGROUND))
-        topDivider.setBackgroundColor(ColorUtils.setAlphaComponent(textPrimary, 24))
-        headerIcon.setColorFilter(accent)
+        setBackgroundColor(pal.bg)
+        topDivider.setBackgroundColor(pal.border)
+        headerIcon.setColorFilter(pal.indigoStart)
 
-        resultCard.background = pillDrawable(cardFill, subtleBorder, stroke1dp, 14f)
-        titleText.setTextColor(textPrimary)
-        loadingText.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 210))
-        loadingProgress.indeterminateTintList = ColorStateList.valueOf(accent)
-        diffSummary.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 170))
-        previewText.setTextColor(textPrimary)
-        errorText.setTextColor(0xFFE57373.toInt())
+        resultCard.background = pillDrawable(pal.cardBg, pal.border, stroke1dp, 16f)
+        titleText.setTextColor(pal.textPrimary)
+        loadingText.setTextColor(pal.textMuted)
+        loadingProgress.indeterminateTintList = ColorStateList.valueOf(pal.indigoStart)
+        diffSummary.setTextColor(pal.textMuted)
+        previewText.setTextColor(pal.textPrimary)
+        errorText.setTextColor(if (pal.isDark) 0xFFFF8A80.toInt() else 0xFFC62828.toInt())
 
-        val onSolidAccent = contrastOn(solidAccent)
-        btnApply.background = pillDrawable(solidAccent)
-        btnApply.setTextColor(onSolidAccent)
-        btnRunPrompt.background = pillDrawable(solidAccent)
-        btnRunPrompt.setTextColor(onSolidAccent)
+        btnApply.background = gradientPill(pal.indigoStart, pal.indigoEnd, 999f)
+        btnApply.setTextColor(Color.WHITE)
+        btnRunPrompt.background = gradientPill(pal.indigoStart, pal.indigoEnd, 999f)
+        btnRunPrompt.setTextColor(Color.WHITE)
 
-        btnInsert.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
-        btnInsert.setTextColor(accent)
+        btnFallbackAi.background = pillDrawable(ColorUtils.setAlphaComponent(pal.indigoStart, 36), pal.indigoStart, stroke1dp, 999f)
+        btnFallbackAi.setTextColor(if (pal.isDark) 0xFFA7ADFF.toInt() else pal.indigoEnd)
 
-        btnFallbackAi.background = pillDrawable(ColorUtils.setAlphaComponent(accent, 28), accent, stroke1dp)
-        btnFallbackAi.setTextColor(accent)
+        val circleWell = pillDrawable(pal.wellBg, pal.border, stroke1dp, 999f)
+        btnCopy.background = circleWell
+        btnCopy.setColorFilter(pal.textPrimary)
+        btnInsert.background = pillDrawable(pal.wellBg, pal.border, stroke1dp, 999f)
+        btnInsert.setColorFilter(pal.textPrimary)
+        btnRetry.background = pillDrawable(pal.wellBg, pal.border, stroke1dp, 999f)
+        btnRetry.setColorFilter(pal.textPrimary)
 
-        btnCopy.background = pillDrawable(cardFill, subtleBorder, stroke1dp)
-        btnCopy.setTextColor(textPrimary)
+        btnClearPrompt.background = pillDrawable(Color.TRANSPARENT, pal.border, stroke1dp, 999f)
+        btnClearPrompt.setTextColor(pal.textMuted)
 
-        btnRetry.background = pillDrawable(cardFill, subtleBorder, stroke1dp)
-        btnRetry.setTextColor(textPrimary)
-
-        btnClearPrompt.background = pillDrawable(Color.TRANSPARENT, subtleBorder, stroke1dp)
-        btnClearPrompt.setTextColor(ColorUtils.setAlphaComponent(textPrimary, 200))
-
-        colors.setColor(findViewById<ImageButton>(R.id.ai_btn_close), ColorType.TOOL_BAR_KEY)
-        colors.setColor(findViewById<ImageButton>(R.id.ai_btn_settings), ColorType.TOOL_BAR_KEY)
+        findViewById<ImageButton>(R.id.ai_btn_close).setColorFilter(pal.textMuted)
+        findViewById<ImageButton>(R.id.ai_btn_settings).setColorFilter(pal.textMuted)
         refreshPromptBarVisuals()
-    }
-
-    private fun styleActionButtons(primaryTarget: Button?) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val solidAccent = colors.get(ColorType.ACTION_KEY_BACKGROUND)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), solidAccent, textPrimary)
-        val cardFill = colors.get(ColorType.KEY_BACKGROUND)
-        val subtleBorder = ColorUtils.setAlphaComponent(textPrimary, 36)
-        val stroke1dp = dpInt(1f).coerceAtLeast(1)
-        val onSolidAccent = contrastOn(solidAccent)
-
-        listOf(btnApply, btnInsert, btnCopy).forEach { btn ->
-            when (btn) {
-                primaryTarget -> {
-                    btn.background = pillDrawable(solidAccent)
-                    btn.setTextColor(onSolidAccent)
-                }
-                btnInsert -> {
-                    btn.background = pillDrawable(cardFill, ColorUtils.setAlphaComponent(accent, 140), stroke1dp)
-                    btn.setTextColor(accent)
-                }
-                else -> {
-                    btn.background = pillDrawable(cardFill, subtleBorder, stroke1dp)
-                    btn.setTextColor(textPrimary)
-                }
-            }
-        }
     }
 
     private fun styleEngineBadge(label: String) {
@@ -356,32 +374,34 @@ class AiInlinePanelView @JvmOverloads constructor(
             engineBadge.isVisible = false
             return
         }
-        val colors = Settings.getValues().mColors
-        val stripBg = colors.get(ColorType.STRIP_BACKGROUND)
-        val isDark = ColorUtils.calculateLuminance(stripBg) < 0.45
+        val pal = palette()
         val isOffline = label.contains("Offline", ignoreCase = true)
-        val badgeText = if (isOffline) (if (isDark) 0xFF81C784.toInt() else 0xFF2E7D32.toInt())
-        else readableAccentOn(stripBg, colors.get(ColorType.ACTION_KEY_BACKGROUND), colors.get(ColorType.KEY_TEXT))
-        val badgeBg = ColorUtils.setAlphaComponent(badgeText, 32)
+        val badgeText = if (isOffline) pal.mint else (if (pal.isDark) 0xFFA7ADFF.toInt() else pal.indigoEnd)
+        val badgeBg = if (isOffline && pal.isDark) 0xFF1C3828.toInt() else ColorUtils.setAlphaComponent(badgeText, 28)
         engineBadge.isVisible = true
         engineBadge.text = label
         engineBadge.setTextColor(badgeText)
-        engineBadge.background = pillDrawable(badgeBg, ColorUtils.setAlphaComponent(badgeText, 80), dpInt(1f).coerceAtLeast(1))
+        engineBadge.background = pillDrawable(badgeBg, ColorUtils.setAlphaComponent(badgeText, 95), dpInt(1f).coerceAtLeast(1))
     }
 
     private fun styleMarkdownToggle(stripEnabled: Boolean) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
+        val pal = palette()
         btnMarkdownToggle.text = context.getString(
             if (stripEnabled) R.string.ai_plain_text_on else R.string.ai_markdown_raw
         )
-        btnMarkdownToggle.setTextColor(if (stripEnabled) accent else ColorUtils.setAlphaComponent(textPrimary, 190))
+        btnMarkdownToggle.setTextColor(if (stripEnabled) pal.textPrimary else pal.textMuted)
         btnMarkdownToggle.background = pillDrawable(
-            if (stripEnabled) ColorUtils.setAlphaComponent(accent, 28) else Color.TRANSPARENT,
-            if (stripEnabled) ColorUtils.setAlphaComponent(accent, 120) else ColorUtils.setAlphaComponent(textPrimary, 50),
+            pal.wellBg,
+            if (stripEnabled) pal.indigoStart else pal.border,
             dpInt(1f).coerceAtLeast(1)
         )
+    }
+
+    private fun setApplyIcon(iconRes: Int?) {
+        val d = iconRes?.let { ContextCompat.getDrawable(context, it)?.mutate() }
+        d?.setTint(Color.WHITE)
+        d?.setBounds(0, 0, dpInt(16f), dpInt(16f))
+        btnApply.setCompoundDrawablesRelative(d, null, null, null)
     }
 
     fun render(mode: AiActionMode, state: AiPanelUiState) {
@@ -425,45 +445,42 @@ class AiInlinePanelView @JvmOverloads constructor(
         )
         customPromptRow.isVisible = (mode == AiActionMode.ASSIST)
 
-        val activeColors = Settings.getValues().mColors
-        val activeAccent = readableAccentOn(
-            activeColors.get(ColorType.STRIP_BACKGROUND),
-            activeColors.get(ColorType.ACTION_KEY_BACKGROUND),
-            activeColors.get(ColorType.KEY_TEXT)
-        )
+        val pal = palette()
 
         when (state) {
             is AiPanelUiState.VoiceRecording -> {
                 isRecordingVoice = true
+                applyAsInsert = false
                 resultCard.isVisible = true
                 resultCard.background = pillDrawable(
-                    ColorUtils.setAlphaComponent(activeAccent, 22),
-                    ColorUtils.setAlphaComponent(activeAccent, 185),
+                    ColorUtils.setAlphaComponent(pal.indigoStart, 26),
+                    pal.indigoStart,
                     dpInt(1.5f).coerceAtLeast(1),
-                    14f
+                    16f
                 )
                 loadingRow.isVisible = true
                 loadingProgress.isVisible = false
                 voiceWaveform.isVisible = true
-                voiceWaveform.setAccentColor(activeAccent)
+                voiceWaveform.setAccentColor(pal.indigoStart)
                 voiceWaveform.pushAmplitude(state.amplitude)
                 loadingText.text = String.format(Locale.US, "00:%02d", state.seconds)
-                loadingText.setTextColor(activeAccent)
+                loadingText.setTextColor(pal.indigoStart)
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
-                actionsScroll.isVisible = true
+                actionsRow.isVisible = true
                 btnApply.isVisible = true
                 btnApply.text = context.getString(R.string.ai_voice_done) + " ✓"
+                setApplyIcon(null)
                 btnRetry.isVisible = false
                 btnInsert.isVisible = false
                 btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false
-                styleActionButtons(btnApply)
                 styleEngineBadge(context.getString(R.string.ai_engine_whisper))
             }
             is AiPanelUiState.VoiceTranscribing -> {
                 isRecordingVoice = false
+                applyAsInsert = false
                 resultCard.isVisible = true
                 loadingRow.isVisible = true
                 loadingProgress.isVisible = true
@@ -472,12 +489,12 @@ class AiInlinePanelView @JvmOverloads constructor(
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 styleEngineBadge(context.getString(R.string.ai_engine_whisper))
             }
             is AiPanelUiState.ReadyPrompt -> {
                 isRecordingVoice = false
-                btnApply.text = context.getString(R.string.ai_replace)
+                applyAsInsert = false
                 isEmptyFieldHint = state.isEmptyField
                 refreshPromptBarVisuals()
                 latestCleanResult = ""
@@ -485,12 +502,14 @@ class AiInlinePanelView @JvmOverloads constructor(
                 loadingProgress.isVisible = true
                 voiceWaveform.isVisible = false
                 metaRow.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge("")
             }
             is AiPanelUiState.Loading -> {
+                isRecordingVoice = false
+                applyAsInsert = false
                 isEmptyFieldHint = false
                 latestCleanResult = ""
                 resultCard.isVisible = true
@@ -501,7 +520,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 metaRow.isVisible = false
                 previewScroll.isVisible = false
                 errorText.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge("")
@@ -510,10 +529,10 @@ class AiInlinePanelView @JvmOverloads constructor(
                 latestCleanResult = state.partialText
                 resultCard.isVisible = true
                 resultCard.background = pillDrawable(
-                    activeColors.get(ColorType.KEY_BACKGROUND),
-                    ColorUtils.setAlphaComponent(activeAccent, 165),
+                    pal.cardBg,
+                    pal.indigoStart,
                     dpInt(1.5f).coerceAtLeast(1),
-                    14f
+                    16f
                 )
                 loadingRow.isVisible = true
                 loadingProgress.isVisible = true
@@ -524,14 +543,13 @@ class AiInlinePanelView @JvmOverloads constructor(
                 previewText.text = state.partialText
                 previewScroll.post { previewScroll.fullScroll(View.FOCUS_DOWN) }
                 errorText.isVisible = false
-                actionsScroll.isVisible = false
+                actionsRow.isVisible = false
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnFallbackAi.isVisible = false; btnRetry.isVisible = false
                 styleEngineBadge(state.engineLabel)
             }
             is AiPanelUiState.Preview -> {
                 isRecordingVoice = false
-                btnApply.text = context.getString(R.string.ai_replace)
                 val activeText = state.activeText
                 latestCleanResult = activeText
                 resultCard.isVisible = true
@@ -539,7 +557,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 voiceWaveform.isVisible = false
                 previewScroll.isVisible = true
                 errorText.isVisible = false
-                actionsScroll.isVisible = true
+                actionsRow.isVisible = true
 
                 var summaryLabel = ""
                 if (mode == AiActionMode.GRAMMAR && !state.snapshot.isEmptyGeneration) {
@@ -567,27 +585,32 @@ class AiInlinePanelView @JvmOverloads constructor(
 
                 val allowReplace = !state.snapshot.isEmptyGeneration &&
                     state.outputType == AiAssistOutputType.REWRITE
-                btnApply.isVisible = allowReplace
-                btnInsert.isVisible = true
-                btnInsert.text = context.getString(
-                    if (state.outputType == AiAssistOutputType.APPEND) R.string.ai_append else R.string.ai_insert
-                )
                 btnCopy.isVisible = true
-                btnCopy.text = context.getString(R.string.ai_copy)
+                btnCopy.setImageResource(R.drawable.ic_ai_copy)
+                btnCopy.setColorFilter(pal.textPrimary)
                 btnRetry.isVisible = true
                 btnFallbackAi.isVisible = false
 
-                val primaryBtn = when {
-                    allowReplace -> btnApply
-                    state.outputType == AiAssistOutputType.PROSE -> btnCopy
-                    else -> btnInsert
+                if (allowReplace) {
+                    applyAsInsert = false
+                    btnInsert.isVisible = true
+                    btnApply.isVisible = true
+                    btnApply.text = context.getString(R.string.ai_replace)
+                    setApplyIcon(R.drawable.ic_ai_replace)
+                } else {
+                    applyAsInsert = true
+                    btnInsert.isVisible = false
+                    btnApply.isVisible = true
+                    btnApply.text = context.getString(
+                        if (state.outputType == AiAssistOutputType.APPEND) R.string.ai_append else R.string.ai_insert
+                    )
+                    setApplyIcon(R.drawable.ic_ai_insert)
                 }
-                styleActionButtons(primaryBtn)
                 styleEngineBadge(state.engineLabel)
             }
             is AiPanelUiState.Error -> {
                 isRecordingVoice = false
-                btnApply.text = context.getString(R.string.ai_replace)
+                applyAsInsert = false
                 latestCleanResult = ""
                 resultCard.isVisible = true
                 loadingRow.isVisible = false
@@ -596,7 +619,7 @@ class AiInlinePanelView @JvmOverloads constructor(
                 previewScroll.isVisible = false
                 errorText.isVisible = true
                 errorText.text = state.message
-                actionsScroll.isVisible = true
+                actionsRow.isVisible = true
                 btnApply.isVisible = false; btnInsert.isVisible = false; btnCopy.isVisible = false
                 btnRetry.isVisible = true; btnFallbackAi.isVisible = state.showAiFallbackButton
                 styleEngineBadge("")
@@ -613,8 +636,8 @@ class AiInlinePanelView @JvmOverloads constructor(
             ModeTab(AiActionMode.GRAMMAR, R.drawable.ic_ai_grammar, R.string.ai_grammar),
             ModeTab(AiActionMode.TONE, R.drawable.ic_ai_tone, R.string.ai_tone),
             ModeTab(AiActionMode.ASSIST, R.drawable.ic_ai_assist, R.string.ai_tab_assist),
-            ModeTab(AiActionMode.SNIPPETS, R.drawable.ic_snippets, R.string.toolbar_snippets),
-            ModeTab(AiActionMode.VOICE, R.drawable.ic_ai_mic, R.string.ai_tab_voice)
+            ModeTab(AiActionMode.VOICE, R.drawable.ic_ai_mic, R.string.ai_tab_voice),
+            ModeTab(AiActionMode.SNIPPETS, R.drawable.ic_snippets, R.string.toolbar_snippets)
         ).forEach { tab ->
             addModeTab(modeTabsContainer, tab.iconRes, context.getString(tab.labelRes), selected = (tab.mode == active)) {
                 if (tab.mode != currentMode) callbacks?.onSwitchMode(tab.mode)
@@ -629,39 +652,44 @@ class AiInlinePanelView @JvmOverloads constructor(
         selected: Boolean,
         onClick: () -> Unit
     ) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
-        val fgColor = if (selected) accent else ColorUtils.setAlphaComponent(textPrimary, 215)
-        val fillColor = if (selected) ColorUtils.setAlphaComponent(accent, 34) else colors.get(ColorType.KEY_BACKGROUND)
-        val strokeColor = if (selected) accent else ColorUtils.setAlphaComponent(textPrimary, 34)
-        val strokePx = dpInt(if (selected) 1.4f else 1f).coerceAtLeast(1)
-
-        val pill = LinearLayout(context).apply {
-            orientation = HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dpInt(10f), dpInt(5f), dpInt(10f), dpInt(5f))
-            background = pillDrawable(fillColor, strokeColor, strokePx, 14f)
+        val pal = palette()
+        val item = LinearLayout(context).apply {
+            orientation = VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dpInt(2f), dpInt(4f), dpInt(2f), dpInt(2f))
             contentDescription = label
             setOnClickListener { onClick() }
         }
+        val pillBox = FrameLayout(context).apply {
+            background = if (selected) {
+                gradientPill(pal.indigoStart, pal.indigoEnd, 999f)
+            } else {
+                pillDrawable(Color.TRANSPARENT, Color.TRANSPARENT, 0, 999f)
+            }
+        }
         val icon = ImageView(context).apply {
             setImageResource(iconRes)
-            setColorFilter(fgColor)
+            setColorFilter(if (selected) Color.WHITE else pal.textMuted)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        pill.addView(icon, LayoutParams(dpInt(14f), dpInt(14f)).apply { marginEnd = dpInt(5f) })
+        pillBox.addView(
+            icon,
+            FrameLayout.LayoutParams(dpInt(17f), dpInt(17f), Gravity.CENTER)
+        )
+        item.addView(pillBox, LayoutParams(dpInt(44f), dpInt(28f)))
+
         val tv = TextView(context).apply {
             text = label
-            textSize = 11.5f
+            textSize = 10f
             maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
             if (selected) setTypeface(typeface, Typeface.BOLD)
-            setTextColor(fgColor)
+            setTextColor(if (selected) pal.textPrimary else pal.textMuted)
+            setPadding(0, dpInt(3f), 0, 0)
         }
-        pill.addView(tv, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-        parent.addView(pill, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-            marginEnd = dpInt(6f)
-        })
+        item.addView(tv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        parent.addView(item, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
     }
 
     private fun rebuildPresets(mode: AiActionMode) {
@@ -726,26 +754,24 @@ class AiInlinePanelView @JvmOverloads constructor(
         accentOutline: Boolean = false,
         onClick: () -> Unit
     ) {
-        val colors = Settings.getValues().mColors
-        val textPrimary = colors.get(ColorType.KEY_TEXT)
-        val accent = readableAccentOn(colors.get(ColorType.STRIP_BACKGROUND), colors.get(ColorType.ACTION_KEY_BACKGROUND), textPrimary)
+        val pal = palette()
         val fillColor = when {
-            selected -> ColorUtils.setAlphaComponent(accent, 38)
-            accentOutline -> ColorUtils.setAlphaComponent(accent, 18)
-            else -> colors.get(ColorType.KEY_BACKGROUND)
+            selected -> ColorUtils.setAlphaComponent(pal.indigoStart, 46)
+            accentOutline -> ColorUtils.setAlphaComponent(pal.indigoStart, 22)
+            else -> pal.wellBg
         }
         val strokeColor = when {
-            selected -> accent
-            accentOutline -> ColorUtils.setAlphaComponent(accent, 150)
-            else -> ColorUtils.setAlphaComponent(textPrimary, 36)
+            selected -> pal.indigoStart
+            accentOutline -> ColorUtils.setAlphaComponent(pal.indigoStart, 160)
+            else -> pal.border
         }
         val strokePx = dpInt(if (selected) 1.4f else 1f).coerceAtLeast(1)
         val chip = TextView(context).apply {
             text = label
-            textSize = 12f
+            textSize = 11.5f
             if (bold || selected) setTypeface(typeface, Typeface.BOLD)
             setPadding(dpInt(12f), dpInt(6f), dpInt(12f), dpInt(6f))
-            setTextColor(if (selected || accentOutline) accent else textPrimary)
+            setTextColor(if (selected || accentOutline) (if (pal.isDark) 0xFFA7ADFF.toInt() else pal.indigoEnd) else pal.textPrimary)
             background = pillDrawable(fillColor, strokeColor, strokePx, 18f)
             setOnClickListener { onClick() }
         }

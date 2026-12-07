@@ -8,7 +8,7 @@ object Links {
     const val DICTIONARY_EMOJI_CLDR_SUFFIX = "emoji_cldr_signal_dictionaries/"
     const val GITHUB = "https://github.com/Yamilmhr/keyboard"
     const val LICENSE = "$GITHUB/blob/main/LICENSE"
-    const val WIKI_URL = "$GITHUB/wiki"
+    const val WIKI_URL = "$GITHUB/blob/main/README.md"
     const val LAYOUT_WIKI_URL = "$GITHUB/blob/main/layouts.md"
     const val CUSTOM_LAYOUTS = "$GITHUB/discussions/categories/custom-layout"
     const val CUSTOM_COLORS = "$GITHUB/discussions/categories/custom-colors"
@@ -19,7 +19,7 @@ object Links {
     const val BACKGROUND_GESTURE_DATA_VIDEO_YOUTUBE = "https://youtu.be/VJLzVEhY2PY"
     const val BACKGROUND_GESTURE_DATA_WIKI = "$WIKI_URL/Background-Gesture-Data-Gathering"
     const val SWIPE_O_SCOPE = "https://codeberg.org/eclexic/swipe-o-scope"
-    const val COMMUNITY_LINKS = "$GITHUB#to-community"
+    const val COMMUNITY_LINKS = "$GITHUB/discussions"
 }
 
 val combiningRange = 0x300..0x35b

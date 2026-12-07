@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -45,6 +46,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -669,22 +671,67 @@ private fun ScreenScanOverlayContent(
                     )
                 }
 
-                // Multi-object selector dots when multiple objects detected
+                // Subtler center pulse dot for multi-object targets (pill selector chips sit cleanly below)
                 if (detectedObjects.size > 1 && !isLoading && resultText == null && errorText == null) {
                     detectedObjects.forEach { obj ->
                         val ox = ((obj.left + obj.right) / 2f) * size.width
                         val oy = ((obj.top + obj.bottom) / 2f) * size.height
                         val isCurrent = abs(cropBox.left - obj.left) < 0.02f && abs(cropBox.top - obj.top) < 0.02f
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.85f),
-                            radius = if (isCurrent) 11.dp.toPx() else 8.dp.toPx(),
-                            center = Offset(ox, oy)
-                        )
-                        drawCircle(
-                            color = if (isCurrent) Color(0xFFF58B42) else Color(0xFF7B61FF),
+                            color = Color.White.copy(alpha = if (isCurrent) 0.90f else 0.72f),
                             radius = if (isCurrent) 7.dp.toPx() else 5.dp.toPx(),
                             center = Offset(ox, oy)
                         )
+                        drawCircle(
+                            color = if (isCurrent) Color(0xFF787FE8) else Color(0xFFE8853A),
+                            radius = if (isCurrent) 4.5.dp.toPx() else 3.2.dp.toPx(),
+                            center = Offset(ox, oy)
+                        )
+                    }
+                }
+            }
+
+            // Floating labeled multi-object pill selector bar anchored cleanly beneath cropBox
+            if (detectedObjects.size > 1 && !isLoading && resultText == null && errorText == null) {
+                val pillY = ((cropBox.bottom * canvasHeightPx) + with(density) { 10.dp.toPx() })
+                    .coerceIn(with(density) { 80.dp.toPx() }, (canvasHeightPx * 0.56f))
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset { IntOffset(0, pillY.roundToInt()) }
+                        .padding(horizontal = 16.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    detectedObjects.take(5).forEachIndexed { idx, obj ->
+                        val isCurrent = abs(cropBox.left - obj.left) < 0.02f && abs(cropBox.top - obj.top) < 0.02f
+                        val chipLabel = obj.label.trim().takeIf { it.isNotEmpty() }
+                            ?: stringResource(R.string.ai_scan_object_label, idx + 1)
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (isCurrent) Color(0xFF6E75DF) else Color(0xFFE8853A),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = Color.White.copy(alpha = if (isCurrent) 0.55f else 0.25f)
+                            ),
+                            shadowElevation = 6.dp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable {
+                                    userModifiedCrop = true
+                                    cropBox = CropBox(obj.left, obj.top, obj.right, obj.bottom)
+                                }
+                        ) {
+                            Text(
+                                text = chipLabel,
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -773,17 +820,19 @@ private fun ScreenScanOverlayContent(
         }
         }
 
-        // Frosted Charcoal Mockup Bottom Sheet (Swipe down or tap handle to collapse)
-        val sheetBg = Color(0xFF282932).copy(alpha = 0.94f)
-        val sheetCardBg = Color(0xFF34353E)
-        val sheetAccent = Color(0xFF7B61FF)
-        val sheetAccentSoft = Color(0xFF9C8CFF)
+        // Obsidian-Indigo Mockup v2 Bottom Sheet
+        val sheetBg = Color(0xFF171923).copy(alpha = 0.97f)
+        val sheetCardBg = Color(0xFF1B1E2C)
+        val sheetBtnSecondary = Color(0xFF23273A)
+        val sheetBorder = Color(0xFF2B2F44)
+        val sheetAccent = Color(0xFF5A61C9)
+        val sheetAccentSoft = Color(0xFF787FE8)
 
         if (sheetCollapsed) {
             Surface(
                 shape = RoundedCornerShape(999.dp),
-                color = Color(0xFF282932).copy(alpha = 0.94f),
-                border = BorderStroke(1.5.dp, sheetAccentSoft.copy(alpha = 0.70f)),
+                color = sheetBg,
+                border = BorderStroke(1.5.dp, sheetAccentSoft.copy(alpha = 0.72f)),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -817,7 +866,7 @@ private fun ScreenScanOverlayContent(
         Surface(
             shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
             color = sheetBg,
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+            border = BorderStroke(1.dp, sheetBorder),
             modifier = Modifier
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
@@ -826,10 +875,10 @@ private fun ScreenScanOverlayContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 12.dp),
+                    .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Sheet Handle + Language Switcher + Collapse Toggle
+                // Sheet Handle + Language/Re-select Switcher + Collapse Toggle
                 var handleDragAccum by remember { mutableStateOf(0f) }
                 Row(
                     modifier = Modifier
@@ -848,19 +897,20 @@ private fun ScreenScanOverlayContent(
                                 }
                             )
                         }
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = Color.White.copy(alpha = 0.08f),
+                        color = sheetBtnSecondary,
+                        border = BorderStroke(1.dp, sheetBorder),
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
                             .clickable { showLanguageDrawer = !showLanguageDrawer }
                     ) {
                         Text(
                             text = "$targetLanguage ▾",
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = Color(0xFFD6DAEE),
                             style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
@@ -876,115 +926,142 @@ private fun ScreenScanOverlayContent(
                             modifier = Modifier
                                 .size(width = 40.dp, height = 4.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.36f))
+                                .background(Color(0xFF4C5374))
                         )
                     }
-                    Text(
-                        text = "▼",
-                        color = Color.White.copy(alpha = 0.60f),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { sheetCollapsed = true }
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
+                    if (isLoading || resultText != null || errorText != null) {
+                        Text(
+                            text = stringResource(R.string.ai_scan_recrop),
+                            color = sheetAccentSoft,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable {
+                                    resultText = null
+                                    errorText = null
+                                    resultLinks = emptyList()
+                                    resultQueries = emptyList()
+                                    isLoading = false
+                                }
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "▼",
+                            color = Color(0xFF9EA5C4),
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { sheetCollapsed = true }
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                if (showLanguageDrawer && resultText != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("فارسی", "English", "العربية", "Deutsch").forEach { lang ->
+                            val isSelected = targetLanguage == lang
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    targetLanguage = lang
+                                    ScreenScanStore.setTargetLanguage(context, lang)
+                                    showLanguageDrawer = false
+                                    translateCurrentResult(resultText.orEmpty())
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = sheetCardBg,
+                                    labelColor = Color(0xFFD6DAEE),
+                                    selectedContainerColor = sheetAccent,
+                                    selectedLabelColor = Color.White
+                                ),
+                                border = BorderStroke(1.dp, if (isSelected) sheetAccentSoft else sheetBorder),
+                                label = { Text(lang, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium) }
+                            )
+                        }
+                    }
                 }
 
                 if (isLoading || resultText != null || errorText != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            croppedPreview?.let { thumb ->
-                                Image(
-                                    bitmap = thumb.asImageBitmap(),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-                            Text(
-                                text = providerLabel ?: stringResource(R.string.ai_scan),
-                                color = Color.White,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        TextButton(onClick = {
-                            resultText = null
-                            errorText = null
-                            resultLinks = emptyList()
-                            resultQueries = emptyList()
-                            isLoading = false
-                        }) {
-                            Text(stringResource(R.string.ai_scan_recrop), color = sheetAccentSoft)
-                        }
-                    }
-
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-
                     when {
                         isLoading -> {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = sheetCardBg,
+                                border = BorderStroke(1.dp, sheetBorder),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                CircularProgressIndicator(
-                                    color = sheetAccentSoft,
-                                    modifier = Modifier.size(22.dp),
-                                    strokeWidth = 2.5.dp
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = stringResource(
-                                        when (lastAction) {
-                                            ScanAction.IDENTIFY_FOR_SEARCH -> R.string.ai_scan_identifying_search
-                                            ScanAction.ASK_VOICE -> R.string.ai_scan_analyzing_voice
-                                            ScanAction.SHOPPING_LINKS -> R.string.ai_scan_searching_shop
-                                            else -> R.string.ai_scan_analyzing
-                                        }
-                                    ),
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    CircularProgressIndicator(
+                                        color = sheetAccentSoft,
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.5.dp
+                                    )
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(
+                                        text = stringResource(
+                                            when (lastAction) {
+                                                ScanAction.IDENTIFY_FOR_SEARCH -> R.string.ai_scan_identifying_search
+                                                ScanAction.ASK_VOICE -> R.string.ai_scan_analyzing_voice
+                                                ScanAction.SHOPPING_LINKS -> R.string.ai_scan_searching_shop
+                                                else -> R.string.ai_scan_analyzing
+                                            }
+                                        ),
+                                        color = Color(0xFFF1F3FA),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
                             }
                         }
                         errorText != null -> {
                             val err = errorText.orEmpty()
-                            CompositionLocalProvider(
-                                LocalLayoutDirection provides if (containsRtlChars(err)) LayoutDirection.Rtl else LayoutDirection.Ltr
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color(0xFF281920),
+                                border = BorderStroke(1.dp, Color(0xFF6E2F3A)),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = err,
-                                    color = Color(0xFFFF8A80),
-                                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                                    textAlign = TextAlign.Start,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = onOpenSettings,
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_settings_btn))
-                                }
-                                Button(
-                                    onClick = {
-                                        val act = if (lastAction == ScanAction.ASK_VOICE) ScanAction.EXPLAIN else (lastAction ?: ScanAction.OCR)
-                                        runVision(act, customQuestion.takeIf { it.isNotBlank() })
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_retry))
+                                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    CompositionLocalProvider(
+                                        LocalLayoutDirection provides if (containsRtlChars(err)) LayoutDirection.Rtl else LayoutDirection.Ltr
+                                    ) {
+                                        Text(
+                                            text = err,
+                                            color = Color(0xFFFF8A80),
+                                            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                                            textAlign = TextAlign.Start,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(
+                                            onClick = onOpenSettings,
+                                            border = BorderStroke(1.dp, sheetBorder),
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text(stringResource(R.string.ai_settings_btn))
+                                        }
+                                        Button(
+                                            onClick = {
+                                                val act = if (lastAction == ScanAction.ASK_VOICE) ScanAction.EXPLAIN else (lastAction ?: ScanAction.OCR)
+                                                runVision(act, customQuestion.takeIf { it.isNotBlank() })
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text(stringResource(R.string.ai_retry))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -992,135 +1069,94 @@ private fun ScreenScanOverlayContent(
                             val output = resultText.orEmpty()
                             val outDir = if (containsRtlChars(output)) LayoutDirection.Rtl else LayoutDirection.Ltr
 
+                            // Mockup 2 Top Result Card with Thumbnail + Result Text
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 color = sheetCardBg,
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
+                                border = BorderStroke(1.dp, sheetBorder),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                SelectionContainer {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(max = 190.dp)
-                                            .verticalScroll(rememberScrollState())
-                                            .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        CompositionLocalProvider(LocalLayoutDirection provides outDir) {
-                                            Text(
-                                                text = output,
-                                                color = Color.White,
-                                                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                                                textAlign = TextAlign.Start,
-                                                modifier = Modifier.fillMaxWidth()
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    croppedPreview?.let { thumb ->
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = Color(0xFF0D0F18),
+                                            border = BorderStroke(1.dp, sheetBorder)
+                                        ) {
+                                            Image(
+                                                bitmap = thumb.asImageBitmap(),
+                                                contentDescription = null,
+                                                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)),
+                                                contentScale = ContentScale.Crop
                                             )
                                         }
                                     }
-                                }
-                            }
-
-                            if (resultLinks.isNotEmpty() || lastAction == ScanAction.SHOPPING_LINKS) {
-                                val shopQuery = resultQueries.firstOrNull()
-                                    ?: lastSearchQuery
-                                    ?: output.lineSequence().firstOrNull().orEmpty().take(90)
-                                val storeOptions = remember(shopQuery) {
-                                    VisualSearchHelper.buildStoreSearchLinks(shopQuery)
-                                }
-                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                                    Text(
-                                        text = stringResource(R.string.ai_scan_shop_links_title),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = sheetAccentSoft,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                                if (lastAction == ScanAction.SHOPPING_LINKS) {
-                                    Button(
-                                        onClick = {
-                                            val thumb = croppedPreview ?: cropSelectedBitmap()
-                                            VisualSearchHelper.openLensOrImageShare(context, thumb)
-                                        },
-                                        shape = RoundedCornerShape(14.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF4737A8),
-                                            contentColor = Color.White
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                                        modifier = Modifier.fillMaxWidth()
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_ai_lens),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(R.string.ai_scan_visual_lens_btn),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
-                                if (resultLinks.isNotEmpty()) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        resultLinks.take(8).forEach { link ->
-                                            OutlinedButton(
-                                                onClick = { VisualSearchHelper.openUrlInChrome(context, link.uri) },
-                                                border = BorderStroke(1.dp, sheetAccentSoft.copy(alpha = 0.55f)),
-                                                colors = ButtonDefaults.outlinedButtonColors(
-                                                    containerColor = sheetCardBg,
-                                                    contentColor = Color.White
-                                                ),
-                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        if (!providerLabel.isNullOrBlank()) {
+                                            Text(
+                                                text = providerLabel.orEmpty(),
+                                                color = Color(0xFF9EA5C4),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        SelectionContainer {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(max = 170.dp)
+                                                    .verticalScroll(rememberScrollState())
                                             ) {
-                                                Text(
-                                                    text = "${link.title.take(26)} ↗",
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    style = MaterialTheme.typography.labelMedium
-                                                )
+                                                CompositionLocalProvider(LocalLayoutDirection provides outDir) {
+                                                    Text(
+                                                        text = output,
+                                                        color = Color(0xFFF3F5FC),
+                                                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                                                        textAlign = TextAlign.Start,
+                                                        modifier = Modifier.fillMaxWidth()
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
-                                if (storeOptions.isNotEmpty()) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        storeOptions.forEach { store ->
-                                            FilterChip(
-                                                selected = false,
-                                                onClick = { VisualSearchHelper.openUrlInChrome(context, store.url) },
-                                                colors = FilterChipDefaults.filterChipColors(
-                                                    containerColor = sheetCardBg,
-                                                    labelColor = Color.White
-                                                ),
-                                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                                                label = { Text("${store.label} ↗", style = MaterialTheme.typography.labelMedium) }
-                                            )
-                                        }
-                                    }
-                                }
                             }
 
+                            // Two Prominent Equal-Width Side-by-Side Primary Pill Buttons: Copy | Insert
                             Row(
-                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Button(
                                     onClick = {
                                         copyToClipboard(output)
                                         Toast.makeText(context, R.string.ai_copy, Toast.LENGTH_SHORT).show()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White)
+                                    shape = RoundedCornerShape(999.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = sheetAccent, contentColor = Color.White),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp),
+                                    modifier = Modifier.weight(1f).height(46.dp)
                                 ) {
-                                    Text(stringResource(R.string.ai_copy))
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ai_copy),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(
+                                        text = stringResource(R.string.ai_copy),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
                                 }
                                 Button(
                                     onClick = {
@@ -1131,59 +1167,143 @@ private fun ScreenScanOverlayContent(
                                         }
                                         onClose()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = sheetCardBg, contentColor = Color.White)
+                                    shape = RoundedCornerShape(999.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = sheetBtnSecondary, contentColor = Color.White),
+                                    border = BorderStroke(1.dp, sheetBorder),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp),
+                                    modifier = Modifier.weight(1f).height(46.dp)
                                 ) {
-                                    Text(stringResource(R.string.ai_insert))
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_ai_insert),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(
+                                        text = stringResource(R.string.ai_insert),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
                                 }
-                                if (lastAction == ScanAction.SHOPPING_LINKS && (resultLinks.isNotEmpty() || resultQueries.isNotEmpty())) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            val firstUrl = resultLinks.firstOrNull()?.uri
-                                                ?: "https://www.google.com/search?tbm=shop&q=${android.net.Uri.encode(resultQueries.firstOrNull().orEmpty())}"
-                                            VisualSearchHelper.openUrlInChrome(context, firstUrl)
-                                        },
-                                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                    ) {
-                                        Text(stringResource(R.string.ai_scan_open_chrome))
-                                    }
-                                } else {
-                                    OutlinedButton(
-                                        onClick = { translateCurrentResult(output) },
-                                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                    ) {
-                                        Text(stringResource(R.string.ai_scan_translate_result))
-                                    }
-                                }
-                                OutlinedButton(
-                                    onClick = { shareResultText(output) },
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_scan_share))
-                                }
-                                OutlinedButton(
+                            }
+
+                            HorizontalDivider(color = sheetBorder)
+
+                            // Fixed 4-Column Non-Scrolling Icon Row: Translate | Web Search | Lens | Share
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_ai_translate,
+                                    label = stringResource(R.string.ai_scan_action_translate),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { translateCurrentResult(output) }
+                                )
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_ai_web,
+                                    label = stringResource(R.string.ai_scan_web_search),
+                                    modifier = Modifier.weight(1f),
                                     onClick = {
                                         val q = resultQueries.firstOrNull()
                                             ?: lastSearchQuery
                                             ?: output.lineSequence().firstOrNull().orEmpty().take(120)
                                         VisualSearchHelper.openGoogleWebSearch(context, q)
-                                    },
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                                ) {
-                                    Text(stringResource(R.string.ai_scan_google_web))
-                                }
-                                OutlinedButton(
+                                    }
+                                )
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_ai_lens,
+                                    label = stringResource(R.string.ai_scan_action_lens_short),
+                                    modifier = Modifier.weight(1f),
                                     onClick = {
                                         val thumb = croppedPreview ?: cropSelectedBitmap()
                                         VisualSearchHelper.openLensOrImageShare(context, thumb)
-                                    },
-                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                                    }
+                                )
+                                ScanQuickActionIcon(
+                                    iconRes = R.drawable.ic_share,
+                                    label = stringResource(R.string.ai_scan_share),
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { shareResultText(output) }
+                                )
+                            }
+
+                            // Clean Store Quick Pills (Digikala | Torob | Google Shop) + Grounded Links
+                            val shopQuery = resultQueries.firstOrNull()
+                                ?: lastSearchQuery
+                                ?: output.lineSequence().firstOrNull().orEmpty().take(90)
+                            val storeOptions = remember(shopQuery) {
+                                VisualSearchHelper.buildStoreSearchLinks(shopQuery)
+                            }
+                            if (storeOptions.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(stringResource(R.string.ai_scan_action_lens))
+                                    storeOptions.take(3).forEachIndexed { sIdx, store ->
+                                        val dotColor = when (sIdx) {
+                                            0 -> Color(0xFFE63946)
+                                            1 -> Color(0xFFD93025)
+                                            else -> sheetAccentSoft
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(14.dp),
+                                            color = sheetCardBg,
+                                            border = BorderStroke(1.dp, sheetBorder),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .clickable { VisualSearchHelper.openUrlInChrome(context, store.url) }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(9.dp)
+                                                        .clip(CircleShape)
+                                                        .background(dotColor)
+                                                )
+                                                Spacer(Modifier.width(6.dp))
+                                                Text(
+                                                    text = store.label,
+                                                    color = Color(0xFFE7EAF6),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            if (resultLinks.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    resultLinks.take(6).forEach { link ->
+                                        OutlinedButton(
+                                            onClick = { VisualSearchHelper.openUrlInChrome(context, link.uri) },
+                                            border = BorderStroke(1.dp, sheetAccentSoft.copy(alpha = 0.55f)),
+                                            colors = ButtonDefaults.outlinedButtonColors(
+                                                containerColor = sheetCardBg,
+                                                contentColor = Color.White
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Text(
+                                                text = "${link.title.take(26)} ↗",
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -1545,6 +1665,39 @@ private fun ScreenScanOverlayContent(
 }
 
 @Composable
+private fun ScanQuickActionIcon(
+    iconRes: Int,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            tint = Color(0xFFD6DAEE),
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = label,
+            color = Color(0xFFC2C8E4),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
 private fun ScanTile(
     iconRes: Int,
     label: String,
@@ -1555,7 +1708,7 @@ private fun ScanTile(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = tileColor,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
+        border = BorderStroke(1.dp, Color(0xFF2B2F44)),
         modifier = modifier
             .height(74.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -1569,13 +1722,13 @@ private fun ScanTile(
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = Color.White,
+                tint = Color(0xFFF3F5FC),
                 modifier = Modifier.size(22.dp)
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 text = label,
-                color = Color.White,
+                color = Color(0xFFF3F5FC),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,

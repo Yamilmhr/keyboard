@@ -1029,7 +1029,7 @@ New dictionary:
         Submitted data will be downloaded and deleted from the ProtonMail mailbox where it is stored at our earliest convenience.
         After the gesture data gathering phase has ended, the accumulated data set from all users will be published under the Creative Commons BY-SA 4.0 license.\n\n
 
-        As part of trying to protect your privacy, you won\'t be listed explicitly as an author. Your credit will be as \"The HeliBoard Gesture Data Project Contributors.\" It should not be possible to connect the data you generate in this screen to your identity. However, it might be possible to determine which gestures were made by the same person.
+        As part of trying to protect your privacy, you won\'t be listed explicitly as an author. Your credit will be as \"The MHRBoard Gesture Data Project Contributors.\" It should not be possible to connect the data you generate in this screen to your identity. However, it might be possible to determine which gestures were made by the same person.
         This can be done e.g. from a custom keyboard layout, keyboard dimensions, language, or individual gesturing style.\n\n
     </string>
     <!-- Button text for showing gesture_data_description_privacy
@@ -1058,7 +1058,7 @@ New dictionary:
     <!-- Text requesting the user to gesture a word
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_please_type">Please gesture type:</string>
-    <!-- Text requesting the user to switch to HeliBoard, in case a different keyboard app is active
+    <!-- Text requesting the user to switch to MHRBoard, in case a different keyboard app is active
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_please_switch_keyboard">Please switch to %s</string>
     <!-- Button for saving data and go to next word (now only shows up when the word %s is not in suggestions)
@@ -1144,7 +1144,7 @@ New dictionary:
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_promotion_message">
         Hey there!\n
-        Since you installed the gesture typing library, you might be interested in HeliBoard\'s project for creating a fully open gesture typing library.
+        Since you installed the gesture typing library, you might be interested in MHRBoard\'s project for creating a fully open gesture typing library.
         You can help by contributing gesture data. For more information visit the gesture data gathering screen.
     </string>
     <!-- Message asking the user to contribute to gesture data gathering again (dialog in main settings)
@@ -1178,7 +1178,7 @@ New dictionary:
     <!-- Info dialog main message (other sections in different strings)
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_background_gathering_info_message">
-        Turning on background data collection allows Heliboard to record gestures you type in other apps.
+        Turning on background data collection allows MHRBoard to record gestures you type in other apps.
         This is very useful for the gesture typing project as it can produce a considerable amount of data, albeit at lower quality than active gathering.
         Background data collection is not a replacement for actively gathered data, it is meant to be an addition, as data quality is more important than quantity.\n\n
         Background gathering has high potential of collecting data that you may consider too private to share, even when published anonymously.
@@ -1512,5 +1512,46 @@ New dictionary:
     <string name="ai_scan_object_mlkit">Offline (ML Kit)</string>
     <string name="ai_scan_object_gemini">AI (Gemini)</string>
     <string name="ai_scan_object_manual">Manual</string>
+    <string name="ai_hub_title">MHRBoard Hub</string>
+    <string name="ai_hub_step_1_short">1. Keyboard</string>
+    <string name="ai_hub_step_2_short">2. Scan</string>
+    <string name="ai_hub_step_3_short">3. AI</string>
+    <string name="ai_hub_status_active">Active</string>
+    <string name="ai_hub_status_enable">Enable</string>
+    <string name="ai_hub_status_select">Select</string>
+    <string name="ai_hub_status_bubble">Bubble</string>
+    <string name="ai_hub_status_grant">Setup</string>
+    <string name="ai_hub_status_ready">Ready</string>
+    <string name="ai_hub_status_setup">Setup</string>
+    <string name="ai_hub_status_on">ON</string>
+    <string name="ai_hub_status_off">OFF</string>
+    <string name="ai_hub_scan_desc">Floating bubble for quick screen analysis</string>
+    <string name="ai_hub_voice_desc">Instant real-time Whisper transcription</string>
+    <string name="ai_hub_translator_desc">Language packs for local offline use</string>
+    <string name="ai_hub_snippets_desc">Create and manage reusable text</string>
+    <string name="ai_hub_snippets_active">%1$d Active</string>
+    <string name="ai_hub_engine_title">AI Engine</string>
+    <string name="ai_hub_engine_subtitle">Configure your processing core</string>
+    <string name="ai_hub_selected">Selected</string>
+    <string name="ai_hub_test_connection">Test Connection</string>
+    <string name="ai_hub_edit_credentials">API Key, Model &amp; URL</string>
+    <string name="ai_hub_hero_desc">Screen Scan • Whisper Voice • Translator • AI Engine</string>
+    <string name="ai_hub_open_btn">Open</string>
+    <string name="ai_scan_web_search">Web Search</string>
+    <string name="ai_scan_action_lens_short">Lens</string>
+    <string name="ai_scan_object_label">Object %1$d</string>
+    <string name="ai_processtext_title">MHRBoard AI</string>
+    <string name="settings_group_typing">Typing &amp; Languages</string>
+    <string name="settings_group_tools">Correction &amp; Tools</string>
+    <string name="settings_group_system">System &amp; About</string>
+    <string name="settings_sub_preferences">Vibration, sound, row heights…</string>
+    <string name="settings_sub_appearance">Themes, dark mode, layouts…</string>
+    <string name="settings_sub_toolbar">Customize shortcuts &amp; tools…</string>
+    <string name="settings_sub_gesture">Glide typing, dynamic trails…</string>
+    <string name="settings_sub_correction">Auto-correction, predictions…</string>
+    <string name="settings_sub_layouts">Extra symbols &amp; number row…</string>
+    <string name="settings_sub_dictionaries">Manage personal &amp; offline dicts…</string>
+    <string name="settings_sub_advanced">Keypress sound, privacy, backup…</string>
+    <string name="settings_sub_about">Version, updates, licenses…</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

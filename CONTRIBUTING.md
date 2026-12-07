@@ -41,8 +41,8 @@ Thank you for your interest in contributing to **MHRBoard** (`Yamilmhr/keyboard`
 * **Offline Translator Plugin (`:translator-plugin`):**
   * `helium314.keyboard.latin.ai.translate.PluginLocalTranslationEngine` — binds via `Messenger` IPC to `org.heliboard.plugin.translator.LocalTranslateService`.
   * `translator-plugin/.../MainActivity.kt` & `LocalTranslateService.kt` — standalone ML Kit model manager and offline translation service.
-* **Settings UI:**
-  * `helium314.keyboard.settings.screens.AiSettingsScreen.kt` — Jetpack Compose Material 3 configuration screen.
+* **Settings & MHRBoard Hub UI:**
+  * `helium314.keyboard.settings.screens.AiSettingsScreen.kt` — Jetpack Compose MHRBoard Hub dashboard & configuration screen.
 
 ---
 
