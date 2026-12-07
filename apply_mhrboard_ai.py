@@ -5938,7 +5938,42 @@ patch("app/src/main/AndroidManifest.xml",
     ],
     '        <package android:name="org.heliboard.plugin.translator" />\n        <package android:name="com.google.android.googlequicksearchbox" />\n        <package android:name="com.google.ar.lens" />\n        <package android:name="com.android.chrome" />\n    </queries>'
 )
-patch("app/src/main/AndroidManifest.xml", '            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>', '            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>\n\n        <activity android:name="helium314.keyboard.latin.ai.ui.AiProcessTextActivity"\n            android:exported="true"\n            android:label="@string/ai_assist"\n            android:excludeFromRecents="true"\n            android:theme="@style/TransparentActivityTheme"\n            android:windowSoftInputMode="adjustResize">\n            <intent-filter>\n                <action android:name="android.intent.action.PROCESS_TEXT" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="text/plain" />\n            </intent-filter>\n        </activity>')
+_manifest_proc_old_no_affinity = '''            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>
+
+        <activity android:name="helium314.keyboard.latin.ai.ui.AiProcessTextActivity"
+            android:exported="true"
+            android:label="@string/ai_assist"
+            android:excludeFromRecents="true"
+            android:theme="@style/TransparentActivityTheme"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>'''
+_manifest_proc_new_with_affinity = '''            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>
+
+        <activity android:name="helium314.keyboard.latin.ai.ui.AiProcessTextActivity"
+            android:exported="true"
+            android:label="@string/ai_assist"
+            android:taskAffinity="${applicationId}.aitools"
+            android:excludeFromRecents="true"
+            android:theme="@style/TransparentActivityTheme"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>'''
+patch("app/src/main/AndroidManifest.xml",
+    [
+        _manifest_proc_old_no_affinity,
+        '            android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>',
+    ],
+    _manifest_proc_new_with_affinity
+)
 _manifest_proc_only = '''            <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -5949,11 +5984,16 @@ _manifest_proc_voice = _manifest_proc_only + '''
 
         <activity android:name="helium314.keyboard.latin.ai.voice.VoicePermissionActivity"
             android:exported="false"
+            android:taskAffinity="${applicationId}.aitools"
             android:theme="@style/TransparentActivityTheme"
             android:excludeFromRecents="true" />'''
-patch("app/src/main/AndroidManifest.xml",
-    [_manifest_proc_voice, _manifest_proc_only],
-    _manifest_proc_voice + '''
+_manifest_proc_voice_old = _manifest_proc_only + '''
+
+        <activity android:name="helium314.keyboard.latin.ai.voice.VoicePermissionActivity"
+            android:exported="false"
+            android:theme="@style/TransparentActivityTheme"
+            android:excludeFromRecents="true" />'''
+_manifest_scan_activities_old = '''
 
         <activity android:name="helium314.keyboard.latin.ai.scan.ScreenCapturePermissionActivity"
             android:exported="false"
@@ -5978,7 +6018,42 @@ patch("app/src/main/AndroidManifest.xml",
             android:launchMode="singleTop"
             android:theme="@style/TransparentActivityTheme"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />'''
+_manifest_scan_activities_new = '''
+
+        <activity android:name="helium314.keyboard.latin.ai.scan.ScreenCapturePermissionActivity"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.screenscan"
+            android:theme="@style/TransparentActivityTheme"
+            android:excludeFromRecents="true"
+            android:finishOnTaskLaunch="true"
+            android:noHistory="true" />
+
+        <activity android:name="helium314.keyboard.latin.ai.scan.ScreenScanTrampolineActivity"
+            android:exported="true"
+            android:taskAffinity="${applicationId}.screenscan"
+            android:theme="@style/TransparentActivityTheme"
+            android:excludeFromRecents="true"
+            android:finishOnTaskLaunch="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="helium314.keyboard.latin.ai.scan.ScreenScanOverlayActivity"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.screenscan"
+            android:excludeFromRecents="true"
+            android:finishOnTaskLaunch="true"
+            android:launchMode="singleTop"
+            android:theme="@style/TransparentActivityTheme"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />'''
+patch("app/src/main/AndroidManifest.xml",
+    [_manifest_proc_voice_old + _manifest_scan_activities_old, _manifest_proc_voice, _manifest_proc_voice_old, _manifest_proc_only],
+    _manifest_proc_voice + _manifest_scan_activities_new + '''
 
         <service android:name="helium314.keyboard.latin.ai.scan.AiAssistInteractionService"
             android:label="@string/ai_scan"
@@ -7304,6 +7379,262 @@ patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
 patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
     '                                content = { Text("Crash report files found") },\n                            )\n                        } else if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS) {\n                            GestureDataGatheringSettings.GestureDataPromotionReminderDialog()\n                        }\n                    }',
     '                                content = { Text("Crash report files found") },\n                            )\n                        }\n                    }'
+)
+patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
+    'import android.content.Context\nimport android.content.Intent',
+    'import android.content.Context\nimport android.content.Intent\nimport android.graphics.Color as AndroidColor'
+)
+patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
+    'import androidx.activity.ComponentActivity\nimport androidx.activity.enableEdgeToEdge',
+    'import androidx.activity.ComponentActivity\nimport androidx.activity.SystemBarStyle\nimport androidx.activity.enableEdgeToEdge'
+)
+patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
+    'import androidx.compose.material3.TopAppBar',
+    'import androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.TopAppBar\nimport androidx.compose.material3.TopAppBarDefaults'
+)
+patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
+    '''        cv.setContent {
+            Theme {
+                Surface {''',
+    '''        cv.setContent {
+            Theme {
+                Surface(color = MaterialTheme.colorScheme.background) {'''
+)
+patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
+    '''                                TopAppBar(
+                                    title = { Text(stringResource(R.string.android_spell_checker_settings)) },
+                                    windowInsets = WindowInsets(0),''',
+    '''                                TopAppBar(
+                                    title = { Text(stringResource(R.string.android_spell_checker_settings)) },
+                                    colors = TopAppBarDefaults.topAppBarColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                        navigationIconContentColor = MaterialTheme.colorScheme.onSurface
+                                    ),
+                                    windowInsets = WindowInsets(0),'''
+)
+patch("app/src/main/java/helium314/keyboard/settings/SettingsActivity.kt",
+    '        enableEdgeToEdge()',
+    '        enableEdgeToEdge(\n            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),\n            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)\n        )'
+)
+
+write("app/src/main/java/helium314/keyboard/latin/utils/Theme.kt", """// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.utils
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+
+private val MhrObsidianColorScheme = darkColorScheme(
+    primary = Color(0xFF787FE8),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF282D5C),
+    onPrimaryContainer = Color(0xFFD6DAEE),
+    secondary = Color(0xFF8C9EFF),
+    onSecondary = Color(0xFF0D0F18),
+    secondaryContainer = Color(0xFF232638),
+    onSecondaryContainer = Color(0xFFD6DAEE),
+    tertiary = Color(0xFF93F0A3),
+    onTertiary = Color(0xFF0B2913),
+    tertiaryContainer = Color(0xFF1C3828),
+    onTertiaryContainer = Color(0xFF93F0A3),
+    background = Color(0xFF0D0F18),
+    onBackground = Color(0xFFF3F5FC),
+    surface = Color(0xFF0D0F18),
+    onSurface = Color(0xFFF3F5FC),
+    surfaceVariant = Color(0xFF171923),
+    onSurfaceVariant = Color(0xFF9EA5C4),
+    surfaceContainerLowest = Color(0xFF0A0C14),
+    surfaceContainerLow = Color(0xFF131622),
+    surfaceContainer = Color(0xFF11131F),
+    surfaceContainerHigh = Color(0xFF171923),
+    surfaceContainerHighest = Color(0xFF1E2232),
+    outline = Color(0xFF2B2F44),
+    outlineVariant = Color(0xFF2B2F44),
+    error = Color(0xFFFF8A80),
+    onError = Color(0xFF3E1B20),
+    errorContainer = Color(0xFF3E1B20),
+    onErrorContainer = Color(0xFFFFA8AD)
+)
+
+@Composable
+@Suppress("UNUSED_PARAMETER")
+fun Theme(dark: Boolean = true, content: @Composable () -> Unit) {
+    val material3 = Typography()
+    MaterialTheme(
+        colorScheme = MhrObsidianColorScheme,
+        typography = Typography(
+            titleLarge = material3.titleLarge.copy(fontWeight = FontWeight.Bold),
+            titleMedium = material3.titleMedium.copy(fontWeight = FontWeight.Bold),
+            titleSmall = material3.titleSmall.copy(fontWeight = FontWeight.Bold)
+        ),
+        content = content
+    )
+}
+
+const val previewDark = true
+""")
+
+patch("app/src/main/java/helium314/keyboard/settings/SearchScreen.kt",
+    'import androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.Icon',
+    'import androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.material3.ExperimentalMaterial3Api\nimport androidx.compose.material3.HorizontalDivider\nimport androidx.compose.material3.Icon'
+)
+patch("app/src/main/java/helium314/keyboard/settings/SearchScreen.kt",
+    'import androidx.compose.material3.TopAppBar\nimport androidx.compose.runtime.Composable',
+    'import androidx.compose.material3.TopAppBar\nimport androidx.compose.material3.TopAppBarDefaults\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.graphics.Color'
+)
+patch("app/src/main/java/helium314/keyboard/settings/SearchScreen.kt",
+    '''                    TopAppBar(
+                        title = title,
+                        windowInsets = WindowInsets(0),''',
+    '''                    TopAppBar(
+                        title = title,
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                            actionIconContentColor = Color(0xFFA7ADFF)
+                        ),
+                        windowInsets = WindowInsets(0),'''
+)
+patch("app/src/main/java/helium314/keyboard/settings/SearchScreen.kt",
+    '''                                    DropdownMenu(
+                                        expanded = showMenu,
+                                        onDismissRequest = { showMenu = false }
+                                    )''',
+    '''                                    DropdownMenu(
+                                        expanded = showMenu,
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        onDismissRequest = { showMenu = false }
+                                    )'''
+)
+patch("app/src/main/java/helium314/keyboard/settings/SearchScreen.kt",
+    '''                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface
+                        )
+                    )
+                }
+            }''',
+    '''                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                            unfocusedIndicatorColor = MaterialTheme.colorScheme.outline
+                        )
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+            }'''
+)
+patch("app/src/main/java/helium314/keyboard/settings/SearchScreen.kt",
+    '''        TextField(
+            value = search,
+            onValueChange = onSearchChange,
+            modifier = modifier.focusRequester(focusRequester),''',
+    '''        TextField(
+            value = search,
+            onValueChange = onSearchChange,
+            shape = RoundedCornerShape(14.dp),
+            modifier = modifier.focusRequester(focusRequester),'''
+)
+
+patch("app/src/main/java/helium314/keyboard/settings/preferences/Preference.kt",
+    'import androidx.annotation.DrawableRes\nimport androidx.compose.foundation.clickable',
+    'import androidx.annotation.DrawableRes\nimport androidx.compose.foundation.BorderStroke\nimport androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.Box\nimport androidx.compose.foundation.layout.size\nimport androidx.compose.foundation.shape.CircleShape'
+)
+patch("app/src/main/java/helium314/keyboard/settings/preferences/Preference.kt",
+    'import androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier',
+    'import androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.graphics.Color'
+)
+patch("app/src/main/java/helium314/keyboard/settings/preferences/Preference.kt",
+    '''    Column {
+        HorizontalDivider()
+        Text(
+            text = title,
+            modifier = modifier.padding(top = 12.dp, start = 16.dp, end = 8.dp, bottom = 8.dp),
+            color = MaterialTheme.colorScheme.secondary,
+            style = MaterialTheme.typography.titleSmall
+        )
+    }''',
+    '''    Column {
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        Text(
+            text = title,
+            modifier = modifier.padding(top = 14.dp, start = 16.dp, end = 8.dp, bottom = 6.dp),
+            color = MaterialTheme.colorScheme.secondary,
+            style = MaterialTheme.typography.labelLarge
+        )
+    }'''
+)
+patch("app/src/main/java/helium314/keyboard/settings/preferences/Preference.kt",
+    '''        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .heightIn(min = 44.dp)
+            .padding(vertical = 10.dp, horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null)
+            IconOrImage(icon, name, 32)''',
+    '''        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .heightIn(min = 48.dp)
+            .padding(vertical = 10.dp, horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Surface(
+                shape = CircleShape,
+                color = Color(0xFF232638),
+                border = BorderStroke(1.dp, Color(0xFF2E334B)),
+                modifier = Modifier.size(38.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    CompositionLocalProvider(LocalContentColor provides Color(0xFFA7ADFF)) {
+                        IconOrImage(icon, name, 22)
+                    }
+                }
+            }
+        }'''
+)
+
+patch("app/src/main/java/helium314/keyboard/settings/dialogs/ThreeButtonAlertDialog.kt",
+    'import androidx.compose.foundation.layout.Arrangement',
+    'import androidx.compose.foundation.BorderStroke\nimport androidx.compose.foundation.layout.Arrangement\nimport androidx.compose.foundation.shape.RoundedCornerShape'
+)
+patch("app/src/main/java/helium314/keyboard/settings/dialogs/ThreeButtonAlertDialog.kt",
+    '''            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = contentColorFor(MaterialTheme.colorScheme.surface),
+            )''',
+    '''            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            )'''
+)
+
+patch("app/src/main/java/helium314/keyboard/settings/WelcomeWizard.kt",
+    '''    val stepBackgroundColor = Color(ContextCompat.getColor(ctx, R.color.setup_step_background))
+    val textColor = Color(ContextCompat.getColor(ctx, R.color.setup_text_action))
+    val textColorDim = textColor.copy(alpha = 0.5f)
+    val titleColor = Color(ContextCompat.getColor(ctx, R.color.setup_text_title))''',
+    '''    val stepBackgroundColor = Color(0xFF171923)
+    val textColor = Color(0xFFF3F5FC)
+    val textColorDim = Color(0xFF9EA5C4)
+    val titleColor = Color(0xFF8C9EFF)'''
 )
 write("app/src/main/java/helium314/keyboard/settings/screens/MainSettingsScreen.kt", """// SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
@@ -9347,6 +9678,8 @@ object ScreenScanStore {
     const val PREF_SCAN_TARGET_LANG = "pref_ai_screen_scan_target_lang"
     const val PREF_DOCKER_TRIGGER_MODE = "pref_ai_docker_trigger_mode"
     const val PREF_OBJECT_DETECTION_MODE = "pref_ai_object_detection_mode"
+    const val PREF_ARMED_QUICK_ACTION = "pref_ai_armed_quick_action"
+    const val PREF_PENDING_QUICK_ACTION = "pref_ai_pending_quick_action"
     const val CHANNEL_ID = "ai_screen_scan_channel"
 
     @Volatile
@@ -9380,23 +9713,40 @@ object ScreenScanStore {
     }
 
     @Synchronized
-    fun setPendingQuickAction(action: ScanQuickAction) {
+    fun setPendingQuickAction(action: ScanQuickAction, context: Context? = null) {
         pendingQuickAction = action
+        context?.prefs()?.edit { putString(PREF_PENDING_QUICK_ACTION, action.name) }
     }
 
     @Synchronized
-    fun consumeQuickAction(): ScanQuickAction {
-        val action = pendingQuickAction
+    fun consumeQuickAction(context: Context? = null): ScanQuickAction {
+        val action = if (pendingQuickAction != ScanQuickAction.NONE) {
+            pendingQuickAction
+        } else {
+            val saved = context?.prefs()?.getString(PREF_PENDING_QUICK_ACTION, null)
+            ScanQuickAction.entries.firstOrNull { it.name == saved } ?: ScanQuickAction.NONE
+        }
         pendingQuickAction = ScanQuickAction.NONE
+        context?.prefs()?.edit { remove(PREF_PENDING_QUICK_ACTION) }
         return action
     }
 
     @Synchronized
-    fun getArmedQuickAction(): ScanQuickAction = armedQuickAction
+    fun getArmedQuickAction(context: Context? = null): ScanQuickAction {
+        if (armedQuickAction == ScanQuickAction.NONE && context != null) {
+            val saved = context.prefs().getString(PREF_ARMED_QUICK_ACTION, null)
+            armedQuickAction = ScanQuickAction.entries.firstOrNull { it.name == saved } ?: ScanQuickAction.NONE
+        }
+        return armedQuickAction
+    }
 
     @Synchronized
-    fun setArmedQuickAction(action: ScanQuickAction) {
+    fun setArmedQuickAction(action: ScanQuickAction, context: Context? = null) {
         armedQuickAction = action
+        context?.prefs()?.edit {
+            if (action == ScanQuickAction.NONE) remove(PREF_ARMED_QUICK_ACTION)
+            else putString(PREF_ARMED_QUICK_ACTION, action.name)
+        }
     }
 
     @JvmStatic
@@ -9972,6 +10322,7 @@ object ScreenScanObjectDetector {
             val options = ObjectDetectorOptions.Builder()
                 .setDetectorMode(ObjectDetectorOptions.SINGLE_IMAGE_MODE)
                 .enableMultipleObjects()
+                .enableClassification()
                 .build()
             val detector = ObjectDetection.getClient(options)
             cont.invokeOnCancellation {
@@ -10357,7 +10708,7 @@ class ScreenCapturePermissionActivity : Activity() {
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
         if (mpm == null) {
             ScreenScanFloatingService.notifyCaptureFinished(this)
-            finish()
+            finishCleanly()
             return
         }
         @Suppress("DEPRECATION")
@@ -10378,7 +10729,15 @@ class ScreenCapturePermissionActivity : Activity() {
         } else {
             ScreenScanFloatingService.notifyCaptureFinished(this)
         }
-        finish()
+        finishCleanly()
+    }
+
+    private fun finishCleanly() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            finishAndRemoveTask()
+        } else {
+            finish()
+        }
         disableTransition()
     }
 
@@ -10528,7 +10887,7 @@ object ScreenScanCaptureCoordinator {
     private fun launchMediaProjection(context: Context, fromKeyboard: Boolean) {
         val intent = Intent(context, ScreenCapturePermissionActivity::class.java).apply {
             putExtra(ScreenCapturePermissionActivity.EXTRA_FROM_KEYBOARD, fromKeyboard)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
         }
         context.startActivity(intent)
     }
@@ -10825,7 +11184,7 @@ class ScreenScanFloatingService : Service() {
     private fun scheduleAutoDock() {
         if (isRadialOpen) return
         handler.removeCallbacks(idleDockRunnable)
-        val delay = if (ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE) 5500L else 3500L
+        val delay = if (ScreenScanStore.getArmedQuickAction(this) != ScanQuickAction.NONE) 5500L else 3500L
         handler.postDelayed(idleDockRunnable, delay)
     }
 
@@ -10838,7 +11197,7 @@ class ScreenScanFloatingService : Service() {
         val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
         val curW = resources.displayMetrics.widthPixels
         val isLeft = lp.x + sizePx / 2 < curW / 2
-        val armed = ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE
+        val armed = ScreenScanStore.getArmedQuickAction(this) != ScanQuickAction.NONE
         lp.x = if (isLeft) -(sizePx * if (armed) 0.22f else 0.42f).toInt() else curW - (sizePx * if (armed) 0.78f else 0.58f).toInt()
         isDocked = true
         runCatching { wm.updateViewLayout(v, lp) }
@@ -10895,7 +11254,7 @@ class ScreenScanFloatingService : Service() {
     private fun updateBubbleAppearance() {
         val v = bubbleView ?: return
         val density = resources.displayMetrics.density
-        val armed = ScreenScanStore.getArmedQuickAction()
+        val armed = ScreenScanStore.getArmedQuickAction(this)
         v.setImageResource(iconResForAction(armed))
         if (armed == ScanQuickAction.NONE) {
             v.clearColorFilter()
@@ -10918,16 +11277,16 @@ class ScreenScanFloatingService : Service() {
     }
 
     private fun armQuickScanAction(action: ScanQuickAction) {
-        val current = ScreenScanStore.getArmedQuickAction()
+        val current = ScreenScanStore.getArmedQuickAction(this)
         closeRadialMenu(instant = true)
         if (current == action) {
-            ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+            ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
             updateBubbleAppearance()
             Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
             scheduleAutoDock()
             return
         }
-        ScreenScanStore.setArmedQuickAction(action)
+        ScreenScanStore.setArmedQuickAction(action, applicationContext)
         updateBubbleAppearance()
         val actionName = getString(labelResForAction(action))
         val hintRes = if (ScreenScanStore.getDockerTriggerMode(this) == DockerTriggerMode.SECOND_LONG_PRESS) {
@@ -10941,10 +11300,10 @@ class ScreenScanFloatingService : Service() {
 
     private fun launchQuickScanAction(action: ScanQuickAction) {
         closeRadialMenu(instant = true)
-        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
         updateBubbleAppearance()
         bubbleView?.visibility = View.GONE
-        ScreenScanStore.setPendingQuickAction(action)
+        ScreenScanStore.setPendingQuickAction(action, applicationContext)
         handler.postDelayed({
             ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
         }, 90L)
@@ -10952,7 +11311,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun stopFloatingServiceCompletely() {
         closeRadialMenu(instant = true)
-        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
         ScreenScanStore.setFloatingEnabled(applicationContext, false)
         removeOverlayViews()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -10999,7 +11358,7 @@ class ScreenScanFloatingService : Service() {
             setOnClickListener { closeRadialMenu(instant = false) }
         }
 
-        val armed = ScreenScanStore.getArmedQuickAction()
+        val armed = ScreenScanStore.getArmedQuickAction(this)
         val hubSizePx = (52 * density).toInt()
         val hubView = ImageView(this).apply {
             setImageResource(iconResForAction(armed))
@@ -11024,7 +11383,7 @@ class ScreenScanFloatingService : Service() {
             elevation = 14f * density
             setOnClickListener {
                 if (armed != ScanQuickAction.NONE) {
-                    ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+                    ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
                     updateBubbleAppearance()
                     Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
                 }
@@ -11314,8 +11673,9 @@ class ScreenScanFloatingService : Service() {
         updateBubbleAppearance()
 
         val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        val dragTouchSlop = maxOf((touchSlop * 2.2f).toInt(), (16f * density).toInt())
         val dismissRadiusPx = 62f * density
-        val longPressTimeoutMs = 380L
+        val longPressTimeoutMs = 340L
         var startX = 0
         var startY = 0
         var downRawX = 0f
@@ -11328,7 +11688,7 @@ class ScreenScanFloatingService : Service() {
             if (!moved && !isRadialOpen) {
                 longPressTriggered = true
                 view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                val armed = ScreenScanStore.getArmedQuickAction()
+                val armed = ScreenScanStore.getArmedQuickAction(this@ScreenScanFloatingService)
                 val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
                 if (armed != ScanQuickAction.NONE && triggerMode == DockerTriggerMode.SECOND_LONG_PRESS) {
                     launchQuickScanAction(armed)
@@ -11357,7 +11717,7 @@ class ScreenScanFloatingService : Service() {
                     if (longPressTriggered) return@setOnTouchListener true
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
-                    if (!moved && (abs(dx) > touchSlop || abs(dy) > touchSlop)) {
+                    if (!moved && (abs(dx) > dragTouchSlop || abs(dy) > dragTouchSlop)) {
                         moved = true
                         handler.removeCallbacks(longPressRunnable)
                         closeTarget.visibility = View.VISIBLE
@@ -11406,7 +11766,7 @@ class ScreenScanFloatingService : Service() {
                         }
                         scheduleAutoDock()
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
-                        val armed = ScreenScanStore.getArmedQuickAction()
+                        val armed = ScreenScanStore.getArmedQuickAction(this@ScreenScanFloatingService)
                         val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
                         if (armed != ScanQuickAction.NONE) {
                             if (triggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED) {
@@ -11588,7 +11948,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
@@ -11596,6 +11958,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -11657,10 +12020,10 @@ class ScreenScanOverlayActivity : ComponentActivity() {
         }
 
         val bitmap = ScreenScanStore.getBitmap() ?: ScreenScanStore.loadLastCaptureFallback(this)
-        val quickAction = ScreenScanStore.consumeQuickAction()
+        val quickAction = ScreenScanStore.consumeQuickAction(this)
         if (bitmap == null) {
             Toast.makeText(this, R.string.ai_scan_capture_failed, Toast.LENGTH_SHORT).show()
-            finish()
+            finishOverlayCleanly()
             return
         }
         val fromKeyboard = ScreenScanStore.launchedFromKeyboard
@@ -11675,15 +12038,25 @@ class ScreenScanOverlayActivity : ComponentActivity() {
                         pendingPermissionCallback = cb
                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     },
-                    onClose = { finish() },
+                    onClose = { finishOverlayCleanly() },
                     onOpenSettings = {
                         SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
                         startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        finish()
+                        finishOverlayCleanly()
                     }
                 )
             }
         }
+    }
+
+    private fun finishOverlayCleanly() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            finishAndRemoveTask()
+        } else {
+            finish()
+        }
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
     }
 
     override fun onDestroy() {
@@ -12111,16 +12484,16 @@ private fun ScreenScanOverlayContent(
                 val t = cropBox.top * size.height
                 val r = cropBox.right * size.width
                 val b = cropBox.bottom * size.height
-                val scrim = Color.Black.copy(alpha = 0.54f)
+                val boxRadius = CornerRadius(18.dp.toPx(), 18.dp.toPx())
+                val cutoutPath = Path().apply {
+                    addRoundRect(RoundRect(left = l, top = t, right = r, bottom = b, cornerRadius = boxRadius))
+                }
+                clipPath(cutoutPath, clipOp = ClipOp.Difference) {
+                    drawRect(color = Color.Black.copy(alpha = 0.68f))
+                }
 
-                drawRect(scrim, topLeft = Offset.Zero, size = Size(size.width, t))
-                drawRect(scrim, topLeft = Offset(0f, b), size = Size(size.width, size.height - b))
-                drawRect(scrim, topLeft = Offset(0f, t), size = Size(l, b - t))
-                drawRect(scrim, topLeft = Offset(r, t), size = Size(size.width - r, b - t))
-
-                val boxRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx())
                 drawRoundRect(
-                    color = Color(0xFFE0DCFF).copy(alpha = 0.35f),
+                    color = Color(0xFFE0DCFF).copy(alpha = 0.40f),
                     topLeft = Offset(l, t),
                     size = Size(r - l, b - t),
                     cornerRadius = boxRadius,

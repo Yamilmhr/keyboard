@@ -41,6 +41,7 @@ object ScreenScanObjectDetector {
             val options = ObjectDetectorOptions.Builder()
                 .setDetectorMode(ObjectDetectorOptions.SINGLE_IMAGE_MODE)
                 .enableMultipleObjects()
+                .enableClassification()
                 .build()
             val detector = ObjectDetection.getClient(options)
             cont.invokeOnCancellation {

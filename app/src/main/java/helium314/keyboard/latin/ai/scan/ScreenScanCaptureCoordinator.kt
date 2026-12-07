@@ -33,7 +33,7 @@ object ScreenScanCaptureCoordinator {
     private fun launchMediaProjection(context: Context, fromKeyboard: Boolean) {
         val intent = Intent(context, ScreenCapturePermissionActivity::class.java).apply {
             putExtra(ScreenCapturePermissionActivity.EXTRA_FROM_KEYBOARD, fromKeyboard)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
         }
         context.startActivity(intent)
     }

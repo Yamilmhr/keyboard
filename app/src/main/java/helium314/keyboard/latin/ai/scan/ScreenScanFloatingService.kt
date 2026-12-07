@@ -114,7 +114,7 @@ class ScreenScanFloatingService : Service() {
     private fun scheduleAutoDock() {
         if (isRadialOpen) return
         handler.removeCallbacks(idleDockRunnable)
-        val delay = if (ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE) 5500L else 3500L
+        val delay = if (ScreenScanStore.getArmedQuickAction(this) != ScanQuickAction.NONE) 5500L else 3500L
         handler.postDelayed(idleDockRunnable, delay)
     }
 
@@ -127,7 +127,7 @@ class ScreenScanFloatingService : Service() {
         val sizePx = lp.width.takeIf { it > 0 } ?: (48 * density).toInt()
         val curW = resources.displayMetrics.widthPixels
         val isLeft = lp.x + sizePx / 2 < curW / 2
-        val armed = ScreenScanStore.getArmedQuickAction() != ScanQuickAction.NONE
+        val armed = ScreenScanStore.getArmedQuickAction(this) != ScanQuickAction.NONE
         lp.x = if (isLeft) -(sizePx * if (armed) 0.22f else 0.42f).toInt() else curW - (sizePx * if (armed) 0.78f else 0.58f).toInt()
         isDocked = true
         runCatching { wm.updateViewLayout(v, lp) }
@@ -184,7 +184,7 @@ class ScreenScanFloatingService : Service() {
     private fun updateBubbleAppearance() {
         val v = bubbleView ?: return
         val density = resources.displayMetrics.density
-        val armed = ScreenScanStore.getArmedQuickAction()
+        val armed = ScreenScanStore.getArmedQuickAction(this)
         v.setImageResource(iconResForAction(armed))
         if (armed == ScanQuickAction.NONE) {
             v.clearColorFilter()
@@ -207,16 +207,16 @@ class ScreenScanFloatingService : Service() {
     }
 
     private fun armQuickScanAction(action: ScanQuickAction) {
-        val current = ScreenScanStore.getArmedQuickAction()
+        val current = ScreenScanStore.getArmedQuickAction(this)
         closeRadialMenu(instant = true)
         if (current == action) {
-            ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+            ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
             updateBubbleAppearance()
             Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
             scheduleAutoDock()
             return
         }
-        ScreenScanStore.setArmedQuickAction(action)
+        ScreenScanStore.setArmedQuickAction(action, applicationContext)
         updateBubbleAppearance()
         val actionName = getString(labelResForAction(action))
         val hintRes = if (ScreenScanStore.getDockerTriggerMode(this) == DockerTriggerMode.SECOND_LONG_PRESS) {
@@ -230,10 +230,10 @@ class ScreenScanFloatingService : Service() {
 
     private fun launchQuickScanAction(action: ScanQuickAction) {
         closeRadialMenu(instant = true)
-        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
         updateBubbleAppearance()
         bubbleView?.visibility = View.GONE
-        ScreenScanStore.setPendingQuickAction(action)
+        ScreenScanStore.setPendingQuickAction(action, applicationContext)
         handler.postDelayed({
             ScreenScanCaptureCoordinator.startCapture(applicationContext, fromKeyboard = false)
         }, 90L)
@@ -241,7 +241,7 @@ class ScreenScanFloatingService : Service() {
 
     private fun stopFloatingServiceCompletely() {
         closeRadialMenu(instant = true)
-        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+        ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
         ScreenScanStore.setFloatingEnabled(applicationContext, false)
         removeOverlayViews()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -288,7 +288,7 @@ class ScreenScanFloatingService : Service() {
             setOnClickListener { closeRadialMenu(instant = false) }
         }
 
-        val armed = ScreenScanStore.getArmedQuickAction()
+        val armed = ScreenScanStore.getArmedQuickAction(this)
         val hubSizePx = (52 * density).toInt()
         val hubView = ImageView(this).apply {
             setImageResource(iconResForAction(armed))
@@ -313,7 +313,7 @@ class ScreenScanFloatingService : Service() {
             elevation = 14f * density
             setOnClickListener {
                 if (armed != ScanQuickAction.NONE) {
-                    ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE)
+                    ScreenScanStore.setArmedQuickAction(ScanQuickAction.NONE, applicationContext)
                     updateBubbleAppearance()
                     Toast.makeText(applicationContext, R.string.ai_scan_arm_cleared, Toast.LENGTH_SHORT).show()
                 }
@@ -603,8 +603,9 @@ class ScreenScanFloatingService : Service() {
         updateBubbleAppearance()
 
         val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        val dragTouchSlop = maxOf((touchSlop * 2.2f).toInt(), (16f * density).toInt())
         val dismissRadiusPx = 62f * density
-        val longPressTimeoutMs = 380L
+        val longPressTimeoutMs = 340L
         var startX = 0
         var startY = 0
         var downRawX = 0f
@@ -617,7 +618,7 @@ class ScreenScanFloatingService : Service() {
             if (!moved && !isRadialOpen) {
                 longPressTriggered = true
                 view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                val armed = ScreenScanStore.getArmedQuickAction()
+                val armed = ScreenScanStore.getArmedQuickAction(this@ScreenScanFloatingService)
                 val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
                 if (armed != ScanQuickAction.NONE && triggerMode == DockerTriggerMode.SECOND_LONG_PRESS) {
                     launchQuickScanAction(armed)
@@ -646,7 +647,7 @@ class ScreenScanFloatingService : Service() {
                     if (longPressTriggered) return@setOnTouchListener true
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
-                    if (!moved && (abs(dx) > touchSlop || abs(dy) > touchSlop)) {
+                    if (!moved && (abs(dx) > dragTouchSlop || abs(dy) > dragTouchSlop)) {
                         moved = true
                         handler.removeCallbacks(longPressRunnable)
                         closeTarget.visibility = View.VISIBLE
@@ -695,7 +696,7 @@ class ScreenScanFloatingService : Service() {
                         }
                         scheduleAutoDock()
                     } else if (event.actionMasked == MotionEvent.ACTION_UP) {
-                        val armed = ScreenScanStore.getArmedQuickAction()
+                        val armed = ScreenScanStore.getArmedQuickAction(this@ScreenScanFloatingService)
                         val triggerMode = ScreenScanStore.getDockerTriggerMode(this@ScreenScanFloatingService)
                         if (armed != ScanQuickAction.NONE) {
                             if (triggerMode == DockerTriggerMode.SINGLE_TAP_WHEN_ARMED) {

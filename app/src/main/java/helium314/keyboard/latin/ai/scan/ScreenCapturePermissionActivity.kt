@@ -18,7 +18,7 @@ class ScreenCapturePermissionActivity : Activity() {
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
         if (mpm == null) {
             ScreenScanFloatingService.notifyCaptureFinished(this)
-            finish()
+            finishCleanly()
             return
         }
         @Suppress("DEPRECATION")
@@ -39,7 +39,15 @@ class ScreenCapturePermissionActivity : Activity() {
         } else {
             ScreenScanFloatingService.notifyCaptureFinished(this)
         }
-        finish()
+        finishCleanly()
+    }
+
+    private fun finishCleanly() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            finishAndRemoveTask()
+        } else {
+            finish()
+        }
         disableTransition()
     }
 

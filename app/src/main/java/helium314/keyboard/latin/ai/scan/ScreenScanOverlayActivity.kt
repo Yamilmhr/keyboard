@@ -82,7 +82,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
@@ -90,6 +92,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -151,10 +154,10 @@ class ScreenScanOverlayActivity : ComponentActivity() {
         }
 
         val bitmap = ScreenScanStore.getBitmap() ?: ScreenScanStore.loadLastCaptureFallback(this)
-        val quickAction = ScreenScanStore.consumeQuickAction()
+        val quickAction = ScreenScanStore.consumeQuickAction(this)
         if (bitmap == null) {
             Toast.makeText(this, R.string.ai_scan_capture_failed, Toast.LENGTH_SHORT).show()
-            finish()
+            finishOverlayCleanly()
             return
         }
         val fromKeyboard = ScreenScanStore.launchedFromKeyboard
@@ -169,15 +172,25 @@ class ScreenScanOverlayActivity : ComponentActivity() {
                         pendingPermissionCallback = cb
                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     },
-                    onClose = { finish() },
+                    onClose = { finishOverlayCleanly() },
                     onOpenSettings = {
                         SettingsDestination.navigateTo(SettingsDestination.AiAssistant)
                         startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        finish()
+                        finishOverlayCleanly()
                     }
                 )
             }
         }
+    }
+
+    private fun finishOverlayCleanly() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            finishAndRemoveTask()
+        } else {
+            finish()
+        }
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
     }
 
     override fun onDestroy() {
@@ -605,16 +618,16 @@ private fun ScreenScanOverlayContent(
                 val t = cropBox.top * size.height
                 val r = cropBox.right * size.width
                 val b = cropBox.bottom * size.height
-                val scrim = Color.Black.copy(alpha = 0.54f)
+                val boxRadius = CornerRadius(18.dp.toPx(), 18.dp.toPx())
+                val cutoutPath = Path().apply {
+                    addRoundRect(RoundRect(left = l, top = t, right = r, bottom = b, cornerRadius = boxRadius))
+                }
+                clipPath(cutoutPath, clipOp = ClipOp.Difference) {
+                    drawRect(color = Color.Black.copy(alpha = 0.68f))
+                }
 
-                drawRect(scrim, topLeft = Offset.Zero, size = Size(size.width, t))
-                drawRect(scrim, topLeft = Offset(0f, b), size = Size(size.width, size.height - b))
-                drawRect(scrim, topLeft = Offset(0f, t), size = Size(l, b - t))
-                drawRect(scrim, topLeft = Offset(r, t), size = Size(size.width - r, b - t))
-
-                val boxRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx())
                 drawRoundRect(
-                    color = Color(0xFFE0DCFF).copy(alpha = 0.35f),
+                    color = Color(0xFFE0DCFF).copy(alpha = 0.40f),
                     topLeft = Offset(l, t),
                     size = Size(r - l, b - t),
                     cornerRadius = boxRadius,

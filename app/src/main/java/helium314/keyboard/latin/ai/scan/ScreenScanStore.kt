@@ -48,6 +48,8 @@ object ScreenScanStore {
     const val PREF_SCAN_TARGET_LANG = "pref_ai_screen_scan_target_lang"
     const val PREF_DOCKER_TRIGGER_MODE = "pref_ai_docker_trigger_mode"
     const val PREF_OBJECT_DETECTION_MODE = "pref_ai_object_detection_mode"
+    const val PREF_ARMED_QUICK_ACTION = "pref_ai_armed_quick_action"
+    const val PREF_PENDING_QUICK_ACTION = "pref_ai_pending_quick_action"
     const val CHANNEL_ID = "ai_screen_scan_channel"
 
     @Volatile
@@ -81,23 +83,40 @@ object ScreenScanStore {
     }
 
     @Synchronized
-    fun setPendingQuickAction(action: ScanQuickAction) {
+    fun setPendingQuickAction(action: ScanQuickAction, context: Context? = null) {
         pendingQuickAction = action
+        context?.prefs()?.edit { putString(PREF_PENDING_QUICK_ACTION, action.name) }
     }
 
     @Synchronized
-    fun consumeQuickAction(): ScanQuickAction {
-        val action = pendingQuickAction
+    fun consumeQuickAction(context: Context? = null): ScanQuickAction {
+        val action = if (pendingQuickAction != ScanQuickAction.NONE) {
+            pendingQuickAction
+        } else {
+            val saved = context?.prefs()?.getString(PREF_PENDING_QUICK_ACTION, null)
+            ScanQuickAction.entries.firstOrNull { it.name == saved } ?: ScanQuickAction.NONE
+        }
         pendingQuickAction = ScanQuickAction.NONE
+        context?.prefs()?.edit { remove(PREF_PENDING_QUICK_ACTION) }
         return action
     }
 
     @Synchronized
-    fun getArmedQuickAction(): ScanQuickAction = armedQuickAction
+    fun getArmedQuickAction(context: Context? = null): ScanQuickAction {
+        if (armedQuickAction == ScanQuickAction.NONE && context != null) {
+            val saved = context.prefs().getString(PREF_ARMED_QUICK_ACTION, null)
+            armedQuickAction = ScanQuickAction.entries.firstOrNull { it.name == saved } ?: ScanQuickAction.NONE
+        }
+        return armedQuickAction
+    }
 
     @Synchronized
-    fun setArmedQuickAction(action: ScanQuickAction) {
+    fun setArmedQuickAction(action: ScanQuickAction, context: Context? = null) {
         armedQuickAction = action
+        context?.prefs()?.edit {
+            if (action == ScanQuickAction.NONE) remove(PREF_ARMED_QUICK_ACTION)
+            else putString(PREF_ARMED_QUICK_ACTION, action.name)
+        }
     }
 
     @JvmStatic

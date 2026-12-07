@@ -2,7 +2,11 @@
 package helium314.keyboard.settings.preferences
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
@@ -40,12 +45,15 @@ fun PreferenceCategory(
     modifier: Modifier = Modifier,
 ) {
     Column {
-        HorizontalDivider()
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
         Text(
             text = title,
-            modifier = modifier.padding(top = 12.dp, start = 16.dp, end = 8.dp, bottom = 8.dp),
+            modifier = modifier.padding(top = 14.dp, start = 16.dp, end = 8.dp, bottom = 6.dp),
             color = MaterialTheme.colorScheme.secondary,
-            style = MaterialTheme.typography.titleSmall
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }
@@ -63,13 +71,25 @@ fun Preference(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .heightIn(min = 44.dp)
-            .padding(vertical = 10.dp, horizontal = 12.dp),
+            .heightIn(min = 48.dp)
+            .padding(vertical = 10.dp, horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null)
-            IconOrImage(icon, name, 32)
+        if (icon != null) {
+            Surface(
+                shape = CircleShape,
+                color = Color(0xFF232638),
+                border = BorderStroke(1.dp, Color(0xFF2E334B)),
+                modifier = Modifier.size(38.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    CompositionLocalProvider(LocalContentColor provides Color(0xFFA7ADFF)) {
+                        IconOrImage(icon, name, 22)
+                    }
+                }
+            }
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(text = name, style = MaterialTheme.typography.bodyLarge)
             if (description != null) {
